@@ -2,7 +2,7 @@ name: MoldStudio Web CI
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'server/**', 'MoldStudio.slnx', '.github/workflows/web.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,11 +17,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - run: npm run build
+      - run: npm run build:mvc
+      - name: Publish MVC application
+        run: dotnet publish ../server/MoldStudio.Web/MoldStudio.Web.csproj -c Release -o ../publish --no-self-contained
+      - name: Verify IIS publish layout
+        run: |
+          test -f ../publish/web.config
+          test -f ../publish/MoldStudio.Web.dll
+          test -f ../publish/MoldStudio.Web.runtimeconfig.json
+          test -n "$(find ../publish/wwwroot/studio/assets -name '*.wasm' -print -quit)"
+          test ! -f ../publish/index.html
+          grep -q 'AspNetCoreModuleV2' ../publish/web.config
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - name: Test actual MVC publish on Kestrel
+        env:
+          MOLDSTUDIO_MVC: '1'
+        run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -30,6 +46,11 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
-          name: MoldStudio-Web-Publish
+          name: MoldStudio-IIS-Publish
+          path: publish/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoldStudio-Static-Fallback
           path: web/dist/
           if-no-files-found: error

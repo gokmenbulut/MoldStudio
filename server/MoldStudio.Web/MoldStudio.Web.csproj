@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.13.0-dev</Version>
+    <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+  </PropertyGroup>
+  <Target Name="RequireFrontend" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('Views/Home/Index.cshtml') Or !Exists('wwwroot/studio/assets')" Text="Build frontend first: cd web; npm install; npm run build:mvc (from the repository root)." />
+  </Target>
+</Project>
