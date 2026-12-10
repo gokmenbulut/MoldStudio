@@ -1,83 +1,192 @@
-"""Turkish desktop UI. STL files remain on the local computer."""
+"""MoldStudio local desktop application."""
+from dataclasses import asdict
+from pathlib import Path
+from queue import Queue, Empty
+import json
+import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from pathlib import Path
-import threading
-from queue import Queue, Empty
-from moldstudio import Settings, generate, export
+from moldstudio import Settings, generate, export_meshes
+from preview import MeshPreview
+from jar import JarSettings, generate_jar, export_jar
+
+BOX_LABELS={
+'clearance':('Yan silikon (mm)','Side clearance (mm)'),
+'wall':('Kutu duvarı (mm)','Box wall (mm)'),
+'floor':('Kutu tabanı (mm)','Box floor (mm)'),
+'bottom_gap':('Alt boşluk (mm)','Bottom gap (mm)'),
+'top_gap':('Üst boşluk (mm)','Top gap (mm)'),
+'scale':('Model ölçeği','Model scale'),
+'density':('Yoğunluk (g/ml)','Density (g/ml)'),
+'rotation_x':('X dönüşü (°)','X rotation (°)'),
+'rotation_y':('Y dönüşü (°)','Y rotation (°)'),
+'rotation_z':('Z dönüşü (°)','Z rotation (°)'),
+'copies_x':('X kopya','X copies'),
+'copies_y':('Y kopya','Y copies'),
+'copy_gap':('Kopya aralığı (mm)','Copy gap (mm)')}
+JAR_LABELS={
+'diameter':('Dış çap (mm)','Outside diameter (mm)'),
+'height':('Yükseklik (mm)','Height (mm)'),
+'jar_wall':('Kavanoz duvarı (mm)','Jar wall (mm)'),
+'jar_base':('Kavanoz tabanı (mm)','Jar base (mm)'),
+'silicone_wall':('Silikon duvarı (mm)','Silicone wall (mm)'),
+'silicone_base':('Silikon tabanı (mm)','Silicone base (mm)'),
+'core_handle':('Çekirdek uzantısı (mm)','Core extension (mm)'),
+'segments':('Çember bölümü','Circle segments')}
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('Vita Gratia | MoldStudio 0.1.0')
-        self.geometry('760x630')
-        self.minsize(630,550)
-        self.path = tk.StringVar()
-        self.shape = tk.StringVar(value='round')
-        self.entries = {}
-        self.results = Queue()
-        self.busy = False
-        self.columnconfigure(0, weight=1)
-        root = ttk.Frame(self,padding=20); root.grid(sticky='nsew'); root.columnconfigure(1,weight=1)
-        ttk.Label(root,text='MoldStudio',font=('Segoe UI',24,'bold')).grid(row=0,columnspan=3,sticky='w')
-        ttk.Label(root,text='Vita Gratia • Silikon kalıp kutusu tasarımı').grid(row=1,columnspan=3,sticky='w',pady=(0,12))
-        ttk.Label(root,text='STL model').grid(row=2,column=0,sticky='w')
-        ttk.Entry(root,textvariable=self.path).grid(row=2,column=1,sticky='ew',padx=8)
-        ttk.Button(root,text='Dosya seç',command=self.pick).grid(row=2,column=2)
-        ttk.Label(root,text='Kutu şekli').grid(row=3,column=0,sticky='w',pady=4)
-        ttk.Combobox(root,textvariable=self.shape,values=('round','rect'),state='readonly').grid(row=3,column=1,sticky='ew',padx=8)
-        fields = [('clearance','Yan silikon kalınlığı (mm)'),('wall','Kutu duvarı (mm)'),('floor','Kutu tabanı (mm)'),('bottom_gap','Model alt boşluğu (mm)'),('top_gap','Model üst boşluğu (mm)'),('scale','STL ölçek katsayısı'),('density','Silikon yoğunluğu (g/ml)')]
-        for row,(key,label) in enumerate(fields,4):
-            ttk.Label(root,text=label).grid(row=row,column=0,sticky='w',pady=4)
-            var=tk.StringVar(value=str(getattr(Settings(),key))); self.entries[key]=var
-            ttk.Entry(root,textvariable=var).grid(row=row,column=1,sticky='ew',padx=8)
-        self.preview_btn=ttk.Button(root,text='Hesapla',command=lambda:self.start(False)); self.preview_btn.grid(row=11,column=0,pady=12,sticky='ew')
-        self.export_btn=ttk.Button(root,text='STL dışa aktar',command=lambda:self.start(True)); self.export_btn.grid(row=11,column=1,sticky='ew',padx=8)
-        self.info=tk.StringVar(value='STL seçin. Modelin Z ekseni yukarı olmalıdır. Ölçüler mm kabul edilir. round = yuvarlak, rect = dikdörtgen.')
-        ttk.Label(root,textvariable=self.info,wraplength=600,justify='left').grid(row=12,columnspan=3,sticky='w')
-        self.canvas=tk.Canvas(root,height=145,bg='white',highlightthickness=1,highlightbackground='#cccccc'); self.canvas.grid(row=13,columnspan=3,sticky='ew',pady=12)
-        self.after(100,self.poll)
+        self.title('MoldStudio 0.3.0 • Vita Gratia')
+        self.geometry('1180x800')
+        self.minsize(1000,690)
+        self.lang=tk.StringVar(value='English')
+        self.labels=[]
+        self.path=tk.StringVar()
+        self.shape=tk.StringVar(value='round')
+        self.box_vars={k:tk.StringVar(value=str(getattr(Settings(),k))) for k in BOX_LABELS}
+        self.jar_vars={k:tk.StringVar(value=str(getattr(JarSettings(),k))) for k in JAR_LABELS}
+        self.show_box=tk.BooleanVar(value=True)
+        self.show_model=tk.BooleanVar(value=True)
+        self.q=Queue()
+        self.busy=False
+        self.last=None
+        self.buttons=[]
+        self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
+        header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
+        ttk.Label(header,text='MoldStudio',font=('Segoe UI',24,'bold')).pack(side='left')
+        ttk.Label(header,text='  0.3.0 • Vita Gratia').pack(side='left',padx=8)
+        language=ttk.Combobox(header,textvariable=self.lang,values=('English','Türkçe'),state='readonly',width=11)
+        language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
+        body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
+        body.columnconfigure(1,weight=1);body.rowconfigure(0,weight=1)
+        self.tabs=ttk.Notebook(body);self.tabs.grid(row=0,column=0,sticky='ns',padx=(0,12))
+        box=ttk.Frame(self.tabs,padding=10);jar=ttk.Frame(self.tabs,padding=10)
+        self.tabs.add(box,text='STL');self.tabs.add(jar,text='Jar')
+        self.box_tab,self.jar_tab=box,jar
+        self.label(box,('STL ana model','STL master model')).grid(row=0,column=0,columnspan=2,sticky='w')
+        ttk.Entry(box,textvariable=self.path,width=29).grid(row=1,column=0,sticky='ew')
+        self.button(box,('Seç','Browse'),self.pick).grid(row=1,column=1,sticky='e')
+        self.label(box,('Kutu şekli','Box shape')).grid(row=2,column=0,sticky='w',pady=4)
+        ttk.Combobox(box,textvariable=self.shape,values=('round','rect'),state='readonly',width=13).grid(row=2,column=1,sticky='e')
+        self.fields(box,BOX_LABELS,self.box_vars,3)
+        self.button(box,('Projeyi kaydet','Save project'),self.save_project).grid(row=16,column=0,sticky='ew',pady=(12,3))
+        self.button(box,('Projeyi aç','Open project'),self.load_project).grid(row=16,column=1,sticky='ew',pady=(12,3))
+        self.label(jar,('Deneysel: yalnızca referans geometrisi','Experimental: reference geometry only'),wraplength=300).grid(row=0,columnspan=2,sticky='w',pady=(0,10))
+        self.fields(jar,JAR_LABELS,self.jar_vars,1)
+        self.label(jar,('Çekirdeği sabitleme aparatı, döküm ve hava kanalları henüz yok. Fiziksel doğrulama olmadan döküm yapmayın.','No integrated core fixture, pouring or vent channels yet. Do not cast without physical validation.'),wraplength=300).grid(row=10,columnspan=2,sticky='w',pady=12)
+        right=ttk.Frame(body);right.grid(row=0,column=1,sticky='nsew');right.columnconfigure(0,weight=1);right.rowconfigure(1,weight=1)
+        bar=ttk.Frame(right);bar.grid(row=0,column=0,sticky='ew',pady=(0,8))
+        self.button(bar,('Hesapla / Önizle','Generate / Preview'),lambda:self.start(False)).pack(side='left',padx=(0,5))
+        self.button(bar,('STL dışa aktar','Export STL'),lambda:self.start(True)).pack(side='left',padx=(0,5))
+        self.button(bar,('Görünümü sıfırla','Reset view'),lambda:self.preview.reset()).pack(side='left')
+        self.preview=MeshPreview(right);self.preview.grid(row=1,column=0,sticky='nsew')
+        toggles=ttk.Frame(right);toggles.grid(row=2,column=0,sticky='ew',pady=6)
+        for var,labels in [(self.show_box,('Kutu / dış silikon','Box / outer silicone')),(self.show_model,('Ana model / çekirdek','Master / core'))]:
+            widget=ttk.Checkbutton(toggles,variable=var,command=self.toggle)
+            self.labels.append((widget,labels));widget.pack(side='left',padx=(0,12))
+        self.label(right,('Sürükle: döndür • Tekerlek: yakınlaştır','Drag: rotate • Wheel: zoom')).grid(row=3,column=0,sticky='w')
+        self.info=tk.StringVar()
+        ttk.Label(right,textvariable=self.info,wraplength=600,justify='left').grid(row=4,column=0,sticky='ew',pady=10)
+        self.translate()
+        self.after(80,self.poll)
+    def tr(self,labels):
+        return labels[0 if self.lang.get()=='Türkçe' else 1]
+    def label(self,parent,labels,**kw):
+        w=ttk.Label(parent,**kw);self.labels.append((w,labels));return w
+    def button(self,parent,labels,command):
+        w=ttk.Button(parent,command=command);self.labels.append((w,labels));self.buttons.append(w);return w
+    def fields(self,parent,labels,values,start):
+        for row,(k,pair) in enumerate(labels.items(),start):
+            self.label(parent,pair).grid(row=row,column=0,sticky='w',pady=3)
+            ttk.Entry(parent,textvariable=values[k],width=13).grid(row=row,column=1,sticky='e',pady=3)
+    def translate(self):
+        for widget,labels in self.labels: widget.configure(text=self.tr(labels))
+        self.tabs.tab(self.box_tab,text=self.tr(('STL kalıp kutusu','STL mold box')))
+        self.tabs.tab(self.jar_tab,text=self.tr(('Kavanoz (deneysel)','Jar (experimental)')))
+        self.render_info()
     def pick(self):
-        p=filedialog.askopenfilename(filetypes=[('STL model','*.stl')]);
+        p=filedialog.askopenfilename(filetypes=[('STL','*.stl')])
         if p: self.path.set(p)
-    def start(self,save):
-        if self.busy: return
+    @staticmethod
+    def values(vars_,default):
+        return {k:type(getattr(default,k))(v.get().replace(',','.')) for k,v in vars_.items()}
+    def settings(self):
+        s=Settings(shape=self.shape.get(),**self.values(self.box_vars,Settings()));s.validate();return s
+    def save_project(self):
         try:
-            p=Path(self.path.get())
-            if not p.is_file(): raise ValueError('Geçerli bir STL dosyası seçin.')
-            s=Settings(shape=self.shape.get(),**{k:float(v.get().replace(',','.')) for k,v in self.entries.items()}); s.validate()
-            out=filedialog.askdirectory(title='Çıktı klasörü') if save else None
-            if save and not out: return
-            if save and any((Path(out)/f).exists() for f in ('mold-box.stl','master-positioned.stl','report.json','preview.scad')):
-                if not messagebox.askyesno('Üzerine yaz','Bu klasörde mevcut çıktılar var. Üzerine yazılsın mı?'): return
-        except Exception as e:
-            messagebox.showerror('Hata',str(e)); return
+            s=self.settings()
+            p=filedialog.asksaveasfilename(defaultextension='.json',filetypes=[('MoldStudio project','*.json')])
+            if p: Path(p).write_text(json.dumps({'schema':1,'master':self.path.get(),'settings':asdict(s)},indent=2),encoding='utf-8')
+        except Exception as e: self.error(e)
+    def load_project(self):
+        p=filedialog.askopenfilename(filetypes=[('MoldStudio project','*.json')])
+        if not p:return
+        try:
+            data=json.loads(Path(p).read_text(encoding='utf-8'))
+            if data['schema']!=1 or not isinstance(data['master'],str):raise ValueError('Unsupported project')
+            s=Settings(**data['settings']);s.validate()
+            self.path.set(data['master']);self.shape.set(s.shape)
+            for k,v in self.box_vars.items():v.set(str(getattr(s,k)))
+        except Exception as e:self.error(e)
+    def toggle(self):
+        self.preview.show_box=self.show_box.get();self.preview.show_model=self.show_model.get();self.preview.render()
+    def error(self,e):
+        messagebox.showerror(self.tr(('Hata','Error')),str(e))
+    def start(self,save):
+        if self.busy:return
+        jar_mode=self.tabs.select()==str(self.jar_tab)
+        try:
+            if jar_mode:
+                s=JarSettings(**self.values(self.jar_vars,JarSettings()));s.validate();p=None
+                names=('outer-silicone-reference.stl','core-silicone-reference.stl','finished-jar-reference.stl','jar-report.json')
+            else:
+                s=self.settings();p=Path(self.path.get())
+                if not p.is_file():raise ValueError(self.tr(('Geçerli STL seçin','Select a valid STL')))
+                names=('mold-box.stl','master-positioned.stl','report.json','preview.scad')
+            out=filedialog.askdirectory() if save else None
+            if save and not out:return
+            if save and any((Path(out)/n).exists() for n in names):
+                if not messagebox.askyesno(self.tr(('Üzerine yaz','Overwrite')),self.tr(('Mevcut çıktılar değiştirilsin mi?','Replace existing outputs?'))):return
+        except Exception as e:self.error(e);return
         self.busy=True
-        self.preview_btn.state(['disabled']); self.export_btn.state(['disabled']); self.info.set('Hesaplanıyor…')
+        for b in self.buttons:b.state(['disabled'])
+        self.info.set(self.tr(('Hesaplanıyor…','Generating…')))
         def work():
             try:
-                stats=export(p,out,s) if save else generate(p,s)[2]
-                self.results.put((stats,s,out,None))
-            except Exception as e: self.results.put((None,s,out,str(e)))
+                if jar_mode:
+                    outer,core,_,report=generate_jar(s)
+                    if save:export_jar(out,s)
+                else:
+                    outer,core,report=generate(p,s)
+                    if save:export_meshes(outer,core,report,out)
+                self.q.put((outer,core,report,jar_mode,out,None))
+            except Exception as e:self.q.put((None,None,None,jar_mode,out,str(e)))
         threading.Thread(target=work,daemon=True).start()
     def poll(self):
         try:
-            stats,s,out,error=self.results.get_nowait(); self.busy=False
-            self.preview_btn.state(['!disabled']); self.export_btn.state(['!disabled'])
-            if error: self.info.set('İşlem başarısız.'); messagebox.showerror('Hata',error)
+            outer,core,report,jar_mode,out,error=self.q.get_nowait();self.busy=False
+            for b in self.buttons:b.state(['!disabled'])
+            if error:self.info.set(self.tr(('İşlem başarısız','Generation failed')));self.error(error)
             else:
-                self.info.set(f"Model: {stats['model_mm']} mm | Kutu: {stats['box_mm']} mm\nSilikon: {stats['silicone_ml']} ml / {stats['silicone_g']} g ( %10 pay ile {stats['silicone_g_with_10pct_reserve']} g)\nKutu malzemesi: {stats['printed_box_material_cm3']} cm³. Alt boşluk için model desteği gerekir." + (f'\nKaydedildi: {out}' if out else ''))
-                self.draw(stats,s)
-        except Empty: pass
-        self.after(100,self.poll)
-    def draw(self,stats,s):
-        c=self.canvas; c.delete('all'); w=max(c.winfo_width(),350); h=145
-        bx,by,_=stats['box_mm']; mx,my,_=stats['model_mm']; scale=min((w-30)/bx,(h-35)/by)
-        def bounds(x,y): return (w/2-x*scale/2,80-y*scale/2,w/2+x*scale/2,80+y*scale/2)
-        fn=c.create_oval if s.shape=='round' else c.create_rectangle
-        fn(*bounds(bx,by),fill='#b7d4ca',outline='#24594c',width=2)
-        fn(*bounds(bx-2*s.wall,by-2*s.wall),fill='#f2f7f5',outline='#24594c')
-        c.create_rectangle(*bounds(mx,my),outline='#a57031',dash=(4,3),width=2)
-        c.create_text(w/2,10,text='Üst görünüş — modelin sınır kutusu (kesikli çizgi)',fill='#333333')
+                self.last=(report,jar_mode,out);self.preview.set_meshes(outer,core);self.render_info()
+        except Empty:pass
+        self.after(80,self.poll)
+    def render_info(self):
+        if self.busy:return
+        if not self.last:
+            self.info.set(self.tr(('STL seçin veya kavanoz ölçülerini girin. Ölçüler mm.','Choose an STL or enter jar dimensions. Units: mm.')));return
+        r,jar,out=self.last
+        if jar:
+            text=self.tr(('DENEYSEL REFERANS','EXPERIMENTAL REFERENCE'))+'\n'
+            text+=self.tr(('Döküm','Casting'))+f": {r['casting_ml']} ml | "+self.tr(('Dış silikon','Outer silicone'))+f": {r['outer_silicone_ml']} ml | "+self.tr(('Çekirdek','Core'))+f": {r['core_silicone_ml']} ml\n"
+            text+=self.tr(('Harici çekirdek desteği ve fiziksel doğrulama gerekli.','External core support and physical validation required.'))
+        else:
+            text=self.tr(('Model','Master'))+f": {r['model_mm']} mm | "+self.tr(('Kutu','Box'))+f": {r['box_mm']} mm\n"
+            text+=self.tr(('Silikon','Silicone'))+f": {r['silicone_ml']} ml / {r['silicone_g']} g (+10%: {r['silicone_g_with_10pct_reserve']} g)\n"
+            text+=self.tr(('Kutu malzemesi','Box material'))+f": {r['printed_box_material_cm3']} cm³ | "+self.tr(('Kopya','Copies'))+f": {r['copies']}\n"
+            text+=self.tr(('Tahmin; destek ve kapalı boşluklar hesaba katılmaz.','Estimate excludes fixtures and inaccessible cavities.'))
+        if out:text+='\n'+self.tr(('Kaydedildi: ','Exported: '))+out
+        self.info.set(text)
 
-if __name__=='__main__': App().mainloop()
+if __name__=='__main__':App().mainloop()

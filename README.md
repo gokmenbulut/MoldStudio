@@ -4,7 +4,7 @@
 
 *Free mold design software for everyone. Built locally, without subscriptions, paid APIs or account requirements. Public development, community feedback and Turkish/English documentation are project goals.*
 
-Sürüm: 0.1.0 — yerel çalışan silikon kalıp kutusu tasarım prototipi.
+Sürüm: 0.3.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
 
 ## Windows kurulumu
 
@@ -40,8 +40,8 @@ Linux: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements
 - Dikdörtgen kutu model sınırlarına göre; yuvarlak kutu merkezden en uzak model köşesine göre hesaplanır. 128 kenarlı çember yaklaşımı asgari yan boşluk ve duvar kalınlığını korur.
 - Silikon tahmini: iç kutu hacmi eksi ana modelin katı hacmi. Kapalı erişilemez boşluklar, destekler ve taşma bu tahminde hesaba katılmaz. Gerçek sarfiyat farklı olabilir. Yoğunluk 1.15 g/ml varsayılandır; kendi silikonunuzun değerini girin.
 - Açık, negatif hacimli veya yönlendirmesi bozuk ağlar reddedilir. Kendisiyle kesişen geometriler için kapsamlı onarım ve kalıp çıkarılabilirlik analizi henüz yoktur.
-- Bu sürüm silikonun döküleceği kutuyu üretir; silikon negatifini, iki parçalı kalıbı, kavanoz iç çekirdeğini veya ayrım hattını otomatik tasarlamaz. Kavanoz/sabun/kapak STL'si kutu hesabı için içe alınabilir; fiziksel kalıp kurgusu ayrıca değerlendirilmelidir.
-- Masaüstü önizleme şematiktir; 3D yerleşim için OpenSCAD kullanılabilir. Windows GUI ve fiziksel baskı henüz doğrulanmadı.
+- STL modu silikonun döküleceği kutuyu üretir; herhangi bir STL için otomatik ayrım hattı veya negatif kalıp henüz yoktur. Deneysel kavanoz modu silindirik dış silikon ve çekirdek referansını üretir; üretim aparatı değildir. Kavanoz/sabun/kapak STL'si kutu hesabı için içe alınabilir; fiziksel kalıp kurgusu ayrıca değerlendirilmelidir.
+- Masaüstü önizleme sürüklenebilir ortografik tel kafes görünümüdür; yüzeylerin bir kısmı görüntü performansı için örneklenir, STL çıktısı sadeleştirilmez. Windows GUI ve fiziksel baskı henüz doğrulanmadı.
 
 ## Yol haritası
 
@@ -68,3 +68,27 @@ Kaynak deposu herkese açıktır; açık kaynak dağıtım lisansı henüz seçi
 - Genel kullanıma yönelik sürümlerden önce temiz Windows ortamında paket testi, hata kayıtlarının incelenmesi, Türkçe/İngilizce belgeler ve bilinen sorunlar kontrol edilir. Otomatik, manuel ve fiziksel testler ayrı ayrı raporlanır; yapılmayan testler başarılı olarak işaretlenmez.
 - Kullanıcı geri bildirimleri ve test sonuçları bir sonraki sürümün önceliklerini belirler.
 
+
+## 0.3.0-dev — yeni özellikler / new features
+
+- English/Türkçe UI, interactive wireframe 3D orbit and zoom, individual visibility toggles.
+- STL orientation: X/Y/Z rotations in degrees; grid of up to 10×10 identical masters, positive bounding-box gap; combined mesh export. The gap defines space between models, not the outer clearance.
+- STL project settings can be saved/reopened as JSON. Projects reference the original STL path, not an embedded copy.
+- Experimental cylindrical jar references: outside diameter, height, wall, base and silicone thickness; separate outer/core/finished jar STLs and volume report. No integrated centering jig, draft or vent/pour channels. Core support and physical validation required before casting. Do not treat the reference pieces as ready-to-print silicone tooling.
+- Automated Windows/Linux test and Windows PyInstaller preview packaging workflow, subject to GitHub Actions permissions and successful runs. Preview artifacts are not public stable releases.
+
+CLI examples:
+
+```powershell
+python moldstudio.py examples/sample-master.stl --shape rect --rotation-x 90 --copies-x 2 --copies-y 2 --copy-gap 12 --output multi-output
+python jar.py --diameter 80 --height 90 --jar-wall 6 --jar-base 8 --output jar-output
+python -m unittest discover -s tests -v
+```
+
+### Windows manual acceptance (pending)
+
+1. Run start-windows.bat, switch English/Türkçe and open examples/sample-master.stl.
+2. Generate a rectangular mold, rotate camera with mouse and zoom with wheel; toggle model/box.
+3. Set X/Y copies to 2, rotate model, export and check the slicer contains four separate masters and a closed mold box.
+4. Save/reopen project settings and check dimensions remain unchanged.
+5. Open experimental jar tab, generate 80×90 mm jar with 6 mm wall and 8 mm base, inspect three reference STL files. Do not cast until a separate positioning/support fixture is developed and verified.
