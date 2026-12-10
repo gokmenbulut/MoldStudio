@@ -2,6 +2,7 @@ name: MoldStudio CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['web/**', 'server/**', 'MoldStudio.slnx', '.github/workflows/web.yml', '**/*.md']
   pull_request:
     branches: [main]
   workflow_dispatch:

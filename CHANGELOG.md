@@ -2,6 +2,13 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.13.0-dev
+- Introduced ASP.NET Core MVC on .NET 10, with controllers, compiled Razor workspace, layout, service and view model.
+- Retained local Three.js and Manifold WASM geometry processing.
+- Added read-only /api/status and /health, static asset MIME handling and security headers.
+- Added framework-dependent IIS publish pipeline, actual MVC browser acceptance tests and separate static fallback.
+- Updated English README and deployment guide. No database or accounts added.
+
 ## 0.12.0-dev
 - Explicit STL source units, physical-size confirmation and immediate scale/orientation preview.
 - Conservative local vertex welding, duplicate/degenerate face removal and winding repair with original restore and separate candidate STL.

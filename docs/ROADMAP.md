@@ -1,5 +1,11 @@
 # Roadmap
 
+## Platform
+- [x] Browser-first Three.js and Manifold WASM workspace.
+- [x] ASP.NET Core MVC host and IIS publish pipeline.
+- [ ] Live IIS MVC acceptance by maintainer.
+- [ ] Optional persistence, project libraries, accounts and database when required; guest workflows stay free and local.
+
 MoldStudio is a free public project, not a commercial-product clone. The goal is a reliable, practical casting workflow, not nominal feature-count parity.
 
 ## P0 — trustworthy import and viewport
