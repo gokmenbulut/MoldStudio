@@ -4,7 +4,7 @@
 
 *Free mold design software for everyone. Built locally, without subscriptions, paid APIs or account requirements. Public development, community feedback and Turkish/English documentation are project goals.*
 
-Sürüm: 0.5.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
+Sürüm: 0.6.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
 
 ## Windows kurulumu
 
@@ -111,3 +111,13 @@ The `hull` box shape follows the convex XY footprint of the rotated master or ma
 ```powershell
 python moldstudio.py examples/sample-master.stl --shape hull --clearance 10 --wall 3 --output hull-output
 ```
+
+## 0.6.0-dev: experimental two-part rigid negative
+
+The Split tab uses the STL master selected on the STL tab, including its scale and rotation (one copy only). The Manifold boolean engine subtracts the master from two blocks separated by a horizontal plane, adds two locating pins and mating holes, and cuts a vertical pour channel plus an optional vertical vent. Channel X/Y coordinates are measured from the centered model, in millimetres. Vent radius zero disables the vent. If a channel cannot reach the cavity, generation rejects it instead of exporting a disconnected hole.
+
+```powershell
+python split_mold.py examples/sample-master.stl --margin 12 --split-fraction 0.5 --pour-radius 3 --vent-radius 1 --vent-x 10 --output split-output
+```
+
+This mode exports a rigid negative prototype, not validated silicone tooling. An arbitrary STL may have undercuts, inaccessible pockets, insufficient wall strength, or an unsuitable parting plane. Manually check release, print orientation, channel placement, material compatibility and tolerances. No automatic demolding guarantee. No hot-material casting or candle use without material-specific validation.

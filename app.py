@@ -10,6 +10,7 @@ from moldstudio import Settings, generate, export_meshes
 from preview import MeshPreview
 from jar import JarSettings, generate_jar, export_jar
 from jar_tooling import generate_tooling, export_tooling
+from split_mold import SplitSettings, generate_split, export_split
 
 BOX_LABELS={
 'clearance':('Yan silikon (mm)','Side clearance (mm)'),
@@ -38,7 +39,7 @@ JAR_LABELS={
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('MoldStudio 0.5.0-dev • Vita Gratia')
+        self.title('MoldStudio 0.6.0-dev • Vita Gratia')
         self.geometry('1180x800')
         self.minsize(1000,690)
         self.lang=tk.StringVar(value='English')
@@ -47,6 +48,7 @@ class App(tk.Tk):
         self.shape=tk.StringVar(value='round')
         self.box_vars={k:tk.StringVar(value=str(getattr(Settings(),k))) for k in BOX_LABELS}
         self.jar_vars={k:tk.StringVar(value=str(getattr(JarSettings(),k))) for k in JAR_LABELS}
+        self.split_vars={k:tk.StringVar(value=str(v)) for k,v in asdict(SplitSettings()).items()}
         self.show_box=tk.BooleanVar(value=True)
         self.show_model=tk.BooleanVar(value=True)
         self.q=Queue()
@@ -56,7 +58,7 @@ class App(tk.Tk):
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
         ttk.Label(header,text='MoldStudio',font=('Segoe UI',24,'bold')).pack(side='left')
-        ttk.Label(header,text='  0.5.0-dev • Vita Gratia').pack(side='left',padx=8)
+        ttk.Label(header,text='  0.6.0-dev • Vita Gratia').pack(side='left',padx=8)
         language=ttk.Combobox(header,textvariable=self.lang,values=('English','Türkçe'),state='readonly',width=11)
         language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
         body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
@@ -64,7 +66,12 @@ class App(tk.Tk):
         self.tabs=ttk.Notebook(body);self.tabs.grid(row=0,column=0,sticky='ns',padx=(0,12))
         box=ttk.Frame(self.tabs,padding=10);jar=ttk.Frame(self.tabs,padding=10)
         self.tabs.add(box,text='STL');self.tabs.add(jar,text='Jar')
-        self.box_tab,self.jar_tab=box,jar
+        split=ttk.Frame(self.tabs,padding=10);self.tabs.add(split,text='Split')
+        self.box_tab,self.jar_tab,self.split_tab=box,jar,split
+        self.label(split,('STL sekmesindeki modeli kullanır. Deneysel sert negatif.','Uses the STL tab master. Experimental rigid negative.'),wraplength=310).grid(row=0,columnspan=2,sticky='w',pady=(0,8))
+        split_labels={'margin':('Kenar payı','Margin (mm)'),'split_fraction':('Ayrım oranı','Split fraction'),'pin_radius':('Pim yarıçapı','Pin radius'),'pin_height':('Pim yüksekliği','Pin height'),'pin_clearance':('Pim toleransı','Pin clearance'),'pour_radius':('Döküm yarıçapı','Pour radius'),'pour_x':('Döküm X','Pour X'),'pour_y':('Döküm Y','Pour Y'),'vent_radius':('Hava yarıçapı (0=kapalı)','Vent radius (0=off)'),'vent_x':('Hava X','Vent X'),'vent_y':('Hava Y','Vent Y')}
+        self.fields(split,split_labels,self.split_vars,1)
+        self.label(split,('Kalıptan çıkma analizi yok. Fiziksel doğrulama gerekli.','No demolding analysis. Physical validation required.'),wraplength=300).grid(row=12,columnspan=2,sticky='w',pady=8)
         self.label(box,('STL ana model','STL master model')).grid(row=0,column=0,columnspan=2,sticky='w')
         ttk.Entry(box,textvariable=self.path,width=29).grid(row=1,column=0,sticky='ew')
         self.button(box,('Seç','Browse'),self.pick).grid(row=1,column=1,sticky='e')
@@ -106,6 +113,7 @@ class App(tk.Tk):
         for widget,labels in self.labels: widget.configure(text=self.tr(labels))
         self.tabs.tab(self.box_tab,text=self.tr(('STL kalıp kutusu','STL mold box')))
         self.tabs.tab(self.jar_tab,text=self.tr(('Kavanoz (deneysel)','Jar (experimental)')))
+        self.tabs.tab(self.split_tab,text=self.tr(('İki parça (deneysel)','Split (experimental)')))
         self.render_info()
     def pick(self):
         p=filedialog.askopenfilename(filetypes=[('STL','*.stl')])
@@ -157,8 +165,15 @@ class App(tk.Tk):
     def start(self,save):
         if self.busy:return
         jar_mode=self.tabs.select()==str(self.jar_tab)
+        split_mode=self.tabs.select()==str(self.split_tab)
         try:
-            if jar_mode:
+            if split_mode:
+                s=SplitSettings(**self.values(self.split_vars,SplitSettings()));s.validate()
+                model=self.settings()
+                p=Path(self.path.get())
+                if not p.is_file():raise ValueError(self.tr(('STL sekmesinde geçerli model seçin','Select a valid master on STL tab')))
+                names=('split-lower.stl','split-upper.stl','split-master-reference.stl','split-report.json')
+            elif jar_mode:
                 s=JarSettings(**self.values(self.jar_vars,JarSettings()));s.validate();p=None
                 names=('outer-silicone-reference.stl','core-silicone-reference.stl','finished-jar-reference.stl','jar-report.json')
             else:
@@ -175,13 +190,16 @@ class App(tk.Tk):
         self.info.set(self.tr(('Hesaplanıyor…','Generating…')))
         def work():
             try:
-                if jar_mode:
+                if split_mode:
+                    outer,core,_,report=generate_split(p,s,model)
+                    if save:export_split(p,out,s,model)
+                elif jar_mode:
                     outer,core,_,report=generate_jar(s)
                     if save:export_jar(out,s)
                 else:
                     outer,core,report=generate(p,s)
                     if save:export_meshes(outer,core,report,out)
-                self.q.put((outer,core,report,jar_mode,out,None))
+                self.q.put((outer,core,report,'split' if split_mode else jar_mode,out,None))
             except Exception as e:self.q.put((None,None,None,jar_mode,out,str(e)))
         threading.Thread(target=work,daemon=True).start()
     def poll(self):
@@ -198,7 +216,11 @@ class App(tk.Tk):
         if not self.last:
             self.info.set(self.tr(('STL seçin veya kavanoz ölçülerini girin. Ölçüler mm.','Choose an STL or enter jar dimensions. Units: mm.')));return
         r,jar,out=self.last
-        if jar=='tooling':
+        if jar=='split':
+            text=self.tr(('DENEYSEL İKİ PARÇA NEGATİF','EXPERIMENTAL TWO-PART NEGATIVE'))+'\n'
+            text+=self.tr(('Döküm','Casting'))+f": {r['casting_ml']} ml | "+self.tr(('Alt / üst baskı','Lower / upper print'))+f": {r['lower_material_ml']} / {r['upper_material_ml']} ml\n"
+            text+=self.tr(('Kalıptan çıkarılabilirlik doğrulanmadı.','Demolding not validated.'))
+        elif jar=='tooling':
             text=self.tr(('DENEYSEL BASKI APARATLARI — fiziksel test gerekli','EXPERIMENTAL PRINT TOOLING — physical test required'))+'\n'
             text+=self.tr(('Toplam silikon','Total silicone'))+f": {r['total_silicone_ml']} ml | "+self.tr(('Döküm','Casting'))+f": {r['casting_ml']} ml\n"
             text+=self.tr(('4 baskı STL + 4 referans STL. Aparatların sızdırmazlığını, merkezlemeyi ve rijitliğini doğrulayın.','4 print STLs + 4 reference STLs. Verify sealing, centering and bridge rigidity.'))
