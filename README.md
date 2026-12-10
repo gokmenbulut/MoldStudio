@@ -11,7 +11,7 @@ MoldStudio is a free, local-first mold design application for designing 3D-print
 
 [Downloads](#downloads) · [Features](#features) · [Quick start](#quick-start) · [Documentation](#documentation) · [Roadmap](#roadmap) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Desktop preview (0.10.0-dev) · Web development (0.11.0-dev).** MoldStudio is not yet a production-validated CAD/CAM system. Always inspect generated geometry in a slicer and validate mold fit, release, material compatibility and casting with physical samples. Experimental tooling is labeled as such.
+> **Desktop preview (0.10.0-dev) · Web development (0.12.0-dev).** MoldStudio is not yet a production-validated CAD/CAM system. Always inspect generated geometry in a slicer and validate mold fit, release, material compatibility and casting with physical samples. Experimental tooling is labeled as such.
 
 ## Why MoldStudio?
 
@@ -39,11 +39,13 @@ MoldStudio is a free, local-first mold design application for designing 3D-print
 | Turkish and English interface | Available |
 | Windows portable executable and per-user installer build | Development preview |
 
-## Browser application — new primary direction
+## Browser application — primary product
+
+**[Open MoldStudio Web](https://moldstudio.vitagratia.com/)** — hosted development preview. The deployed version may lag behind the source repository.
 
 MoldStudio Web uses Three.js for hardware-accelerated STL rendering, a local geometry worker, and the Manifold WebAssembly kernel for solid operations. STL files are read locally; no upload endpoint, account or database is required. This is a mold design workspace, not just a mesh viewer.
 
-Web workflows: import an STL, orient/scale it, generate a rectangular/round/adapted silicone casting box, or create an experimental open-face/two-part negative with alignment pins and a pour channel. Inspect the result, download printable binary STL files and a material report. Open-face negatives separate disconnected interior components such as a jar core for inspection and export; automatic core centering/support tooling and logo workflows remain to be ported and validated.
+Web workflows: import an STL, explicitly select source units (mm/cm/in/m), check the physical size, inspect mesh health, optionally weld nearby vertices and repair winding/duplicate faces while preserving the original, orient/scale it, generate a rectangular/round/adapted silicone casting box, or create an experimental open-face/two-part negative with alignment pins and a pour channel. Inspect the result, download printable binary STL files and a material report. Open-face negatives separate disconnected interior components such as a jar core for inspection and export; automatic core centering/support tooling and logo workflows remain to be ported and validated.
 
 ```bash
 cd web
@@ -129,3 +131,7 @@ MoldStudio is intended to remain free for everyone. The source repository is pub
 ---
 
 Developed by **Vita Gratia** · Local-first · Made for the maker community
+
+### Documentation policy
+
+Keep this English README, CHANGELOG.md and relevant user/deployment guides synchronized with every feature change. Update version, availability and limitations with the code; distinguish CI verification from manual hosting and physical casting acceptance. The public web deployment is updated by the maintainer from the tested static publish artifact.

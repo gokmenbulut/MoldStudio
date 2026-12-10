@@ -18,3 +18,20 @@ test('sample import, WebGL preview, local mold generation and STL download',asyn
   await expect(page.getByRole('button',{name:'Download negative-upper.stl'})).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('source units update physical dimensions and repair preserves original',async({page})=>{
+  await page.goto('/');
+  await page.locator('#sample').click();
+  await expect(page.locator('#status')).toContainText('Model loaded',{timeout:20000});
+  await page.locator('#unit').selectOption('cm');
+  await expect(page.locator('#sizeinfo')).toContainText('500.00 × 400.00 × 650.00 mm');
+  await page.locator('#unit').selectOption('mm');
+  await page.locator('#repairTolerance').fill('0');
+  await page.locator('#repair').click();
+  await expect(page.locator('#repairInfo')).toContainText('Solid kernel accepted candidate',{timeout:30000});
+  await page.locator('#restore').click();
+  await expect(page.locator('#status')).toContainText('Original STL restored');
+  await page.locator('#gridVisible').uncheck();
+  await page.locator('#generate').click();
+  await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+});

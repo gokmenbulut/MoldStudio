@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.12.0-dev
+- Explicit STL source units, physical-size confirmation and immediate scale/orientation preview.
+- Conservative local vertex welding, duplicate/degenerate face removal and winding repair with original restore and separate candidate STL.
+- Clearer casting-box versus negative/core mode terminology; optional viewport grid.
+- Public deployment link and documentation maintenance policy.
+
 ## 0.11.0-dev — browser direction
 - Three.js hardware-accelerated STL workspace; local geometry worker.
 - Rectangular, round and convex-outline casting boxes.

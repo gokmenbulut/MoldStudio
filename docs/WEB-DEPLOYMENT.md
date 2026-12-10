@@ -31,3 +31,7 @@ The initial web preview includes silicone casting boxes, open-face negatives and
 Run `npm test`, `npm run build`, then `npx playwright install chromium` and `npm run test:browser`. Browser tests exercise the actual WebGL viewer and worker-generated mold download. Final production acceptance still requires testing real user STL files, checking the printed parts in a slicer, and physical casting tests.
 
 Open-face negative mode separates disconnected interior components (such as a hollow jar's inner core) into individual STL files. They are experimental negative reference shapes, not a fully engineered casting fixture. Inspect interior components to distinguish intended cores from trapped pockets.
+
+## Public preview
+
+The maintainer hosts MoldStudio at https://moldstudio.vitagratia.com/. Upload the tested artifact to the existing document root; keep the versioned assets and index.html together. Use a hard refresh after updating. Source units are explicit; choose cm for a source dimension of 7.5 representing 75 mm. Limited local mesh repair is opt-in and does not reconstruct missing surfaces.
