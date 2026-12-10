@@ -1,4 +1,8 @@
-# Vita Gratia MoldStudio
+# MoldStudio
+
+**Vita Gratia tarafından başlatılan, herkes için ücretsiz kalıp tasarım yazılımı.**
+
+*Free mold design software for everyone. Built locally, without subscriptions, paid APIs or account requirements. Public development, community feedback and Turkish/English documentation are project goals.*
 
 Sürüm: 0.1.0 — yerel çalışan silikon kalıp kutusu tasarım prototipi.
 
@@ -50,4 +54,17 @@ Linux: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements
 
 https://github.com/gokmenbulut/MoldStudio — main dalı.
 
-Uygulama kendi kullanımımız için geliştirilmektedir; abonelik veya ücretli API yoktur. Kaynak için herkese açık dağıtım lisansı bu aşamada seçilmemiştir. Üçüncü taraf kütüphanelerin kendi lisansları geçerlidir.
+## Herkes için ücretsiz / Free for everyone
+
+MoldStudio yalnızca Vita Gratia'nın iç kullanımı için değil, hobi kullanıcıları, küçük üreticiler, tasarımcılar ve 3D baskı topluluğu için geliştirilmektedir. Hedef: ücretsiz indirilebilir Windows uygulaması, hesap zorunluluğu olmadan yerel çalışma, temel ve gelişmiş özelliklerin ücretli lisansla kilitlenmemesi, Türkçe ve İngilizce arayüz ve belgeler. Kullanıcıların STL dosyaları varsayılan olarak yerel kalır. Geliştirme main dalında yürütülür; kararlı sürümler GitHub Releases üzerinden yayımlanacaktır. Hatalar ve öneriler GitHub Issues üzerinden toplanacaktır.
+
+Kaynak deposu herkese açıktır; açık kaynak dağıtım lisansı henüz seçilmemiştir. Ücretsiz kullanım hedefi, kaynak kodunu değiştirme ve yeniden dağıtma izni yerine geçmez. Bu izinler için proje sahibi lisans seçimini onaylamalıdır. Üçüncü taraf bileşenlerin kendi lisansları geçerlidir.
+
+## Test ve sürüm kabul süreci / Testing and release gates
+
+- Her geometri değişikliğinde otomatik testler: kapalı ağ, pozitif hacim, ölçüler, tolerans, STL dışa aktarım ve yeniden içe alma, geçersiz girdi.
+- Önemli arayüz değişikliklerinde proje sahibi Windows üzerinde kurulum, açılış, 3D önizleme ve STL dışa aktarım kabul testi yapar. Geliştirici test adımlarını, beklenen sonuçları ve varsa bilinen sınırlamaları paylaşır.
+- Yeni kalıp tiplerinde örnek STL, dilimleyici kontrolü ve fiziksel 3D baskı/döküm testi yapılır; özellikle sızdırmazlık, kalıp çıkarılabilirliği, hizalama ve silikon miktarı kontrol edilir.
+- Genel kullanıma yönelik sürümlerden önce temiz Windows ortamında paket testi, hata kayıtlarının incelenmesi, Türkçe/İngilizce belgeler ve bilinen sorunlar kontrol edilir. Otomatik, manuel ve fiziksel testler ayrı ayrı raporlanır; yapılmayan testler başarılı olarak işaretlenmez.
+- Kullanıcı geri bildirimleri ve test sonuçları bir sonraki sürümün önceliklerini belirler.
+
