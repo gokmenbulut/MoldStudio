@@ -2,6 +2,13 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.11.0-dev — browser direction
+- Three.js hardware-accelerated STL workspace; local geometry worker.
+- Rectangular, round and convex-outline casting boxes.
+- Manifold WASM open-face and two-part negatives; separated interior components, pins and pour channel.
+- Binary STL downloads, material reports and static-host deployment.
+- Desktop source retained.
+
 ## 0.10.0-dev
 - Replaced sampled wireframes with filled, depth-buffered full-triangle rendering.
 - Added orbit, pan, zoom, orthographic camera shortcuts and translucent container display.

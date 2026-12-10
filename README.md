@@ -43,7 +43,7 @@ MoldStudio is a free, local-first mold design application for designing 3D-print
 
 MoldStudio Web uses Three.js for hardware-accelerated STL rendering, a local geometry worker, and the Manifold WebAssembly kernel for solid operations. STL files are read locally; no upload endpoint, account or database is required. This is a mold design workspace, not just a mesh viewer.
 
-Web workflows: import an STL, orient/scale it, generate a rectangular/round/adapted silicone casting box, or create an experimental open-face/two-part negative with alignment pins and a pour channel. Inspect the result, download printable binary STL files and a material report. Advanced hollow-jar tooling and logo workflows remain in the desktop edition until ported and validated.
+Web workflows: import an STL, orient/scale it, generate a rectangular/round/adapted silicone casting box, or create an experimental open-face/two-part negative with alignment pins and a pour channel. Inspect the result, download printable binary STL files and a material report. Open-face negatives separate disconnected interior components such as a jar core for inspection and export; automatic core centering/support tooling and logo workflows remain to be ported and validated.
 
 ```bash
 cd web

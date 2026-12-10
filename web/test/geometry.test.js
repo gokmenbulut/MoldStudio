@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import Module from 'manifold-3d';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {STLExporter} from 'three/addons/exporters/STLExporter.js';
-import {inspect,transform,settings,toSolid,generateBox,negative} from '../src/geometry.js';
+import {inspect,transform,settings,toSolid,generateBox,negative,expandMesh} from '../src/geometry.js';
 const w=await Module();w.setup();
 const box=(x=20,y=30,z=40)=>{const g=new THREE.BoxGeometry(x,y,z).toNonIndexed();return new Float32Array(g.attributes.position.array);};
 test('solid STL dimensions and volume',()=>{const q=inspect(box());assert.deepEqual(q.dimensions,[20,30,40]);assert.equal(q.closed,true);assert.equal(q.volumeMl,24);});
@@ -16,3 +16,17 @@ test('Manifold ingestion and open negative',()=>{const p=box(),m=toSolid(w,p);as
 test('split negative creates two closed parts with pins and gate',()=>{const r=negative(w,box(),{mode:'split'});assert.equal(r.parts.length,2);for(const p of r.parts)assert.equal(inspect(p.positions).closed,true);assert.throws(()=>negative(w,box(),{mode:'split',pourX:18}));});
 test('binary STL export and reimport preserves shape',()=>{const p=generateBox(box(),{},24).parts[0].positions,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();const d=new STLExporter().parse(new THREE.Mesh(g),{binary:true});const g2=new STLLoader().parse(d.buffer);assert.equal(inspect(g2.attributes.position.array).closed,true);assert.deepEqual(inspect(g2.attributes.position.array).dimensions,inspect(p).dimensions);});
 test('dense model inspection does not discard triangles',()=>{const g=new THREE.IcosahedronGeometry(20,40),p=g.attributes.position.array;assert.equal(inspect(p).triangles,p.length/9);assert.ok(p.length/9>10000);});
+
+test('hollow jar with circular interior exports outer mold and separate core',()=>{
+  const owned=[];const own=o=>(owned.push(o),o);
+  try{
+    const M=w.Manifold,outer=own(M.cube([60,60,70],true)),hole=own(own(M.cylinder(70,23,23,96)).translate([0,0,-29]));
+    const jar=own(outer.subtract(hole)),p=expandMesh(jar.getMesh());
+    const r=negative(w,p,{mode:'open',floor:8,clearance:10});
+    assert.equal(r.parts.length,2);
+    assert.deepEqual(r.parts.map(x=>x.name),['outer-negative','inner-component-1']);
+    for(const part of r.parts)assert.equal(inspect(part.positions).closed,true);
+    assert.match(r.report.warning,/centering\/support/);
+    assert.ok(Math.abs(r.report.castingMl-jar.volume()/1000)<.01);
+  }finally{for(const x of owned.reverse())x.delete();}
+});

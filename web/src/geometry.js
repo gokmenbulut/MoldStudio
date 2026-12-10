@@ -131,7 +131,18 @@ export function negative(wasm,raw,input){
     let parts;
     if(s.mode==='open'){
       const cavity=own(block(lo,[hi[0],hi[1],b.hi[2]]).subtract(m));
-      parts=[extract('open-face-negative',cavity)];
+      const components=cavity.decompose().map(own);
+      // The exterior mold touches every XY boundary of the stock. Interior
+      // components (e.g. the core of an upright hollow jar) must not be
+      // exported as one apparently connected tool.
+      const exterior=components.filter(c=>{
+        const bb=c.boundingBox(),eps=Math.max(1e-4,s.clearance*1e-5);
+        return [0,1].every(k=>Math.abs(bb.min[k]-lo[k])<eps&&Math.abs(bb.max[k]-hi[k])<eps);
+      });
+      if(exterior.length!==1)throw Error('Cannot identify a unique outer mold. Check orientation and master.');
+      const cores=components.filter(c=>c!==exterior[0]);
+      parts=[extract('outer-negative',exterior[0]),...cores.map((c,i)=>extract('inner-component-'+(i+1),c))];
+      hi[2]=b.hi[2];
     }else{
       const z=b.hi[2]*s.split;
       if(s.clearance/2<=s.pinRadius+s.pinFit||s.pinHeight+s.pinFit>=s.floor+z||s.pinHeight+s.pinFit>=hi[2]-z)throw Error('Increase margins or reduce pin dimensions.');
@@ -148,8 +159,9 @@ export function negative(wasm,raw,input){
         lower=own(lower.add(cyl(x,0,z-1,z+s.pinHeight,s.pinRadius)));
         upper=own(upper.subtract(cyl(x,0,z-.1,z+s.pinHeight+s.pinFit,s.pinRadius+s.pinFit)));
       }
+      for(const part of [lower,upper]){const groups=part.decompose().map(own);if(groups.length!==1)throw Error('Mold half has disconnected solids; change the split or orientation.');}
       parts=[extract('negative-lower',lower),extract('negative-upper',upper)];
     }
-    return {master,parts,report:{type:s.mode==='open'?'Open-face negative':'Two-part negative',model:q,dimensions:hi.map((x,i)=>x-lo[i]),materialMl:parts.reduce((a,p)=>a+inspect(p.positions).volumeMl,0),siliconeMl:null,siliconeGrams:null,warning:'Experimental direct negative, not validated silicone tooling. Check release direction, trapped cavities, material, draft, air vents and physical fit. Hollow jars may need a separate removable core.'}};
+    return {master,parts,report:{type:s.mode==='open'?'Open-face negative':'Two-part negative',model:q,dimensions:hi.map((x,i)=>x-lo[i]),materialMl:parts.reduce((a,p)=>a+inspect(p.positions).volumeMl,0),siliconeMl:null,siliconeGrams:null,castingMl:m.volume()/1000,warning:'Experimental direct negative, not validated silicone tooling. Check release direction, trapped cavities, material, draft, air vents and physical fit. '+(s.mode==='open'&&parts.length>1?'Separate interior components detected. Inspect them; they may be jar cores or trapped pockets. Independent centering/support must be designed and tested.':'Hollow jars may need a separate removable core.')}};
   }finally{for(const o of owned.reverse())o.delete();}
 }

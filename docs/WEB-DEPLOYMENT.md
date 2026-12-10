@@ -24,8 +24,10 @@ Create a static website or subdomain, set its document root, and upload all comp
 
 ## Limitations
 
-The initial web preview includes silicone casting boxes, open-face negatives and experimental two-part rigid negatives. It does not yet include all desktop tools, advanced hollow-container core extraction, arbitrary parting curves, repair, vent networks, or a physical release guarantee. GPU rendering does not repair malformed STL topology. Open meshes are viewable and can generate a box in envelope-only mode without a silicone estimate.
+The initial web preview includes silicone casting boxes, open-face negatives and experimental two-part rigid negatives. It does not yet include all desktop tools, automatic centering/support for separated hollow-container cores, arbitrary parting curves, repair, vent networks, or a physical release guarantee. GPU rendering does not repair malformed STL topology. Open meshes are viewable and can generate a box in envelope-only mode without a silicone estimate.
 
 ## Verification
 
 Run `npm test`, `npm run build`, then `npx playwright install chromium` and `npm run test:browser`. Browser tests exercise the actual WebGL viewer and worker-generated mold download. Final production acceptance still requires testing real user STL files, checking the printed parts in a slicer, and physical casting tests.
+
+Open-face negative mode separates disconnected interior components (such as a hollow jar's inner core) into individual STL files. They are experimental negative reference shapes, not a fully engineered casting fixture. Inspect interior components to distinguish intended cores from trapped pockets.
