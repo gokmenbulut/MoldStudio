@@ -6,7 +6,7 @@ import json
 import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
-from moldstudio import Settings, generate, export_meshes
+from moldstudio import Settings, generate, export_meshes, protect_source
 from preview import MeshPreview
 from jar import JarSettings, generate_jar, export_jar
 from jar_tooling import generate_tooling, export_tooling
@@ -74,6 +74,7 @@ class App(tk.Tk):
         self.last=None
         self.inspected_mesh=None
         self.inspected_path=None
+        self.inspect_source=None
         self.buttons=[]
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
@@ -227,7 +228,8 @@ class App(tk.Tk):
             rows=component_catalog(mesh,groups)
         except Exception as e:self.error(e);return
         dialog=tk.Toplevel(self);dialog.title(self.tr(('Model parçaları','Mesh components')))
-        dialog.geometry('650x510');dialog.transient(self)
+        dialog.geometry('650x510');dialog.transient(self);dialog.grab_set()
+        original=self.inspected_path
         frame=ttk.Frame(dialog,padding=12);frame.pack(fill='both',expand=True)
         ttk.Label(frame,text=self.tr(('Kenar bağlantılı parçalar; her parça kapalı katı olmayabilir.','Edge-connected parts; a component may not be a closed solid.')),wraplength=590).pack(anchor='w',pady=(0,8))
         tableframe=ttk.Frame(frame);tableframe.pack(fill='both',expand=True)
@@ -251,7 +253,7 @@ class App(tk.Tk):
                 part=selected()
                 dest=filedialog.asksaveasfilename(parent=dialog,defaultextension='.stl',filetypes=[('STL','*.stl')],initialfile='selected-components.stl')
                 if not dest:return
-                if Path(dest).resolve()==Path(self.path.get()).resolve():raise ValueError('Cannot overwrite source STL')
+                if Path(dest).resolve()==Path(original).resolve():raise ValueError('Cannot overwrite source STL')
                 part.export(dest)
                 dialog.destroy()
                 self.path.set(dest);self.quality(False)
@@ -279,6 +281,7 @@ class App(tk.Tk):
         self.busy=True
         for b in self.buttons:b.state(['disabled'])
         self.info.set(self.tr(('STL inceleniyor…','Inspecting STL…')))
+        self.inspect_source=str(p)
         def work():
             try:
                 mesh,report=export_repair(p,out,fill,weld) if repair else inspect_mesh(p)
@@ -330,6 +333,7 @@ class App(tk.Tk):
                 names=('mold-box.stl','master-positioned.stl','master-reference-unvalidated.stl','report.json','preview.scad')
             out=filedialog.askdirectory() if save else None
             if save and not out:return
+            if save and p is not None:protect_source(p,out,names)
             if save and any((Path(out)/n).exists() for n in names):
                 if not messagebox.askyesno(self.tr(('Üzerine yaz','Overwrite')),self.tr(('Mevcut çıktılar değiştirilsin mi?','Replace existing outputs?'))):return
         except Exception as e:self.error(e);return
@@ -364,7 +368,7 @@ class App(tk.Tk):
                 if jar_mode=='repair' and out:
                     self.path.set(str(Path(out)/'repaired-master.stl'))
                 if jar_mode in ('inspect','repair'):
-                    self.inspected_mesh=core;self.inspected_path=self.path.get()
+                    self.inspected_mesh=core;self.inspected_path=self.path.get() if jar_mode=='repair' else self.inspect_source
                 self.render_info()
         except Empty:pass
         self.after(80,self.poll)

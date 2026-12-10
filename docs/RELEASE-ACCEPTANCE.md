@@ -5,7 +5,7 @@ This is a public, free project. Development artifacts are not production-approve
 ## Automated gate
 - [ ] All Windows/Linux Python 3.11/3.12 unit tests pass on the release commit.
 - [ ] All CLI export smoke tests pass.
-- [ ] Tk GUI smoke launches and changes language.
+- [ ] GUI smoke imports a dense 80k-triangle model, verifies full viewport geometry, generates a mold box, checks open-STL envelope behavior and switches language.
 - [ ] Portable EXE and installer built from the same commit, checksums recorded.
 
 ## Manual Windows gate (project owner)

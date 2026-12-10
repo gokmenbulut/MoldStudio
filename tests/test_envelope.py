@@ -25,3 +25,10 @@ class EnvelopeTests(unittest.TestCase):
             p=Path(d)/'m.stl';trimesh.creation.box().export(p)
             _,_,r=generate(p,Settings(envelope_only=True))
             self.assertTrue(r['master_closed_volume']);self.assertIsNone(r['silicone_ml'])
+
+    def test_source_cannot_be_overwritten(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);p=root/'master-positioned.stl'
+            trimesh.creation.box().export(p);before=p.read_bytes()
+            with self.assertRaises(ValueError):export(p,root,Settings())
+            self.assertEqual(p.read_bytes(),before)

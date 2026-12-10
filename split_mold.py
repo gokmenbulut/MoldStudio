@@ -9,7 +9,7 @@ import math
 import json
 import numpy as np
 import trimesh
-from moldstudio import Settings,load_master
+from moldstudio import Settings,load_master,protect_source
 from demold import estimate_release
 
 
@@ -116,6 +116,7 @@ def generate_split(path,s=SplitSettings(),model=Settings()):
 
 
 def export_split(path,output,s=SplitSettings(),model=Settings()):
+    protect_source(path,output,('split-lower.stl','split-upper.stl','split-master-reference.stl','split-report.json'))
     lower,upper,master,report=generate_split(path,s,model)
     out=Path(output);out.mkdir(parents=True,exist_ok=True)
     for name,m in [('split-lower',lower),('split-upper',upper),('split-master-reference',master)]:

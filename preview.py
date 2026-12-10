@@ -15,7 +15,7 @@ class MeshPreview(tk.Canvas):
         self.pan=(0,0);self.show_box=True;self.show_model=True;self.mode='xray'
         self.drag=None;self.drag_kind=None
         self.pending=None;self.running=False;self.sequence=0
-        self.results=Queue();self.photo=None;self.scheduled=None
+        self.results=Queue();self.photo=None;self.scheduled=None;self.last_frame=None;self.displayed_sequence=None
         self.bind('<Configure>',lambda _:self.render())
         self.bind('<ButtonPress-1>',lambda e:self.press(e,'orbit'))
         self.bind('<B1-Motion>',self.move)
@@ -30,7 +30,8 @@ class MeshPreview(tk.Canvas):
         self.bind('<Double-Button-1>',lambda _:self.reset())
         self.after(30,self.poll)
     def set_meshes(self,box,master,container=True):
-        self.meshes=[];present=[m for m in (box,master) if m is not None]
+        self.meshes=[];self.last_frame=None;self.displayed_sequence=None;self.delete('all')
+        present=[m for m in (box,master) if m is not None]
         if not present:
             self.bounds=None;self.render();return
         self.bounds=(np.min([m.bounds[0] for m in present],axis=0),np.max([m.bounds[1] for m in present],axis=0))
@@ -95,6 +96,7 @@ class MeshPreview(tk.Canvas):
                 self.delete('all')
                 if error:self.create_text(15,15,anchor='nw',text='Viewport error: '+error,fill='#ffb2a8')
                 else:
+                    self.last_frame=arr;self.displayed_sequence=seq
                     im=Image.fromarray(arr)
                     if im.size!=(w,h):im=im.resize((w,h),Image.Resampling.BILINEAR)
                     self.photo=ImageTk.PhotoImage(im,master=self)

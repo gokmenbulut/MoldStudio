@@ -26,7 +26,13 @@ jobs:
       - run: python -m compileall -q app.py moldstudio.py jar.py preview.py jar_tooling.py split_mold.py logo.py mesh_quality.py bootstrap.py demold.py raster.py
       - run: python -m unittest discover -s tests -v
       - if: runner.os == 'Linux'
-        run: xvfb-run -a python app.py --smoke
+        run: xvfb-run -a python tests/gui_smoke.py gui-artifacts
+      - if: runner.os == 'Linux' && matrix.python == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoldStudio-Viewport-Regression
+          path: gui-artifacts/
+          if-no-files-found: error
       - run: python mesh_quality.py examples/sample-master.stl
       - run: python moldstudio.py examples/sample-master.stl --output smoke-box --shape rect
       - run: python jar.py --output smoke-jar

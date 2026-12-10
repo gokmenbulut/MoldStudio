@@ -186,7 +186,14 @@ def generate(path, settings):
     return box, master, stats
 
 
+def protect_source(source,output,names):
+    source=Path(source).resolve()
+    if any((Path(output)/n).resolve()==source for n in names):
+        raise ValueError('Choose a different output directory; export cannot overwrite the source model')
+
+
 def export(path, output, settings):
+    protect_source(path,output,('mold-box.stl','master-positioned.stl','master-reference-unvalidated.stl','report.json','preview.scad'))
     box, master, stats = generate(path, settings)
     return export_meshes(box, master, stats, output)
 
