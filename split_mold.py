@@ -10,6 +10,7 @@ import json
 import numpy as np
 import trimesh
 from moldstudio import Settings,load_master
+from demold import estimate_release
 
 
 @dataclass(frozen=True)
@@ -104,11 +105,12 @@ def generate_split(path,s=SplitSettings(),model=Settings()):
     report={'status':'experimental_rigid_negative_not_physically_validated',
             'model_mm':[round(float(x),3) for x in master.extents],
             'split_z':round(z,3),'pin_centers_xy':positions,
+            'release_screening':estimate_release(master,z),
             'lower_material_ml':round(float(lower.volume/1000),3),
             'upper_material_ml':round(float(upper.volume/1000),3),
             'casting_ml':round(float(master.volume/1000),3),
             'settings':asdict(s),'model_settings':asdict(model),
-            'warning':'No undercut or release analysis. This is a rigid negative prototype, not an automatically validated silicone casting tool. Check material compatibility, orientation, draft, fit and venting before casting.'}
+            'warning':'Sampled undercut screening is not a release guarantee. This is a rigid negative prototype, not an automatically validated silicone casting tool. Check material compatibility, orientation, draft, fit and venting before casting.'}
     return lower,upper,master,report
 
 

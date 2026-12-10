@@ -23,7 +23,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y python3-tk xvfb xauth
       - run: python -m pip install -r requirements.txt
-      - run: python -m compileall -q app.py moldstudio.py jar.py preview.py jar_tooling.py split_mold.py logo.py mesh_quality.py bootstrap.py
+      - run: python -m compileall -q app.py moldstudio.py jar.py preview.py jar_tooling.py split_mold.py logo.py mesh_quality.py bootstrap.py demold.py
       - run: python -m unittest discover -s tests -v
       - if: runner.os == 'Linux'
         run: xvfb-run -a python app.py --smoke
@@ -41,8 +41,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m pip install -r requirements.txt pyinstaller pip-licenses
       - run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name MoldStudio app.py
+      - name: Collect Python dependency license notices
+        run: |
+          python -m piplicenses --with-license-file --no-license-path --format=plain-vertical --output-file=dist/MoldStudio/THIRD-PARTY-NOTICES.txt
+      - name: Build unsigned per-user NSIS installer
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tool = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (!(Test-Path $tool)) { $tool = (Get-Command makensis.exe -ErrorAction Stop).Source }
+          & $tool installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path dist/MoldStudio-Setup.exe)) { throw "Installer missing" }
+          Get-FileHash dist/MoldStudio-Setup.exe -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoldStudio-Windows-Setup-preview
+          path: dist/MoldStudio-Setup.exe
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: MoldStudio-Windows-preview

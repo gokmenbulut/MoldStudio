@@ -4,7 +4,7 @@
 
 *Free mold design software for everyone. Built locally, without subscriptions, paid APIs or account requirements. Public development, community feedback and Turkish/English documentation are project goals.*
 
-Sürüm: 0.8.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
+Sürüm: 0.9.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
 
 ## Windows kurulumu
 
@@ -142,3 +142,9 @@ python mesh_quality.py broken.stl --repair-output repaired --fill-small-holes
 ```
 
 Windows source startup now tracks the requirements file checksum and updates dependencies when needed; otherwise it runs offline. Linux CI also opens the actual Tk window under Xvfb and switches language as a GUI smoke test. This is not a full manual Windows UI acceptance test.
+
+## 0.9.0-dev: sampled demolding screen and Windows installer
+
+Split mold reports include approximate rigid axial undercut screening, based on sampled nested cross-sections toward the parting plane. The result is a risk indicator only: a clean sampled result does not guarantee demolding, and features between sampled heights may be missed. Models above 100000 triangles skip this screening. The software does not analyze friction, flexible mold deformation or material suitability.
+
+CI builds a portable Windows folder and a per-user NSIS installer preview after all test jobs pass. The installer does not need a separate Python installation or admin rights. It installs into the current user's local program directory and creates Start menu shortcuts. The installer is unsigned; Windows reputation warnings may occur. Do not distribute as a stable release before clean Windows install/uninstall tests, physical tooling validation, dependency notices review, and explicit release approval. Source license remains pending owner decision.

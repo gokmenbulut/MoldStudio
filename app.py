@@ -41,7 +41,7 @@ JAR_LABELS={
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('MoldStudio 0.8.0-dev • Vita Gratia')
+        self.title('MoldStudio 0.9.0-dev • Vita Gratia')
         self.geometry('1180x800')
         self.minsize(1000,690)
         self.lang=tk.StringVar(value='English')
@@ -64,7 +64,7 @@ class App(tk.Tk):
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
         ttk.Label(header,text='MoldStudio',font=('Segoe UI',24,'bold')).pack(side='left')
-        ttk.Label(header,text='  0.8.0-dev • Vita Gratia').pack(side='left',padx=8)
+        ttk.Label(header,text='  0.9.0-dev • Vita Gratia').pack(side='left',padx=8)
         language=ttk.Combobox(header,textvariable=self.lang,values=('English','Türkçe'),state='readonly',width=11)
         language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
         body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
@@ -88,7 +88,7 @@ class App(tk.Tk):
         self.label(split,('STL sekmesindeki modeli kullanır. Deneysel sert negatif.','Uses the STL tab master. Experimental rigid negative.'),wraplength=310).grid(row=0,columnspan=2,sticky='w',pady=(0,8))
         split_labels={'margin':('Kenar payı','Margin (mm)'),'split_fraction':('Ayrım oranı','Split fraction'),'pin_radius':('Pim yarıçapı','Pin radius'),'pin_height':('Pim yüksekliği','Pin height'),'pin_clearance':('Pim toleransı','Pin clearance'),'pour_radius':('Döküm yarıçapı','Pour radius'),'pour_x':('Döküm X','Pour X'),'pour_y':('Döküm Y','Pour Y'),'vent_radius':('Hava yarıçapı (0=kapalı)','Vent radius (0=off)'),'vent_x':('Hava X','Vent X'),'vent_y':('Hava Y','Vent Y')}
         self.fields(split,split_labels,self.split_vars,1)
-        self.label(split,('Kalıptan çıkma analizi yok. Fiziksel doğrulama gerekli.','No demolding analysis. Physical validation required.'),wraplength=300).grid(row=12,columnspan=2,sticky='w',pady=8)
+        self.label(split,('Örneklemeli ters açı kontrolü. Fiziksel doğrulama gerekli.','Sampled undercut screening only. Physical validation required.'),wraplength=300).grid(row=12,columnspan=2,sticky='w',pady=8)
         self.label(box,('STL ana model','STL master model')).grid(row=0,column=0,columnspan=2,sticky='w')
         ttk.Entry(box,textvariable=self.path,width=29).grid(row=1,column=0,sticky='ew')
         self.button(box,('Seç','Browse'),self.pick).grid(row=1,column=1,sticky='e')
@@ -282,7 +282,9 @@ class App(tk.Tk):
         elif jar=='split':
             text=self.tr(('DENEYSEL İKİ PARÇA NEGATİF','EXPERIMENTAL TWO-PART NEGATIVE'))+'\n'
             text+=self.tr(('Döküm','Casting'))+f": {r['casting_ml']} ml | "+self.tr(('Alt / üst baskı','Lower / upper print'))+f": {r['lower_material_ml']} / {r['upper_material_ml']} ml\n"
-            text+=self.tr(('Kalıptan çıkarılabilirlik doğrulanmadı.','Demolding not validated.'))
+            risk=r.get('release_screening',{}).get('status','not_tested')
+            risk_labels={'sampled_undercut_risk':('Ters açı riski bulundu','Undercut risk detected'),'no_risk_detected_in_samples':('Örneklerde risk görülmedi','No risk detected in samples'),'not_tested':('Test edilmedi','Not tested')}
+            text+=self.tr(risk_labels.get(risk,risk_labels['not_tested']))+'. '+self.tr(('Fiziksel doğrulama gerekli.','Physical validation required.'))
         elif jar=='tooling':
             text=self.tr(('DENEYSEL BASKI APARATLARI — fiziksel test gerekli','EXPERIMENTAL PRINT TOOLING — physical test required'))+'\n'
             text+=self.tr(('Toplam silikon','Total silicone'))+f": {r['total_silicone_ml']} ml | "+self.tr(('Döküm','Casting'))+f": {r['casting_ml']} ml\n"
