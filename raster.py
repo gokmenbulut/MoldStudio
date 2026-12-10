@@ -85,7 +85,8 @@ def render_scene(meshes,bounds,width,height,azimuth=35,elevation=25,zoom=1,pan=(
     for vertices,faces,color,is_container in meshes:
         p=project(vertices,center,azimuth,elevation)
         p[:,:2]=p[:,:2]*[scale,-scale]+[width/2+pan[0]*width,height/2+pan[1]*height]
-        rgb,z=rasterize(p,faces,width,height,color,(-diameter,diameter))
+        p[:,2]*=scale
+        rgb,z=rasterize(p,faces,width,height,color,(-diameter*scale,diameter*scale))
         layers.append((rgb,z,is_container))
     # Calm neutral gradient with a true depth test for all opaque objects.
     grad=np.linspace(42,25,height)[:,None,None]

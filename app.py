@@ -59,6 +59,7 @@ class App(tk.Tk):
         self.labels=[]
         self.path=tk.StringVar()
         self.shape=tk.StringVar(value='round')
+        self.envelope_only=tk.BooleanVar(value=False)
         self.box_vars={k:tk.StringVar(value=str(getattr(Settings(),k))) for k in BOX_LABELS}
         self.jar_vars={k:tk.StringVar(value=str(getattr(JarSettings(),k))) for k in JAR_LABELS}
         self.split_vars={k:tk.StringVar(value=str(v)) for k,v in asdict(SplitSettings()).items()}
@@ -80,12 +81,11 @@ class App(tk.Tk):
         language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
         body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
         body.columnconfigure(1,weight=1);body.rowconfigure(0,weight=1)
-        self.tabs=ttk.Notebook(body);self.tabs.grid(row=0,column=0,sticky='ns',padx=(0,12))
-        box=ttk.Frame(self.tabs,padding=10);jar=ttk.Frame(self.tabs,padding=10)
-        self.tabs.add(box,text='STL');self.tabs.add(jar,text='Jar')
-        split=ttk.Frame(self.tabs,padding=10);self.tabs.add(split,text='Split')
-        logo=ttk.Frame(self.tabs,padding=10);self.tabs.add(logo,text='Logo')
-        self.box_tab,self.jar_tab,self.split_tab,self.logo_tab=box,jar,split,logo
+        self.tabs=ttk.Notebook(body);self.tabs.grid(row=0,column=0,sticky='nsew',padx=(0,12))
+        self.box_tab,box=self.scroll_tab('STL')
+        self.jar_tab,jar=self.scroll_tab('Jar')
+        self.split_tab,split=self.scroll_tab('Split')
+        self.logo_tab,logo=self.scroll_tab('Logo')
         self.label(logo,('Dolgulu SVG (yazı ve çizgileri yola çevirin)','Filled SVG (convert text and strokes to paths)'),wraplength=310).grid(row=0,columnspan=2,sticky='w')
         ttk.Entry(logo,textvariable=self.logo_path,width=25).grid(row=1,column=0,sticky='ew')
         self.button(logo,('SVG seç','Browse SVG'),self.pick_logo).grid(row=1,column=1,sticky='e')
@@ -106,10 +106,13 @@ class App(tk.Tk):
         self.label(box,('Kutu şekli','Box shape')).grid(row=2,column=0,sticky='w',pady=4)
         ttk.Combobox(box,textvariable=self.shape,values=('round','rect','hull'),state='readonly',width=13).grid(row=2,column=1,sticky='e')
         self.fields(box,BOX_LABELS,self.box_vars,3)
-        self.button(box,('Projeyi kaydet','Save project'),self.save_project).grid(row=16,column=0,sticky='ew',pady=(12,3))
-        self.button(box,('Projeyi aç','Open project'),self.load_project).grid(row=16,column=1,sticky='ew',pady=(12,3))
-        self.button(box,('STL incele','Inspect STL'),lambda:self.quality(False)).grid(row=17,column=0,sticky='ew')
-        self.button(box,('STL onar','Repair STL'),lambda:self.quality(True)).grid(row=17,column=1,sticky='ew')
+        opt=ttk.Checkbutton(box,variable=self.envelope_only)
+        self.labels.append((opt,('Sadece kutu (açık STL)','Envelope only (open STL)')))
+        opt.grid(row=16,columnspan=2,sticky='w',pady=(5,2))
+        self.button(box,('Projeyi kaydet','Save project'),self.save_project).grid(row=17,column=0,sticky='ew',pady=(12,3))
+        self.button(box,('Projeyi aç','Open project'),self.load_project).grid(row=17,column=1,sticky='ew',pady=(12,3))
+        self.button(box,('STL incele','Inspect STL'),lambda:self.quality(False)).grid(row=18,column=0,sticky='ew')
+        self.button(box,('STL onar','Repair STL'),lambda:self.quality(True)).grid(row=18,column=1,sticky='ew')
         self.label(jar,('Deneysel: yalnızca referans geometrisi','Experimental: reference geometry only'),wraplength=300).grid(row=0,columnspan=2,sticky='w',pady=(0,10))
         self.fields(jar,JAR_LABELS,self.jar_vars,1)
         self.label(jar,('Referans geometri doğrulanmadı. Deneysel baskı aparatları aşağıda.','Reference geometry is not validated. Experimental printable tooling is available below.'),wraplength=300).grid(row=10,columnspan=2,sticky='w',pady=12)
@@ -136,6 +139,27 @@ class App(tk.Tk):
         ttk.Label(right,textvariable=self.info,wraplength=600,justify='left').grid(row=4,column=0,sticky='ew',pady=10)
         self.translate()
         self.after(80,self.poll)
+    def scroll_tab(self,name):
+        page=ttk.Frame(self.tabs)
+        self.tabs.add(page,text=name)
+        c=tk.Canvas(page,bg='#eef2f5',highlightthickness=0,width=350,height=560)
+        scroll=ttk.Scrollbar(page,orient='vertical',command=c.yview)
+        c.configure(yscrollcommand=scroll.set)
+        c.pack(side='left',fill='both',expand=True);scroll.pack(side='right',fill='y')
+        content=ttk.Frame(c,padding=10)
+        item=c.create_window((0,0),window=content,anchor='nw')
+        def sync(event=None):
+            c.configure(scrollregion=c.bbox('all'))
+        content.bind('<Configure>',sync)
+        c.bind('<Configure>',lambda e:c.itemconfigure(item,width=max(e.width,content.winfo_reqwidth())))
+        def wheel(e):
+            c.yview_scroll(-1 if e.delta>0 else 1,'units')
+            return 'break'
+        def attach(widget):
+            widget.bind('<MouseWheel>',wheel,add='+')
+            for child in widget.winfo_children():attach(child)
+        page.after_idle(lambda:attach(content))
+        return page,content
     def tr(self,labels):
         return labels[0 if self.lang.get()=='Türkçe' else 1]
     def label(self,parent,labels,**kw):
@@ -148,10 +172,10 @@ class App(tk.Tk):
             ttk.Entry(parent,textvariable=values[k],width=13).grid(row=row,column=1,sticky='e',pady=3)
     def translate(self):
         for widget,labels in self.labels: widget.configure(text=self.tr(labels))
-        self.tabs.tab(self.box_tab,text=self.tr(('STL kalıp kutusu','STL mold box')))
-        self.tabs.tab(self.jar_tab,text=self.tr(('Kavanoz (deneysel)','Jar (experimental)')))
-        self.tabs.tab(self.split_tab,text=self.tr(('İki parça (deneysel)','Split (experimental)')))
-        self.tabs.tab(self.logo_tab,text=self.tr(('Logolu ürün','Logo master')))
+        self.tabs.tab(self.box_tab,text=self.tr(('Kutu','Box')))
+        self.tabs.tab(self.jar_tab,text=self.tr(('Kavanoz','Jar')))
+        self.tabs.tab(self.split_tab,text=self.tr(('İki parça','Split')))
+        self.tabs.tab(self.logo_tab,text=self.tr(('Logo','Logo')))
         self.render_info()
     def pick_logo(self):
         p=filedialog.askopenfilename(filetypes=[('SVG','*.svg')])
@@ -163,7 +187,7 @@ class App(tk.Tk):
     def values(vars_,default):
         return {k:type(getattr(default,k))(v.get().replace(',','.')) for k,v in vars_.items()}
     def settings(self):
-        s=Settings(shape=self.shape.get(),**self.values(self.box_vars,Settings()));s.validate();return s
+        s=Settings(shape=self.shape.get(),envelope_only=self.envelope_only.get(),**self.values(self.box_vars,Settings()));s.validate();return s
     def save_project(self):
         try:
             s=self.settings()
@@ -177,7 +201,7 @@ class App(tk.Tk):
             data=json.loads(Path(p).read_text(encoding='utf-8'))
             if data['schema']!=1 or not isinstance(data['master'],str):raise ValueError('Unsupported project')
             s=Settings(**data['settings']);s.validate()
-            self.path.set(data['master']);self.shape.set(s.shape)
+            self.path.set(data['master']);self.shape.set(s.shape);self.envelope_only.set(s.envelope_only)
             for k,v in self.box_vars.items():v.set(str(getattr(s,k)))
             if Path(self.path.get()).is_file():self.quality(False)
         except Exception as e:self.error(e)
@@ -249,7 +273,7 @@ class App(tk.Tk):
             else:
                 s=self.settings();p=Path(self.path.get())
                 if not p.is_file():raise ValueError(self.tr(('Geçerli STL seçin','Select a valid STL')))
-                names=('mold-box.stl','master-positioned.stl','report.json','preview.scad')
+                names=('mold-box.stl','master-positioned.stl','master-reference-unvalidated.stl','report.json','preview.scad')
             out=filedialog.askdirectory() if save else None
             if save and not out:return
             if save and any((Path(out)/n).exists() for n in names):
@@ -301,7 +325,7 @@ class App(tk.Tk):
             text+=self.tr(('Bozuk / tekrarlı yüz','Degenerate / duplicate faces'))+f": {q['degenerate_faces']} / {q['duplicate_faces']}\n"
             text+=self.tr(('Ölçü','Dimensions'))+f": {q['dimensions_mm']} mm\n"
             if not q['positive_closed_volume']:
-                text+=self.tr(('Model görüntülenebilir; kapalı katı gerektiren üretim engellenir. STL onarımı veya kaynak CAD dışa aktarımı gerekir.','Preview is available; solid-only generation is blocked. Repair or re-export from source CAD.'))+'\n'
+                text+=self.tr(('Model görüntülenebilir. Onar, CAD'den yeniden aktar veya yalnızca kutu seçeneğini kullan.','Preview available. Repair, re-export from CAD, or enable envelope-only for a box.'))+'\n'
             text+=self.tr(('Kesişme ve kalıptan çıkarma analiz edilmedi.','Self-intersection and demolding not tested.'))
         elif jar=='logo':
             text=self.tr(('LOGOLU ANA MODEL','LOGO MASTER'))+'\n'
@@ -323,9 +347,13 @@ class App(tk.Tk):
             text+=self.tr(('Harici çekirdek desteği ve fiziksel doğrulama gerekli.','External core support and physical validation required.'))
         else:
             text=self.tr(('Model','Master'))+f": {r['model_mm']} mm | "+self.tr(('Kutu','Box'))+f": {r['box_mm']} mm\n"
-            text+=self.tr(('Silikon','Silicone'))+f": {r['silicone_ml']} ml / {r['silicone_g']} g (+10%: {r['silicone_g_with_10pct_reserve']} g)\n"
+            if r.get('envelope_only'):
+                text+=self.tr(('Sadece kutu: silikon hacmi hesaplanmadı; model doğrulanmadı.','Envelope only: silicone estimate unavailable; master unvalidated.'))+'\n'
+            else:
+                text+=self.tr(('Silikon','Silicone'))+f": {r['silicone_ml']} ml / {r['silicone_g']} g (+10%: {r['silicone_g_with_10pct_reserve']} g)\n"
             text+=self.tr(('Kutu malzemesi','Box material'))+f": {r['printed_box_material_cm3']} cm³ | "+self.tr(('Kopya','Copies'))+f": {r['copies']}\n"
-            text+=self.tr(('Tahmin; destek ve kapalı boşluklar hesaba katılmaz.','Estimate excludes fixtures and inaccessible cavities.'))
+            if not r.get('envelope_only'):
+                text+=self.tr(('Tahmin; destek ve kapalı boşluklar hesaba katılmaz.','Estimate excludes fixtures and inaccessible cavities.'))
         if out:text+='\n'+self.tr(('Kaydedildi: ','Exported: '))+out
         self.info.set(text)
 

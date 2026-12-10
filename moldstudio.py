@@ -6,6 +6,7 @@ import json
 import math
 import numpy as np
 import trimesh
+from mesh_quality import read_mesh
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ class Settings:
     copies_x: int = 1
     copies_y: int = 1
     copy_gap: float = 10.0
+    envelope_only: bool = False
 
     def validate(self):
         for name in ('clearance', 'wall', 'floor', 'scale', 'density'):
@@ -48,7 +50,8 @@ class Settings:
 
 def load_master(path, settings):
     settings.validate()
-    mesh = trimesh.load_mesh(str(path), process=True)
+    mesh = read_mesh(path)
+    mesh.remove_unreferenced_vertices()
     if not isinstance(mesh, trimesh.Trimesh) or not len(mesh.faces):
         raise ValueError('STL must contain a triangle mesh')
     if not np.isfinite(mesh.vertices).all():
@@ -57,8 +60,8 @@ def load_master(path, settings):
     mesh.apply_transform(trimesh.transformations.euler_matrix(*np.radians([settings.rotation_x, settings.rotation_y, settings.rotation_z]), axes='sxyz'))
     if min(mesh.extents) <= 0:
         raise ValueError('Model must have nonzero dimensions in all axes')
-    if not mesh.is_volume:
-        raise ValueError('STL must be closed, consistently oriented and have positive volume. Repair it first.')
+    if not mesh.is_volume and not settings.envelope_only:
+        raise ValueError('The STL is not a closed positive-volume solid. Inspect/repair it, re-export from CAD, or enable envelope-only mode for a box without a silicone estimate.')
     if settings.copies_x * settings.copies_y > 1:
         if len(mesh.faces) * settings.copies_x * settings.copies_y > 2000000:
             raise ValueError('Array exceeds two million triangles; simplify the master or reduce copies')
@@ -165,19 +168,21 @@ def generate(path, settings):
         outer = ring(a+settings.wall,b+settings.wall)
         inner_area = 4*a*b
     box = open_box(inner, outer, settings.floor, height)
-    silicone = (inner_area * depth - master.volume) / 1000
-    if silicone < 0:
+    silicone = None if settings.envelope_only else (inner_area * depth - master.volume) / 1000
+    if silicone is not None and silicone < 0:
         raise ValueError('Invalid silicone volume')
     stats = {'model_mm': [round(float(v),3) for v in master.extents],
              'box_mm': [round(float(v),3) for v in box.extents],
-             'silicone_ml': round(float(silicone),2),
-             'silicone_g': round(float(silicone * settings.density),2),
-             'silicone_g_with_10pct_reserve': round(float(silicone * settings.density * 1.10),2),
+             'silicone_ml': None if silicone is None else round(float(silicone),2),
+             'silicone_g': None if silicone is None else round(float(silicone * settings.density),2),
+             'silicone_g_with_10pct_reserve': None if silicone is None else round(float(silicone * settings.density * 1.10),2),
+             'envelope_only': settings.envelope_only,
+             'master_closed_volume': bool(master.is_volume),
              'printed_box_material_cm3': round(float(box.volume/1000),2),
              'shape': settings.shape,
              'copies': settings.copies_x * settings.copies_y,
              'rotation_degrees': [settings.rotation_x,settings.rotation_y,settings.rotation_z],
-             'warning': 'Volume assumes all free cavity space is filled; fixtures and sealed cavities are not accounted for. Master requires physical support if bottom gap is nonzero. No demolding analysis.'}
+             'warning': ('Envelope-only: master is reference geometry, not certified printable. No silicone estimate. Repair or re-export the source before casting.' if settings.envelope_only else 'Volume assumes all free cavity space is filled; fixtures and sealed cavities are not accounted for. Master requires physical support if bottom gap is nonzero. No demolding analysis.')}
     return box, master, stats
 
 
@@ -190,9 +195,15 @@ def export_meshes(box, master, stats, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     box.export(output/'mold-box.stl')
-    master.export(output/'master-positioned.stl')
+    # The positioned master remains reference-only in envelope mode; never label it repaired.
+    if stats.get('envelope_only'):
+        master.export(output/'master-reference-unvalidated.stl')
+        master_name='master-reference-unvalidated.stl'
+    else:
+        master.export(output/'master-positioned.stl')
+        master_name='master-positioned.stl'
     (output/'report.json').write_text(json.dumps(stats, indent=2), encoding='utf-8')
-    (output/'preview.scad').write_text('color([0.3,0.6,0.8,0.45]) import("mold-box.stl");\ncolor("gold") import("master-positioned.stl");\n', encoding='utf-8')
+    (output/'preview.scad').write_text('color([0.3,0.6,0.8,0.45]) import("mold-box.stl");\ncolor("gold") import("'+master_name+'");\n', encoding='utf-8')
     return stats
 
 
@@ -207,6 +218,7 @@ def main():
         parser.add_argument('--'+field.replace('_','-'),type=float,default=getattr(Settings(),field))
     for field in ('copies_x','copies_y'):
         parser.add_argument('--'+field.replace('_','-'),type=int,default=1)
+    parser.add_argument('--envelope-only',action='store_true',help='Generate box around raw geometry without a silicone volume estimate')
     args = vars(parser.parse_args())
     path, output = args.pop('stl'), args.pop('output')
     print(json.dumps(export(path, output, Settings(**args)), indent=2))

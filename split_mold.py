@@ -77,6 +77,7 @@ def channel(master,x,y,r,split_z,top,lo,hi,label):
 
 def generate_split(path,s=SplitSettings(),model=Settings()):
     s.validate();model.validate()
+    if model.envelope_only:raise ValueError('Split mold requires a closed solid; disable envelope-only mode')
     if model.copies_x!=1 or model.copies_y!=1:raise ValueError('Split mold supports one master')
     master=load_master(path,model)
     if len(master.faces)>300000:raise ValueError('Simplify master to at most 300000 triangles')
