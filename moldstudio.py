@@ -42,8 +42,8 @@ class Settings:
                 raise ValueError('Copies must be integers between 1 and 10')
         if not math.isfinite(self.copy_gap) or self.copy_gap <= 0:
             raise ValueError('Copy gap must be positive')
-        if self.shape not in ('round', 'rect'):
-            raise ValueError('Shape must be round or rect')
+        if self.shape not in ('round', 'rect', 'hull'):
+            raise ValueError('Shape must be round, rect or hull')
 
 
 def load_master(path, settings):
@@ -79,11 +79,12 @@ def open_box(inner, outer, floor, height):
     Close each horizontal bottom with a triangle fan. No overlapping faces.
     """
     n = len(inner)
+    center = inner.mean(axis=0)
     vertices = np.vstack([np.column_stack([outer, np.zeros(n)]),
                           np.column_stack([outer, np.full(n, height)]),
                           np.column_stack([inner, np.full(n, height)]),
                           np.column_stack([inner, np.full(n, floor)]),
-                          [[0, 0, 0], [0, 0, floor]]])
+                          [[*center, 0], [*center, floor]]])
     faces = []
     for i in range(n):
         j = (i + 1) % n
@@ -95,6 +96,46 @@ def open_box(inner, outer, floor, height):
     if not mesh.is_volume:
         raise RuntimeError('Generated mold box did not pass solid-mesh validation')
     return mesh
+
+
+def convex_outline(points):
+    """Andrew monotone chain on distinct XY vertices; CCW convex outline."""
+    p=sorted(set(map(tuple,np.asarray(points,dtype=float))))
+    if len(p)<3:raise ValueError('Projected model has no polygonal footprint')
+    def cross(a,b,c):
+        return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+    def half(seq):
+        out=[]
+        for x in seq:
+            while len(out)>=2 and cross(out[-2],out[-1],x)<=0:out.pop()
+            out.append(x)
+        return out
+    hull=np.array(half(p)[:-1]+half(reversed(p))[:-1],dtype=float)
+    if len(hull)<3:raise ValueError('Projected model footprint is degenerate')
+    return hull
+
+
+def offset_convex(poly,distance):
+    """Offset every supporting line outward, intersect neighbors.
+    Conservative mitered shape: at least distance from every original edge.
+    """
+    edges=np.roll(poly,-1,axis=0)-poly
+    lengths=np.linalg.norm(edges,axis=1)
+    if np.any(lengths<=0):raise ValueError('Degenerate outline edge')
+    normals=np.column_stack([edges[:,1],-edges[:,0]])/lengths[:,None]
+    result=[]
+    for i,p in enumerate(poly):
+        a,b=normals[i-1],normals[i]
+        # Angle-bisector intersection; parallel same-direction edges are safe.
+        denom=1+float(a@b)
+        if denom<1e-5:raise ValueError('Outline has an excessively sharp corner; choose round or rect')
+        result.append(p+distance*(a+b)/denom)
+    return np.array(result)
+
+
+def polygon_area(poly):
+    nxt=np.roll(poly,-1,axis=0)
+    return float(np.sum(poly[:,0]*nxt[:,1]-poly[:,1]*nxt[:,0])/2)
 
 
 def generate(path, settings):
@@ -111,6 +152,11 @@ def generate(path, settings):
         inner = unit * r
         outer = unit * (r + settings.wall / math.cos(math.pi/n))
         inner_area = n * r*r * math.sin(2*math.pi/n) / 2
+    elif settings.shape == 'hull':
+        outline = convex_outline(master.vertices[:,:2])
+        inner = offset_convex(outline, settings.clearance)
+        outer = offset_convex(outline, settings.clearance + settings.wall)
+        inner_area = polygon_area(inner)
     else:
         a, b = x/2 + settings.clearance, y/2 + settings.clearance
         def ring(a,b):
@@ -154,7 +200,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stl')
     parser.add_argument('--output', default='output')
-    parser.add_argument('--shape', choices=['round','rect'], default='round')
+    parser.add_argument('--shape', choices=['round','rect','hull'], default='round')
     for field in ('clearance','wall','floor','bottom_gap','top_gap','scale','density'):
         parser.add_argument('--'+field.replace('_','-'), type=float, default=getattr(Settings(),field))
     for field in ('rotation_x','rotation_y','rotation_z','copy_gap'):

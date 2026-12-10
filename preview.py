@@ -17,6 +17,7 @@ class MeshPreview(tk.Canvas):
     def __init__(self, parent, **kw):
         super().__init__(parent, bg='#17242a', highlightthickness=0, **kw)
         self.meshes = []
+        self.bounds = None
         self.azimuth, self.elevation, self.zoom = 35, 25, 1
         self.show_box, self.show_model = True, True
         self.drag = None
@@ -27,8 +28,14 @@ class MeshPreview(tk.Canvas):
         self.bind('<Button-4>', lambda _: self.change_zoom(1.12))
         self.bind('<Button-5>', lambda _: self.change_zoom(1/1.12))
     def set_meshes(self, box, master):
-        self.meshes = [(np.asarray(box.vertices), np.asarray(box.faces), '#79b9ac'),
-                       (np.asarray(master.vertices), np.asarray(master.faces), '#e6bb76')]
+        self.meshes = []
+        self.bounds=(np.minimum(box.bounds[0],master.bounds[0]),np.maximum(box.bounds[1],master.bounds[1]))
+        for mesh,color in ((box,'#79b9ac'),(master,'#e6bb76')):
+            faces=np.asarray(mesh.faces)
+            stride=max(1,math.ceil(len(faces)/2200))
+            chosen=faces[::stride]
+            indices, inverse=np.unique(chosen,return_inverse=True)
+            self.meshes.append((np.asarray(mesh.vertices)[indices],inverse.reshape(chosen.shape),color))
         self.reset()
     def press(self, event):
         self.drag = event.x, event.y
@@ -49,16 +56,14 @@ class MeshPreview(tk.Canvas):
         self.delete('all')
         w,h = self.winfo_width(),self.winfo_height()
         if not self.meshes or min(w,h)<10: return
-        lo=np.min([v.min(axis=0) for v,_,_ in self.meshes],axis=0)
-        hi=np.max([v.max(axis=0) for v,_,_ in self.meshes],axis=0)
+        lo,hi=self.bounds
         center=(lo+hi)/2
         scale=0.85*min(w,h)/max(np.linalg.norm(hi-lo),1e-8)*self.zoom
         for index,(vertices,faces,color) in enumerate(self.meshes):
             if index==0 and not self.show_box or index==1 and not self.show_model: continue
             # Sampling is only for rendering; exported triangles are never simplified.
-            stride=max(1,math.ceil(len(faces)/2200))
             p=project(vertices,center,self.azimuth,self.elevation)
             xy=p[:,:2]*[scale,-scale]+[w/2,h/2]
-            for f in faces[::stride]:
+            for f in faces:
                 self.create_polygon(*xy[f].ravel().tolist(),fill='',outline=color,width=1)
         self.create_text(12,12,anchor='nw',text='3D | wireframe',fill='#e8f1f0')

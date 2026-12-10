@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a MoldStudio defect
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: MoldStudio version / commit
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include expected and actual results. Do not attach confidential models or personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message, screenshots, optional reproducible non-confidential STL

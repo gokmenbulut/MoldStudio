@@ -38,7 +38,7 @@ JAR_LABELS={
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('MoldStudio 0.4.0-dev • Vita Gratia')
+        self.title('MoldStudio 0.5.0-dev • Vita Gratia')
         self.geometry('1180x800')
         self.minsize(1000,690)
         self.lang=tk.StringVar(value='English')
@@ -56,7 +56,7 @@ class App(tk.Tk):
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
         ttk.Label(header,text='MoldStudio',font=('Segoe UI',24,'bold')).pack(side='left')
-        ttk.Label(header,text='  0.4.0-dev • Vita Gratia').pack(side='left',padx=8)
+        ttk.Label(header,text='  0.5.0-dev • Vita Gratia').pack(side='left',padx=8)
         language=ttk.Combobox(header,textvariable=self.lang,values=('English','Türkçe'),state='readonly',width=11)
         language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
         body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
@@ -69,7 +69,7 @@ class App(tk.Tk):
         ttk.Entry(box,textvariable=self.path,width=29).grid(row=1,column=0,sticky='ew')
         self.button(box,('Seç','Browse'),self.pick).grid(row=1,column=1,sticky='e')
         self.label(box,('Kutu şekli','Box shape')).grid(row=2,column=0,sticky='w',pady=4)
-        ttk.Combobox(box,textvariable=self.shape,values=('round','rect'),state='readonly',width=13).grid(row=2,column=1,sticky='e')
+        ttk.Combobox(box,textvariable=self.shape,values=('round','rect','hull'),state='readonly',width=13).grid(row=2,column=1,sticky='e')
         self.fields(box,BOX_LABELS,self.box_vars,3)
         self.button(box,('Projeyi kaydet','Save project'),self.save_project).grid(row=16,column=0,sticky='ew',pady=(12,3))
         self.button(box,('Projeyi aç','Open project'),self.load_project).grid(row=16,column=1,sticky='ew',pady=(12,3))

@@ -4,7 +4,7 @@
 
 *Free mold design software for everyone. Built locally, without subscriptions, paid APIs or account requirements. Public development, community feedback and Turkish/English documentation are project goals.*
 
-Sürüm: 0.4.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
+Sürüm: 0.5.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
 
 ## Windows kurulumu
 
@@ -23,7 +23,7 @@ Linux: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements
 ## Kullanım
 
 1. Kapalı ve tutarlı yönlendirilmiş bir STL seçin. Z ekseni yukarı olmalıdır; STL ölçüleri mm varsayılır, gerekirse ölçek girin.
-2. Yuvarlak (`round`) veya dikdörtgen (`rect`) kutu seçin. Yan silikon payı, duvar, taban, üst/alt boşluk ve karışım yoğunluğunu ayarlayın.
+2. Yuvarlak (`round`) dikdörtgen (`rect`) veya dış hat (`hull`) kutu seçin. Yan silikon payı, duvar, taban, üst/alt boşluk ve karışım yoğunluğunu ayarlayın.
 3. Hesapla ile ölçüleri, yaklaşık silikon hacmini/ağırlığını ve şematik üst görünüşü inceleyin.
 4. STL dışa aktar ile yeni bir klasöre kaydedin. `mold-box.stl` basılacak açık üstlü kutudur; `master-positioned.stl` ise konumlandırılmış ana modeldir, kutuyla birleştirilmiş değildir. `report.json` hesapları içerir. `preview.scad` isteğe bağlı ücretsiz OpenSCAD ile açıldığında iki parçanın 3D yerleşimini gösterir.
 5. Kutu için dilimleyicide sızdırmazlık, baskı toleransı ve duvar ayarlarını kontrol edin. Ana modeli fiziksel olarak sabitleyin. Alt boşluk sıfırdan büyükse model desteği/askısı gereklidir. Silikon üreticisinin karışım ve yoğunluk talimatlarını kullanın.
@@ -103,3 +103,11 @@ python -m unittest discover -s tests -v
 4. Reference STL files (`ref-*`) show desired silicone geometry and finished jar in assembly coordinates. Do not print them as production tools. The report gives approximate material volume; shrinkage, trapped air, fixture volume and waste need physical measurement.
 
 Known limits: no draft angle, locking outer support, tapered/ornamental models, integrated air vents, automatic demolding analysis or tested printing profiles. Physical acceptance pending. Do not use a prototype vessel as a burning candle container until appropriate material and heat/fire safety testing has been completed.
+
+## 0.5.0-dev: model-adapted convex outline
+
+The `hull` box shape follows the convex XY footprint of the rotated master or master array. It offsets each supporting edge by the silicone clearance and print wall thickness, generating a closed box with a flat floor. This is a conservative convex outline, not a fully concave conformal mold or automatic demolding analysis. Acute corners may require a rectangular or round fallback. Compare reported silicone volume before exporting; it is not guaranteed to be lower for every geometry. The interactive preview now samples triangles once instead of processing the entire mesh on every mouse move.
+
+```powershell
+python moldstudio.py examples/sample-master.stl --shape hull --clearance 10 --wall 3 --output hull-output
+```
