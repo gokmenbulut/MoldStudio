@@ -11,6 +11,7 @@ from preview import MeshPreview
 from jar import JarSettings, generate_jar, export_jar
 from jar_tooling import generate_tooling, export_tooling
 from split_mold import SplitSettings, generate_split, export_split
+from logo import LogoSettings, generate_logo, export_logo
 
 BOX_LABELS={
 'clearance':('Yan silikon (mm)','Side clearance (mm)'),
@@ -39,7 +40,7 @@ JAR_LABELS={
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('MoldStudio 0.6.0-dev • Vita Gratia')
+        self.title('MoldStudio 0.7.0-dev • Vita Gratia')
         self.geometry('1180x800')
         self.minsize(1000,690)
         self.lang=tk.StringVar(value='English')
@@ -49,6 +50,10 @@ class App(tk.Tk):
         self.box_vars={k:tk.StringVar(value=str(getattr(Settings(),k))) for k in BOX_LABELS}
         self.jar_vars={k:tk.StringVar(value=str(getattr(JarSettings(),k))) for k in JAR_LABELS}
         self.split_vars={k:tk.StringVar(value=str(v)) for k,v in asdict(SplitSettings()).items()}
+        self.logo_path=tk.StringVar()
+        self.logo_shape=tk.StringVar(value='round')
+        self.logo_mode=tk.StringVar(value='emboss')
+        self.logo_vars={k:tk.StringVar(value=str(v)) for k,v in asdict(LogoSettings()).items() if k not in ('shape','mode')}
         self.show_box=tk.BooleanVar(value=True)
         self.show_model=tk.BooleanVar(value=True)
         self.q=Queue()
@@ -58,7 +63,7 @@ class App(tk.Tk):
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
         ttk.Label(header,text='MoldStudio',font=('Segoe UI',24,'bold')).pack(side='left')
-        ttk.Label(header,text='  0.6.0-dev • Vita Gratia').pack(side='left',padx=8)
+        ttk.Label(header,text='  0.7.0-dev • Vita Gratia').pack(side='left',padx=8)
         language=ttk.Combobox(header,textvariable=self.lang,values=('English','Türkçe'),state='readonly',width=11)
         language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
         body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
@@ -67,7 +72,18 @@ class App(tk.Tk):
         box=ttk.Frame(self.tabs,padding=10);jar=ttk.Frame(self.tabs,padding=10)
         self.tabs.add(box,text='STL');self.tabs.add(jar,text='Jar')
         split=ttk.Frame(self.tabs,padding=10);self.tabs.add(split,text='Split')
-        self.box_tab,self.jar_tab,self.split_tab=box,jar,split
+        logo=ttk.Frame(self.tabs,padding=10);self.tabs.add(logo,text='Logo')
+        self.box_tab,self.jar_tab,self.split_tab,self.logo_tab=box,jar,split,logo
+        self.label(logo,('Dolgulu SVG (yazı ve çizgileri yola çevirin)','Filled SVG (convert text and strokes to paths)'),wraplength=310).grid(row=0,columnspan=2,sticky='w')
+        ttk.Entry(logo,textvariable=self.logo_path,width=25).grid(row=1,column=0,sticky='ew')
+        self.button(logo,('SVG seç','Browse SVG'),self.pick_logo).grid(row=1,column=1,sticky='e')
+        self.label(logo,('Şekil','Shape')).grid(row=2,column=0,sticky='w')
+        ttk.Combobox(logo,textvariable=self.logo_shape,values=('round','rect'),state='readonly',width=13).grid(row=2,column=1)
+        self.label(logo,('Logo tipi','Logo mode')).grid(row=3,column=0,sticky='w')
+        ttk.Combobox(logo,textvariable=self.logo_mode,values=('emboss','engrave'),state='readonly',width=13).grid(row=3,column=1)
+        logo_labels={'width':('Çap / genişlik','Diameter / width'),'length':('Dikdörtgen uzunluğu','Rectangle length'),'thickness':('Ürün kalınlığı','Master thickness'),'logo_size':('Logo boyutu','Logo size'),'relief':('Kabartma / oyma','Relief depth'),'rim':('Kenar boşluğu','Rim clearance'),'spigot_diameter':('Kapak geçme çapı','Lid spigot diameter'),'spigot_height':('Kapak geçme yüksekliği','Lid spigot height')}
+        self.fields(logo,logo_labels,self.logo_vars,4)
+        self.label(logo,('Deneysel ana model. STL sekmesinden kalıp kutusu oluşturabilirsiniz.','Experimental master. Create a mold box via the STL tab.'),wraplength=300).grid(row=12,columnspan=2,sticky='w',pady=8)
         self.label(split,('STL sekmesindeki modeli kullanır. Deneysel sert negatif.','Uses the STL tab master. Experimental rigid negative.'),wraplength=310).grid(row=0,columnspan=2,sticky='w',pady=(0,8))
         split_labels={'margin':('Kenar payı','Margin (mm)'),'split_fraction':('Ayrım oranı','Split fraction'),'pin_radius':('Pim yarıçapı','Pin radius'),'pin_height':('Pim yüksekliği','Pin height'),'pin_clearance':('Pim toleransı','Pin clearance'),'pour_radius':('Döküm yarıçapı','Pour radius'),'pour_x':('Döküm X','Pour X'),'pour_y':('Döküm Y','Pour Y'),'vent_radius':('Hava yarıçapı (0=kapalı)','Vent radius (0=off)'),'vent_x':('Hava X','Vent X'),'vent_y':('Hava Y','Vent Y')}
         self.fields(split,split_labels,self.split_vars,1)
@@ -114,7 +130,11 @@ class App(tk.Tk):
         self.tabs.tab(self.box_tab,text=self.tr(('STL kalıp kutusu','STL mold box')))
         self.tabs.tab(self.jar_tab,text=self.tr(('Kavanoz (deneysel)','Jar (experimental)')))
         self.tabs.tab(self.split_tab,text=self.tr(('İki parça (deneysel)','Split (experimental)')))
+        self.tabs.tab(self.logo_tab,text=self.tr(('Logolu ürün','Logo master')))
         self.render_info()
+    def pick_logo(self):
+        p=filedialog.askopenfilename(filetypes=[('SVG','*.svg')])
+        if p:self.logo_path.set(p)
     def pick(self):
         p=filedialog.askopenfilename(filetypes=[('STL','*.stl')])
         if p: self.path.set(p)
@@ -166,8 +186,14 @@ class App(tk.Tk):
         if self.busy:return
         jar_mode=self.tabs.select()==str(self.jar_tab)
         split_mode=self.tabs.select()==str(self.split_tab)
+        logo_mode=self.tabs.select()==str(self.logo_tab)
         try:
-            if split_mode:
+            if logo_mode:
+                s=LogoSettings(shape=self.logo_shape.get(),mode=self.logo_mode.get(),**self.values(self.logo_vars,LogoSettings()));s.validate()
+                p=Path(self.logo_path.get())
+                if not p.is_file():raise ValueError(self.tr(('Geçerli SVG seçin','Select a valid SVG')))
+                names=('logo-master.stl','logo-report.json')
+            elif split_mode:
                 s=SplitSettings(**self.values(self.split_vars,SplitSettings()));s.validate()
                 model=self.settings()
                 p=Path(self.path.get())
@@ -190,7 +216,10 @@ class App(tk.Tk):
         self.info.set(self.tr(('Hesaplanıyor…','Generating…')))
         def work():
             try:
-                if split_mode:
+                if logo_mode:
+                    outer,core,report=generate_logo(p,s)
+                    if save:export_logo(p,out,s)
+                elif split_mode:
                     outer,core,_,report=generate_split(p,s,model)
                     if save:export_split(p,out,s,model)
                 elif jar_mode:
@@ -199,7 +228,7 @@ class App(tk.Tk):
                 else:
                     outer,core,report=generate(p,s)
                     if save:export_meshes(outer,core,report,out)
-                self.q.put((outer,core,report,'split' if split_mode else jar_mode,out,None))
+                self.q.put((outer,core,report,'logo' if logo_mode else ('split' if split_mode else jar_mode),out,None))
             except Exception as e:self.q.put((None,None,None,jar_mode,out,str(e)))
         threading.Thread(target=work,daemon=True).start()
     def poll(self):
@@ -216,7 +245,11 @@ class App(tk.Tk):
         if not self.last:
             self.info.set(self.tr(('STL seçin veya kavanoz ölçülerini girin. Ölçüler mm.','Choose an STL or enter jar dimensions. Units: mm.')));return
         r,jar,out=self.last
-        if jar=='split':
+        if jar=='logo':
+            text=self.tr(('LOGOLU ANA MODEL','LOGO MASTER'))+'\n'
+            text+=self.tr(('Ölçü','Dimensions'))+f": {r['master_mm']} mm | "+self.tr(('Logo alanı','Logo area'))+f": {r['logo_area_mm2']} mm²\n"
+            text+=self.tr(('Baskı ve kalıptan çıkarılabilirliği doğrulayın.','Verify printability and demolding.'))
+        elif jar=='split':
             text=self.tr(('DENEYSEL İKİ PARÇA NEGATİF','EXPERIMENTAL TWO-PART NEGATIVE'))+'\n'
             text+=self.tr(('Döküm','Casting'))+f": {r['casting_ml']} ml | "+self.tr(('Alt / üst baskı','Lower / upper print'))+f": {r['lower_material_ml']} / {r['upper_material_ml']} ml\n"
             text+=self.tr(('Kalıptan çıkarılabilirlik doğrulanmadı.','Demolding not validated.'))

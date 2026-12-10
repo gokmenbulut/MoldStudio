@@ -4,7 +4,7 @@
 
 *Free mold design software for everyone. Built locally, without subscriptions, paid APIs or account requirements. Public development, community feedback and Turkish/English documentation are project goals.*
 
-Sürüm: 0.6.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
+Sürüm: 0.7.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
 
 ## Windows kurulumu
 
@@ -121,3 +121,13 @@ python split_mold.py examples/sample-master.stl --margin 12 --split-fraction 0.5
 ```
 
 This mode exports a rigid negative prototype, not validated silicone tooling. An arbitrary STL may have undercuts, inaccessible pockets, insufficient wall strength, or an unsuitable parting plane. Manually check release, print orientation, channel placement, material compatibility and tolerances. No automatic demolding guarantee. No hot-material casting or candle use without material-specific validation.
+
+## 0.7.0-dev: SVG logo master / kapak ve sabun ana modeli
+
+The Logo master tab imports filled vector artwork and creates a round or rectangular flat master, with embossing or engraving and an optional cylindrical lid spigot. The largest logo dimension is scaled to the chosen logo size; artwork is centered and flipped from SVG Y-down to CAD Y-up. Compound path holes are preserved using the SVG fill rule. Text, images, strokes-only artwork, gradients, clipping, masks and external references must first be converted to simple filled paths. Complex curves are approximated; check thin details, print resolution and dimensions.
+
+```powershell
+python logo.py examples/sample-logo.svg --width 80 --thickness 5 --logo-size 30 --mode emboss --relief 1 --spigot-diameter 60 --spigot-height 3 --output logo-output
+```
+
+Import the resulting `logo-master.stl` on the STL tab to generate a silicone casting box. A logo master is not a validated production mold. For a real lid, measure the jar opening and allow for printer, silicone and casting shrinkage; fit and release require physical tests.
