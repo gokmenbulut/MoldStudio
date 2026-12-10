@@ -1,0 +1,133 @@
+"""Vita Gratia MoldStudio: local, millimetre-based silicone mold box generator."""
+from dataclasses import dataclass
+from pathlib import Path
+import argparse
+import json
+import math
+import numpy as np
+import trimesh
+
+
+@dataclass(frozen=True)
+class Settings:
+    clearance: float = 10.0
+    wall: float = 3.0
+    floor: float = 3.0
+    bottom_gap: float = 10.0
+    top_gap: float = 10.0
+    shape: str = 'round'
+    scale: float = 1.0
+    density: float = 1.15
+
+    def validate(self):
+        for name in ('clearance', 'wall', 'floor', 'scale', 'density'):
+            v = getattr(self, name)
+            if not math.isfinite(v) or v <= 0:
+                raise ValueError(f'{name}: must be finite and positive')
+        for name in ('bottom_gap', 'top_gap'):
+            v = getattr(self, name)
+            if not math.isfinite(v) or v < 0:
+                raise ValueError(f'{name}: must be finite and non-negative')
+        if self.shape not in ('round', 'rect'):
+            raise ValueError('Shape must be round or rect')
+
+
+def load_master(path, settings):
+    settings.validate()
+    mesh = trimesh.load_mesh(str(path), process=True)
+    if not isinstance(mesh, trimesh.Trimesh) or not len(mesh.faces):
+        raise ValueError('STL must contain a triangle mesh')
+    if not np.isfinite(mesh.vertices).all():
+        raise ValueError('Invalid coordinates in STL')
+    mesh.apply_scale(settings.scale)
+    if min(mesh.extents) <= 0:
+        raise ValueError('Model must have nonzero dimensions in all axes')
+    if not mesh.is_volume:
+        raise ValueError('STL must be closed, consistently oriented and have positive volume. Repair it first.')
+    mesh.apply_translation([-mesh.bounds.mean(axis=0)[0], -mesh.bounds.mean(axis=0)[1], settings.floor + settings.bottom_gap - mesh.bounds[0, 2]])
+    return mesh
+
+
+def open_box(inner, outer, floor, height):
+    """Four CCW rings: bottom outer, top outer, top inner, cavity floor.
+    Close each horizontal bottom with a triangle fan. No overlapping faces.
+    """
+    n = len(inner)
+    vertices = np.vstack([np.column_stack([outer, np.zeros(n)]),
+                          np.column_stack([outer, np.full(n, height)]),
+                          np.column_stack([inner, np.full(n, height)]),
+                          np.column_stack([inner, np.full(n, floor)]),
+                          [[0, 0, 0], [0, 0, floor]]])
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        for k in range(3):
+            a,b,c,d = k*n+i,k*n+j,(k+1)*n+j,(k+1)*n+i
+            faces.extend([[a,b,c],[a,c,d]])
+        faces.extend([[4*n,j,i],[4*n+1,3*n+i,3*n+j]])
+    mesh = trimesh.Trimesh(vertices=vertices, faces=faces, process=True)
+    if not mesh.is_volume:
+        raise RuntimeError('Generated mold box did not pass solid-mesh validation')
+    return mesh
+
+
+def generate(path, settings):
+    master = load_master(path, settings)
+    x, y, z = master.extents
+    depth = z + settings.bottom_gap + settings.top_gap
+    height = depth + settings.floor
+    if settings.shape == 'round':
+        # Circumscribed polygon guarantees clearance even between vertices.
+        n = 128
+        r = (np.linalg.norm(master.vertices[:, :2], axis=1).max() + settings.clearance) / math.cos(math.pi/n)
+        angles = np.arange(n) * 2 * math.pi / n
+        unit = np.column_stack([np.cos(angles), np.sin(angles)])
+        inner = unit * r
+        outer = unit * (r + settings.wall / math.cos(math.pi/n))
+        inner_area = n * r*r * math.sin(2*math.pi/n) / 2
+    else:
+        a, b = x/2 + settings.clearance, y/2 + settings.clearance
+        def ring(a,b):
+            return np.array([[-a,-b],[a,-b],[a,b],[-a,b]])
+        inner = ring(a,b)
+        outer = ring(a+settings.wall,b+settings.wall)
+        inner_area = 4*a*b
+    box = open_box(inner, outer, settings.floor, height)
+    silicone = (inner_area * depth - master.volume) / 1000
+    if silicone < 0:
+        raise ValueError('Invalid silicone volume')
+    stats = {'model_mm': [round(float(v),3) for v in master.extents],
+             'box_mm': [round(float(v),3) for v in box.extents],
+             'silicone_ml': round(float(silicone),2),
+             'silicone_g': round(float(silicone * settings.density),2),
+             'silicone_g_with_10pct_reserve': round(float(silicone * settings.density * 1.10),2),
+             'printed_box_material_cm3': round(float(box.volume/1000),2),
+             'shape': settings.shape,
+             'warning': 'Volume assumes all free cavity space is filled; fixtures and sealed cavities are not accounted for. Master requires physical support if bottom gap is nonzero. No demolding analysis.'}
+    return box, master, stats
+
+
+def export(path, output, settings):
+    box, master, stats = generate(path, settings)
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    box.export(output/'mold-box.stl')
+    master.export(output/'master-positioned.stl')
+    (output/'report.json').write_text(json.dumps(stats, indent=2), encoding='utf-8')
+    (output/'preview.scad').write_text('color([0.3,0.6,0.8,0.45]) import("mold-box.stl");\ncolor("gold") import("master-positioned.stl");\n', encoding='utf-8')
+    return stats
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('stl')
+    parser.add_argument('--output', default='output')
+    parser.add_argument('--shape', choices=['round','rect'], default='round')
+    for field in ('clearance','wall','floor','bottom_gap','top_gap','scale','density'):
+        parser.add_argument('--'+field.replace('_','-'), type=float, default=getattr(Settings(),field))
+    args = vars(parser.parse_args())
+    path, output = args.pop('stl'), args.pop('output')
+    print(json.dumps(export(path, output, Settings(**args)), indent=2))
+
+if __name__ == '__main__':
+    main()
