@@ -9,6 +9,7 @@ from tkinter import ttk, filedialog, messagebox
 from moldstudio import Settings, generate, export_meshes
 from preview import MeshPreview
 from jar import JarSettings, generate_jar, export_jar
+from jar_tooling import generate_tooling, export_tooling
 
 BOX_LABELS={
 'clearance':('Yan silikon (mm)','Side clearance (mm)'),
@@ -37,7 +38,7 @@ JAR_LABELS={
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('MoldStudio 0.3.0 • Vita Gratia')
+        self.title('MoldStudio 0.4.0-dev • Vita Gratia')
         self.geometry('1180x800')
         self.minsize(1000,690)
         self.lang=tk.StringVar(value='English')
@@ -55,7 +56,7 @@ class App(tk.Tk):
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
         ttk.Label(header,text='MoldStudio',font=('Segoe UI',24,'bold')).pack(side='left')
-        ttk.Label(header,text='  0.3.0 • Vita Gratia').pack(side='left',padx=8)
+        ttk.Label(header,text='  0.4.0-dev • Vita Gratia').pack(side='left',padx=8)
         language=ttk.Combobox(header,textvariable=self.lang,values=('English','Türkçe'),state='readonly',width=11)
         language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
         body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
@@ -74,7 +75,8 @@ class App(tk.Tk):
         self.button(box,('Projeyi aç','Open project'),self.load_project).grid(row=16,column=1,sticky='ew',pady=(12,3))
         self.label(jar,('Deneysel: yalnızca referans geometrisi','Experimental: reference geometry only'),wraplength=300).grid(row=0,columnspan=2,sticky='w',pady=(0,10))
         self.fields(jar,JAR_LABELS,self.jar_vars,1)
-        self.label(jar,('Çekirdeği sabitleme aparatı, döküm ve hava kanalları henüz yok. Fiziksel doğrulama olmadan döküm yapmayın.','No integrated core fixture, pouring or vent channels yet. Do not cast without physical validation.'),wraplength=300).grid(row=10,columnspan=2,sticky='w',pady=12)
+        self.label(jar,('Referans geometri doğrulanmadı. Deneysel baskı aparatları aşağıda.','Reference geometry is not validated. Experimental printable tooling is available below.'),wraplength=300).grid(row=10,columnspan=2,sticky='w',pady=12)
+        self.button(jar,('Deneysel baskı aparatlarını aktar','Export experimental print tools'),self.export_tools).grid(row=11,columnspan=2,sticky='ew',pady=8)
         right=ttk.Frame(body);right.grid(row=0,column=1,sticky='nsew');right.columnconfigure(0,weight=1);right.rowconfigure(1,weight=1)
         bar=ttk.Frame(right);bar.grid(row=0,column=0,sticky='ew',pady=(0,8))
         self.button(bar,('Hesapla / Önizle','Generate / Preview'),lambda:self.start(False)).pack(side='left',padx=(0,5))
@@ -133,6 +135,25 @@ class App(tk.Tk):
         self.preview.show_box=self.show_box.get();self.preview.show_model=self.show_model.get();self.preview.render()
     def error(self,e):
         messagebox.showerror(self.tr(('Hata','Error')),str(e))
+    def export_tools(self):
+        if self.busy:return
+        try:
+            s=JarSettings(**self.values(self.jar_vars,JarSettings()));s.validate()
+            out=filedialog.askdirectory()
+            if not out:return
+            if any(Path(out).glob('print-*.stl')) or any(Path(out).glob('ref-*.stl')) or (Path(out)/'tooling-report.json').exists():
+                if not messagebox.askyesno(self.tr(('Üzerine yaz','Overwrite')),self.tr(('Mevcut aparat çıktıları değiştirilsin mi?','Replace existing tooling outputs?'))):return
+        except Exception as e:self.error(e);return
+        self.busy=True
+        for b in self.buttons:b.state(['disabled'])
+        self.info.set(self.tr(('Aparatlar oluşturuluyor…','Generating tooling…')))
+        def work():
+            try:
+                parts,report=generate_tooling(s)
+                export_tooling(out,s)
+                self.q.put((parts['ref-outer-silicone'],parts['ref-core-silicone'],report,'tooling',out,None))
+            except Exception as e:self.q.put((None,None,None,'tooling',out,str(e)))
+        threading.Thread(target=work,daemon=True).start()
     def start(self,save):
         if self.busy:return
         jar_mode=self.tabs.select()==str(self.jar_tab)
@@ -177,7 +198,11 @@ class App(tk.Tk):
         if not self.last:
             self.info.set(self.tr(('STL seçin veya kavanoz ölçülerini girin. Ölçüler mm.','Choose an STL or enter jar dimensions. Units: mm.')));return
         r,jar,out=self.last
-        if jar:
+        if jar=='tooling':
+            text=self.tr(('DENEYSEL BASKI APARATLARI — fiziksel test gerekli','EXPERIMENTAL PRINT TOOLING — physical test required'))+'\n'
+            text+=self.tr(('Toplam silikon','Total silicone'))+f": {r['total_silicone_ml']} ml | "+self.tr(('Döküm','Casting'))+f": {r['casting_ml']} ml\n"
+            text+=self.tr(('4 baskı STL + 4 referans STL. Aparatların sızdırmazlığını, merkezlemeyi ve rijitliğini doğrulayın.','4 print STLs + 4 reference STLs. Verify sealing, centering and bridge rigidity.'))
+        elif jar:
             text=self.tr(('DENEYSEL REFERANS','EXPERIMENTAL REFERENCE'))+'\n'
             text+=self.tr(('Döküm','Casting'))+f": {r['casting_ml']} ml | "+self.tr(('Dış silikon','Outer silicone'))+f": {r['outer_silicone_ml']} ml | "+self.tr(('Çekirdek','Core'))+f": {r['core_silicone_ml']} ml\n"
             text+=self.tr(('Harici çekirdek desteği ve fiziksel doğrulama gerekli.','External core support and physical validation required.'))

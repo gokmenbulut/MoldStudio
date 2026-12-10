@@ -4,7 +4,7 @@
 
 *Free mold design software for everyone. Built locally, without subscriptions, paid APIs or account requirements. Public development, community feedback and Turkish/English documentation are project goals.*
 
-Sürüm: 0.3.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
+Sürüm: 0.4.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
 
 ## Windows kurulumu
 
@@ -92,3 +92,14 @@ python -m unittest discover -s tests -v
 3. Set X/Y copies to 2, rotate model, export and check the slicer contains four separate masters and a closed mold box.
 4. Save/reopen project settings and check dimensions remain unchanged.
 5. Open experimental jar tab, generate 80×90 mm jar with 6 mm wall and 8 mm base, inspect three reference STL files. Do not cast until a separate positioning/support fixture is developed and verified.
+
+## 0.4.0-dev: cylindrical jar printable tooling (experimental)
+
+`python jar_tooling.py --output tooling-output` creates four printable tools and four reference solids. The Jar tab provides the same export with default tooling parameters. This is a prototype for straight round jars, not a validated general-purpose mold solution.
+
+1. Print `print-outer-box.stl` and `print-outer-master.stl`. Seat and securely seal the master to the box floor; its saved position is raised by the floor thickness, so let the slicer place it on the bed separately. Pour compatible silicone to the box rim; after curing, remove the silicone and invert it. The jar cavity opens at the top.
+2. Print and seal `print-core-box.stl`; cast silicone up to its rim. Demold the core including the flange. Verify material compatibility and use release agent only as the silicone manufacturer recommends.
+3. Print `print-core-bridge.stl` flat. Fit it over the core from below the flange; the flange rests on the inner ring and the outer ring rests on the outer silicone rim. Four openings allow pouring. Verify bridge stiffness, dimensional fit and core centering before using casting material. Do not assume the default fit suits every printer or silicone.
+4. Reference STL files (`ref-*`) show desired silicone geometry and finished jar in assembly coordinates. Do not print them as production tools. The report gives approximate material volume; shrinkage, trapped air, fixture volume and waste need physical measurement.
+
+Known limits: no draft angle, locking outer support, tapered/ornamental models, integrated air vents, automatic demolding analysis or tested printing profiles. Physical acceptance pending. Do not use a prototype vessel as a burning candle container until appropriate material and heat/fire safety testing has been completed.
