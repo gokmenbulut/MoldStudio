@@ -31,7 +31,7 @@ MoldStudio is a free, local-first desktop application for designing 3D-printable
 | Silicone volume, weight and 10% reserve estimates for closed masters | Available |
 | Envelope-only box generation for unvalidated/open STL models | Available; no silicone estimate |
 | Save and reopen STL project settings | Available |
-| Basic STL topology diagnostics and limited repair | Available |
+| STL topology diagnostics, component selection and limited repair | Available |
 | SVG-based embossed or engraved masters, including round lid spigots | Experimental |
 | Cylindrical jar tooling with a separate silicone core and support bridge | Experimental |
 | Two-part rigid negatives, alignment pins, pour and vent channels | Experimental |
@@ -98,7 +98,7 @@ All dimensions are millimetres unless otherwise specified. STL files have no int
 
 ## Roadmap
 
-The current priority is reliable model handling, a responsive 3D workspace and production validation. Upcoming work includes richer mesh repair and component selection, solid modeling and section inspection tools, more mold types, improved project files, physical testing, and a polished Windows release.
+The current priority is reliable model handling, a responsive 3D workspace and production validation. Upcoming work includes more advanced mesh repair and component editing, solid modeling and section inspection tools, more mold types, improved project files, physical testing, and a polished Windows release.
 
 See the [detailed roadmap](docs/ROADMAP.md). No stable version or full parity with commercial mold-design software is claimed.
 

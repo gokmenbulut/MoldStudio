@@ -6,6 +6,10 @@ Browse for an ASCII or binary STL. The viewport draws filled triangles using a p
 
 The inspection report includes triangle count, bounding dimensions, boundary edges, non-manifold edges, duplicate/degenerate faces and connected components. Multiple components are not necessarily an error, but open or inconsistently oriented shells do not reliably represent a casting volume. Self-intersections are not comprehensively detected.
 
+**Mesh components** lists edge-connected groups, ordered by triangle count, and lets you preview a selection or export it to a new STL. Non-manifold edges can fragment groups; do not assume each group is a real separate object. No components are discarded automatically.
+
+Repair supports an optional grid weld (0 disables it). Nearby vertices in the same grid cell are merged; nearby vertices in different cells can remain separate. The operation can alter thin walls or details and is explicitly opt-in. The report records merged vertices and maximum displacement.
+
 Repair creates a separate `repaired-master.stl` and a JSON before/after report. Duplicate and degenerate faces are removed, normals are corrected, and small holes can optionally be filled. Major holes and complex non-manifold topology may remain unrepairable. In that case, re-export a watertight solid from the original CAD or use a dedicated mesh repair tool. Do not overwrite or discard the original.
 
 ## 2. Mold boxes

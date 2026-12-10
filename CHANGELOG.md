@@ -7,6 +7,7 @@ All entries are development milestones, not stable releases.
 - Added orbit, pan, zoom, orthographic camera shortcuts and translucent container display.
 - Automatically preview STL imports, independent of solid validation.
 - Added explicit envelope-only box generation with unavailable silicone estimate for unvalidated geometry.
+- Added connected-component selection/export and optional grid weld with measured displacement.
 - Updated workspace styling, scrollable panels and English public-project documentation.
 
 ## 0.9.0-dev

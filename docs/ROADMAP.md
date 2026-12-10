@@ -7,8 +7,9 @@ MoldStudio is a free public project, not a commercial-product clone. The goal is
 - [x] Separate visual import from solid validation.
 - [x] Explicit envelope-only generation with no false volume estimate.
 - [ ] Verify dense real-world user STL samples on Windows.
-- [ ] Selectable mesh components, isolate and export selected geometry.
-- [ ] More robust topology repair with conservative user-controlled options.
+- [x] Selectable mesh components, isolate and export selected geometry.
+- [x] User-controlled grid weld and limited topology repair.
+- [ ] Advanced repair of severe non-manifold meshes and larger holes.
 - [ ] GPU-accelerated viewport if CPU performance proves insufficient.
 - [ ] Section view, dimension tools and optional edge overlays.
 

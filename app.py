@@ -5,14 +5,14 @@ from queue import Queue, Empty
 import json
 import threading
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, simpledialog
 from moldstudio import Settings, generate, export_meshes
 from preview import MeshPreview
 from jar import JarSettings, generate_jar, export_jar
 from jar_tooling import generate_tooling, export_tooling
 from split_mold import SplitSettings, generate_split, export_split
 from logo import LogoSettings, generate_logo, export_logo
-from mesh_quality import inspect_mesh, export_repair
+from mesh_quality import inspect_mesh, export_repair, components, component_catalog, select_components, diagnose
 
 BOX_LABELS={
 'clearance':('Yan silikon (mm)','Side clearance (mm)'),
@@ -72,6 +72,8 @@ class App(tk.Tk):
         self.q=Queue()
         self.busy=False
         self.last=None
+        self.inspected_mesh=None
+        self.inspected_path=None
         self.buttons=[]
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
@@ -113,6 +115,7 @@ class App(tk.Tk):
         self.button(box,('Projeyi aç','Open project'),self.load_project).grid(row=17,column=1,sticky='ew',pady=(12,3))
         self.button(box,('STL incele','Inspect STL'),lambda:self.quality(False)).grid(row=18,column=0,sticky='ew')
         self.button(box,('STL onar','Repair STL'),lambda:self.quality(True)).grid(row=18,column=1,sticky='ew')
+        self.button(box,('Model parçaları','Mesh components'),self.open_components).grid(row=19,columnspan=2,sticky='ew',pady=4)
         self.label(jar,('Deneysel: yalnızca referans geometrisi','Experimental: reference geometry only'),wraplength=300).grid(row=0,columnspan=2,sticky='w',pady=(0,10))
         self.fields(jar,JAR_LABELS,self.jar_vars,1)
         self.label(jar,('Referans geometri doğrulanmadı. Deneysel baskı aparatları aşağıda.','Reference geometry is not validated. Experimental printable tooling is available below.'),wraplength=300).grid(row=10,columnspan=2,sticky='w',pady=12)
@@ -182,7 +185,9 @@ class App(tk.Tk):
         if p:self.logo_path.set(p)
     def pick(self):
         p=filedialog.askopenfilename(filetypes=[('STL','*.stl')])
-        if p: self.path.set(p);self.quality(False)
+        if p:
+            self.path.set(p);self.inspected_mesh=None;self.inspected_path=None
+            self.preview.set_meshes(None,None);self.quality(False)
     @staticmethod
     def values(vars_,default):
         return {k:type(getattr(default,k))(v.get().replace(',','.')) for k,v in vars_.items()}
@@ -211,6 +216,51 @@ class App(tk.Tk):
         self.preview.show_box=self.show_box.get();self.preview.show_model=self.show_model.get();self.preview.render()
     def error(self,e):
         messagebox.showerror(self.tr(('Hata','Error')),str(e))
+    def open_components(self):
+        if self.busy:return
+        if self.inspected_mesh is None or self.inspected_path!=self.path.get():
+            self.error(self.tr(('Önce STL incelemesini çalıştırın.','Inspect the current STL first.')));return
+        mesh=self.inspected_mesh
+        try:
+            groups=components(mesh)
+            if len(groups)>20000:raise ValueError('Too many disconnected fragments; repair in source CAD')
+            rows=component_catalog(mesh,groups)
+        except Exception as e:self.error(e);return
+        dialog=tk.Toplevel(self);dialog.title(self.tr(('Model parçaları','Mesh components')))
+        dialog.geometry('650x510');dialog.transient(self)
+        frame=ttk.Frame(dialog,padding=12);frame.pack(fill='both',expand=True)
+        ttk.Label(frame,text=self.tr(('Kenar bağlantılı parçalar; her parça kapalı katı olmayabilir.','Edge-connected parts; a component may not be a closed solid.')),wraplength=590).pack(anchor='w',pady=(0,8))
+        tableframe=ttk.Frame(frame);tableframe.pack(fill='both',expand=True)
+        table=ttk.Treeview(tableframe,columns=('faces','size'),show='tree headings',selectmode='extended')
+        table.heading('#0',text=self.tr(('Parça','Part')));table.column('#0',width=70,stretch=False)
+        table.heading('faces',text=self.tr(('Üçgen','Triangles')));table.column('faces',width=100,stretch=False)
+        table.heading('size',text=self.tr(('Boyutlar (mm)','Dimensions (mm)')))
+        sb=ttk.Scrollbar(tableframe,orient='vertical',command=table.yview);table.configure(yscrollcommand=sb.set)
+        table.pack(side='left',fill='both',expand=True);sb.pack(side='right',fill='y')
+        for r in rows:table.insert('', 'end',iid=str(r['id']),text=str(r['id']),values=(r['triangles'],' × '.join(map(str,r['dimensions_mm']))))
+        if rows:table.selection_set('1')
+        def selected():
+            return select_components(mesh,groups,[int(i) for i in table.selection()])
+        def isolate():
+            try:
+                part=selected();self.preview.set_meshes(None,part)
+                self.info.set(self.tr(('Seçili parçalar önizleniyor; kaynak değişmedi.','Previewing selected components; source unchanged.')))
+            except Exception as e:self.error(e)
+        def save():
+            try:
+                part=selected()
+                dest=filedialog.asksaveasfilename(parent=dialog,defaultextension='.stl',filetypes=[('STL','*.stl')],initialfile='selected-components.stl')
+                if not dest:return
+                if Path(dest).resolve()==Path(self.path.get()).resolve():raise ValueError('Cannot overwrite source STL')
+                part.export(dest)
+                dialog.destroy()
+                self.path.set(dest);self.quality(False)
+            except Exception as e:self.error(e)
+        actions=ttk.Frame(frame);actions.pack(fill='x',pady=8)
+        ttk.Button(actions,text=self.tr(('Tümünü seç','Select all')),command=lambda:table.selection_set(table.get_children())).pack(side='left',padx=3)
+        ttk.Button(actions,text=self.tr(('Önizle','Preview selection')),command=isolate).pack(side='left',padx=3)
+        ttk.Button(actions,text=self.tr(('STL kaydet ve aç','Save STL and open')),command=save).pack(side='left',padx=3)
+        ttk.Button(actions,text=self.tr(('Kapat','Close')),command=dialog.destroy).pack(side='right',padx=3)
     def quality(self,repair):
         if self.busy:return
         try:
@@ -220,6 +270,10 @@ class App(tk.Tk):
             if repair and not out:return
             if repair and any((Path(out)/n).exists() for n in ('repaired-master.stl','repair-report.json')):
                 if not messagebox.askyesno(self.tr(('Üzerine yaz','Overwrite')),self.tr(('Mevcut onarım çıktıları değiştirilsin mi?','Replace repair outputs?'))):return
+            weld=0.0
+            if repair:
+                weld=simpledialog.askfloat(self.tr(('İsteğe bağlı kaynak birleştirme','Optional grid weld')),self.tr(('Izgara aralığı mm (0 = kapalı; geometri değişebilir, ince detaylar etkilenebilir).','Grid spacing in mm (0 = off; geometry may change and fine details may be affected).')),initialvalue=0.0,minvalue=0.0,maxvalue=1.0,parent=self)
+                if weld is None:return
             fill=repair and messagebox.askyesno(self.tr(('Küçük delikler','Small holes')),self.tr(('Küçük üçgen/dörtgen delikleri doldurmayı dene?','Attempt filling small triangular/quadrilateral holes?')))
         except Exception as e:self.error(e);return
         self.busy=True
@@ -227,7 +281,7 @@ class App(tk.Tk):
         self.info.set(self.tr(('STL inceleniyor…','Inspecting STL…')))
         def work():
             try:
-                mesh,report=export_repair(p,out,fill) if repair else inspect_mesh(p)
+                mesh,report=export_repair(p,out,fill,weld) if repair else inspect_mesh(p)
                 self.q.put((None,mesh,report,'repair' if repair else 'inspect',out,None))
             except Exception as e:self.q.put((None,None,None,'inspect',out,str(e)))
         threading.Thread(target=work,daemon=True).start()
@@ -309,6 +363,8 @@ class App(tk.Tk):
                 self.preview.set_meshes(outer,core,container=jar_mode not in ('logo','split'))
                 if jar_mode=='repair' and out:
                     self.path.set(str(Path(out)/'repaired-master.stl'))
+                if jar_mode in ('inspect','repair'):
+                    self.inspected_mesh=core;self.inspected_path=self.path.get()
                 self.render_info()
         except Empty:pass
         self.after(80,self.poll)
@@ -326,6 +382,8 @@ class App(tk.Tk):
             text+=self.tr(('Ölçü','Dimensions'))+f": {q['dimensions_mm']} mm\n"
             if not q['positive_closed_volume']:
                 text+=self.tr(('Model görüntülenebilir. Onar, CAD üzerinden yeniden aktar veya yalnızca kutu seçeneğini kullan.','Preview available. Repair, re-export from CAD, or enable envelope-only for a box.'))+'\n'
+            if jar=='repair' and r.get('grid_weld'):
+                text+=self.tr(('Birleştirilen köşe / en büyük kayma','Merged vertices / maximum displacement'))+f": {r['grid_weld']['vertices_merged']} / {r['grid_weld']['max_displacement_mm']} mm\n"
             text+=self.tr(('Kesişme ve kalıptan çıkarma analiz edilmedi.','Self-intersection and demolding not tested.'))
         elif jar=='logo':
             text=self.tr(('LOGOLU ANA MODEL','LOGO MASTER'))+'\n'
