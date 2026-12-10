@@ -55,7 +55,7 @@ ASP.NET Core MVC (.NET 10)
   IIS or Kestrel
 ```
 
-The Vite workspace in `web/` is the canonical browser UI. The build prepares a Razor workspace view and copies the hashed frontend assets into the MVC project's static web root. The application currently requires no database, authentication, server-side Node.js or Python.
+The Vite workspace in `web/` is the canonical browser UI. The build prepares a Razor workspace view and copies the hashed frontend assets into the MVC project's static web root. The application currently requires no database, authentication, server-side Node.js or Python. The document CSP prohibits JavaScript string evaluation; a scoped exception on the bundled geometry worker is required by Manifold's current Embind glue.
 
 ## Quick start
 

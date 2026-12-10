@@ -20,8 +20,17 @@ app.Use(async (context, next) =>
     headers["X-Content-Type-Options"] = "nosniff";
     headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     headers["X-Frame-Options"] = "DENY";
+    // Manifold's Emscripten/Embind glue generates JavaScript bindings at
+    // runtime. Scope string evaluation to the bundled geometry worker only;
+    // never permit it in the document or other static scripts.
+    var path = context.Request.Path.Value ?? "";
+    var isGeometryWorker = path.StartsWith("/studio/assets/geometry.worker-", StringComparison.Ordinal)
+        && path.EndsWith(".js", StringComparison.Ordinal);
+    var scriptPolicy = isGeometryWorker
+        ? "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; "
+        : "script-src 'self' 'wasm-unsafe-eval'; ";
     headers["Content-Security-Policy"] =
-        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; " +
+        "default-src 'self'; " + scriptPolicy +
         "worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; " +
         "img-src 'self' data: blob:; connect-src 'self'; " +
         "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";

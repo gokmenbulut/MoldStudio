@@ -37,3 +37,7 @@ CI publishes the framework-dependent application as MoldStudio-IIS-Publish. It i
 ## Current limitations
 
 No database or account requirement. Conservative repair cannot reconstruct arbitrary missing geometry. Negative molds remain experimental and require physical release, fit and material checks. Separated interior components are not yet automatically supported or centered.
+
+## Browser security policy
+
+The MVC host serves a restrictive document CSP. Manifold's current Emscripten/Embind bindings require JavaScript string evaluation inside the dedicated geometry worker. The server permits it only on the generated geometry worker script response, not the document or other assets. If an external proxy or IIS adds another restrictive CSP to the worker, the browser may refuse mold generation; check developer tools before changing the policy. Do not broadly enable unsafe-eval on the document.
