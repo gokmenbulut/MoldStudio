@@ -24,7 +24,7 @@ Section "MoldStudio"
     CreateShortcut "$SMPROGRAMS\MoldStudio\MoldStudio.lnk" "$INSTDIR\MoldStudio.exe"
     CreateShortcut "$SMPROGRAMS\MoldStudio\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MoldStudio" "DisplayName" "MoldStudio"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MoldStudio" "DisplayVersion" "0.9.0-dev"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MoldStudio" "DisplayVersion" "0.10.0-dev"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MoldStudio" "Publisher" "Vita Gratia"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MoldStudio" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MoldStudio" "DisplayIcon" "$INSTDIR\MoldStudio.exe"

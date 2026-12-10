@@ -41,9 +41,20 @@ JAR_LABELS={
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('MoldStudio 0.9.0-dev • Vita Gratia')
-        self.geometry('1180x800')
+        self.title('MoldStudio 0.10.0-dev • Vita Gratia')
+        self.geometry('1320x860')
         self.minsize(1000,690)
+        style=ttk.Style(self)
+        style.theme_use('clam')
+        self.configure(bg='#eef2f5')
+        style.configure('.',font=('Segoe UI',10),background='#eef2f5',foreground='#243746')
+        style.configure('TFrame',background='#eef2f5')
+        style.configure('TNotebook',background='#eef2f5',borderwidth=0)
+        style.configure('TNotebook.Tab',padding=(11,9))
+        style.map('TNotebook.Tab',background=[('selected','#ffffff')],foreground=[('selected','#146b75')])
+        style.configure('TButton',padding=(8,5))
+        style.configure('Accent.TButton',background='#137c85',foreground='white',padding=(12,7))
+        style.map('Accent.TButton',background=[('active','#10626a'),('disabled','#aebdc2')])
         self.lang=tk.StringVar(value='English')
         self.labels=[]
         self.path=tk.StringVar()
@@ -64,7 +75,7 @@ class App(tk.Tk):
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
         ttk.Label(header,text='MoldStudio',font=('Segoe UI',24,'bold')).pack(side='left')
-        ttk.Label(header,text='  0.9.0-dev • Vita Gratia').pack(side='left',padx=8)
+        ttk.Label(header,text='  0.10.0-dev • Vita Gratia').pack(side='left',padx=8)
         language=ttk.Combobox(header,textvariable=self.lang,values=('English','Türkçe'),state='readonly',width=11)
         language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
         body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
@@ -105,15 +116,22 @@ class App(tk.Tk):
         self.button(jar,('Deneysel baskı aparatlarını aktar','Export experimental print tools'),self.export_tools).grid(row=11,columnspan=2,sticky='ew',pady=8)
         right=ttk.Frame(body);right.grid(row=0,column=1,sticky='nsew');right.columnconfigure(0,weight=1);right.rowconfigure(1,weight=1)
         bar=ttk.Frame(right);bar.grid(row=0,column=0,sticky='ew',pady=(0,8))
-        self.button(bar,('Hesapla / Önizle','Generate / Preview'),lambda:self.start(False)).pack(side='left',padx=(0,5))
+        generate_button=self.button(bar,('Kalıp oluştur','Generate mold'),lambda:self.start(False));generate_button.configure(style='Accent.TButton');generate_button.pack(side='left',padx=(0,5))
         self.button(bar,('STL dışa aktar','Export STL'),lambda:self.start(True)).pack(side='left',padx=(0,5))
         self.button(bar,('Görünümü sıfırla','Reset view'),lambda:self.preview.reset()).pack(side='left')
         self.preview=MeshPreview(right);self.preview.grid(row=1,column=0,sticky='nsew')
+        viewbar=ttk.Frame(right);viewbar.grid(row=5,column=0,sticky='ew',pady=(0,4))
+        for name,pair in [('iso',('İzometrik','ISO')),('top',('Üst','Top')),('front',('Ön','Front')),('right',('Sağ','Right'))]:
+            self.button(viewbar,pair,lambda n=name:self.preview.view(n)).pack(side='left',padx=(0,3))
+        self.view_mode=tk.StringVar(value='xray')
+        mode=ttk.Combobox(viewbar,textvariable=self.view_mode,values=('xray','solid'),state='readonly',width=10)
+        mode.pack(side='right')
+        mode.bind('<<ComboboxSelected>>',lambda _:self.change_view_mode())
         toggles=ttk.Frame(right);toggles.grid(row=2,column=0,sticky='ew',pady=6)
         for var,labels in [(self.show_box,('Kutu / dış silikon','Box / outer silicone')),(self.show_model,('Ana model / çekirdek','Master / core'))]:
             widget=ttk.Checkbutton(toggles,variable=var,command=self.toggle)
             self.labels.append((widget,labels));widget.pack(side='left',padx=(0,12))
-        self.label(right,('Sürükle: döndür • Tekerlek: yakınlaştır','Drag: rotate • Wheel: zoom')).grid(row=3,column=0,sticky='w')
+        self.label(right,('Sol sürükle: döndür • Sağ sürükle: kaydır • Tekerlek: yakınlaştır','Left drag: orbit • Right drag: pan • Wheel: zoom')).grid(row=3,column=0,sticky='w')
         self.info=tk.StringVar()
         ttk.Label(right,textvariable=self.info,wraplength=600,justify='left').grid(row=4,column=0,sticky='ew',pady=10)
         self.translate()
@@ -140,7 +158,7 @@ class App(tk.Tk):
         if p:self.logo_path.set(p)
     def pick(self):
         p=filedialog.askopenfilename(filetypes=[('STL','*.stl')])
-        if p: self.path.set(p)
+        if p: self.path.set(p);self.quality(False)
     @staticmethod
     def values(vars_,default):
         return {k:type(getattr(default,k))(v.get().replace(',','.')) for k,v in vars_.items()}
@@ -161,7 +179,10 @@ class App(tk.Tk):
             s=Settings(**data['settings']);s.validate()
             self.path.set(data['master']);self.shape.set(s.shape)
             for k,v in self.box_vars.items():v.set(str(getattr(s,k)))
+            if Path(self.path.get()).is_file():self.quality(False)
         except Exception as e:self.error(e)
+    def change_view_mode(self):
+        self.preview.mode=self.view_mode.get();self.preview.render()
     def toggle(self):
         self.preview.show_box=self.show_box.get();self.preview.show_model=self.show_model.get();self.preview.render()
     def error(self,e):
@@ -260,7 +281,11 @@ class App(tk.Tk):
             for b in self.buttons:b.state(['!disabled'])
             if error:self.info.set(self.tr(('İşlem başarısız','Generation failed')));self.error(error)
             else:
-                self.last=(report,jar_mode,out);self.preview.set_meshes(outer,core);self.render_info()
+                self.last=(report,jar_mode,out)
+                self.preview.set_meshes(outer,core,container=jar_mode not in ('logo','split'))
+                if jar_mode=='repair' and out:
+                    self.path.set(str(Path(out)/'repaired-master.stl'))
+                self.render_info()
         except Empty:pass
         self.after(80,self.poll)
     def render_info(self):
@@ -274,6 +299,9 @@ class App(tk.Tk):
             text+=self.tr(('Kapalı pozitif hacim','Closed positive volume'))+': '+self.tr(('Evet','Yes') if q['positive_closed_volume'] else ('Hayır','No'))+f" | "+self.tr(('Üçgen','Triangles'))+f": {q['triangles']}\n"
             text+=self.tr(('Açık kenar / çoklu kenar','Boundary / nonmanifold edges'))+f": {q['boundary_edges']} / {q['nonmanifold_edges']} | "+self.tr(('Bileşen','Components'))+f": {q['connected_face_components']}\n"
             text+=self.tr(('Bozuk / tekrarlı yüz','Degenerate / duplicate faces'))+f": {q['degenerate_faces']} / {q['duplicate_faces']}\n"
+            text+=self.tr(('Ölçü','Dimensions'))+f": {q['dimensions_mm']} mm\n"
+            if not q['positive_closed_volume']:
+                text+=self.tr(('Model görüntülenebilir; kapalı katı gerektiren üretim engellenir. STL onarımı veya kaynak CAD dışa aktarımı gerekir.','Preview is available; solid-only generation is blocked. Repair or re-export from source CAD.'))+'\n'
             text+=self.tr(('Kesişme ve kalıptan çıkarma analiz edilmedi.','Self-intersection and demolding not tested.'))
         elif jar=='logo':
             text=self.tr(('LOGOLU ANA MODEL','LOGO MASTER'))+'\n'
