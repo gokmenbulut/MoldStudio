@@ -4,7 +4,7 @@
 
 *Free mold design software for everyone. Built locally, without subscriptions, paid APIs or account requirements. Public development, community feedback and Turkish/English documentation are project goals.*
 
-Sürüm: 0.7.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
+Sürüm: 0.8.0-dev — ücretsiz kalıp tasarım yazılımının geliştirme sürümü; henüz kararlı üretim sürümü değildir.
 
 ## Windows kurulumu
 
@@ -131,3 +131,14 @@ python logo.py examples/sample-logo.svg --width 80 --thickness 5 --logo-size 30 
 ```
 
 Import the resulting `logo-master.stl` on the STL tab to generate a silicone casting box. A logo master is not a validated production mold. For a real lid, measure the jar opening and allow for printer, silicone and casting shrinkage; fit and release require physical tests.
+
+## 0.8.0-dev: STL quality diagnostics and limited repair
+
+The STL tab has Inspect STL and Repair STL buttons. Diagnostics report closed volume, face orientation, boundary and non-manifold edges, duplicate/degenerate faces and connected components. Repair removes duplicate and degenerate faces, fixes orientation and optionally attempts small hole filling. It writes a new STL and before/after JSON report, never overwriting the source. It rejects outputs that still fail basic solid validation. No self-intersection detection, nested cavity reconstruction, large-hole repair or demolding guarantee.
+
+```powershell
+python mesh_quality.py examples/sample-master.stl
+python mesh_quality.py broken.stl --repair-output repaired --fill-small-holes
+```
+
+Windows source startup now tracks the requirements file checksum and updates dependencies when needed; otherwise it runs offline. Linux CI also opens the actual Tk window under Xvfb and switches language as a GUI smoke test. This is not a full manual Windows UI acceptance test.

@@ -12,6 +12,7 @@ from jar import JarSettings, generate_jar, export_jar
 from jar_tooling import generate_tooling, export_tooling
 from split_mold import SplitSettings, generate_split, export_split
 from logo import LogoSettings, generate_logo, export_logo
+from mesh_quality import inspect_mesh, export_repair
 
 BOX_LABELS={
 'clearance':('Yan silikon (mm)','Side clearance (mm)'),
@@ -40,7 +41,7 @@ JAR_LABELS={
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('MoldStudio 0.7.0-dev • Vita Gratia')
+        self.title('MoldStudio 0.8.0-dev • Vita Gratia')
         self.geometry('1180x800')
         self.minsize(1000,690)
         self.lang=tk.StringVar(value='English')
@@ -63,7 +64,7 @@ class App(tk.Tk):
         self.columnconfigure(0,weight=1);self.rowconfigure(1,weight=1)
         header=ttk.Frame(self,padding=(18,12));header.grid(row=0,column=0,sticky='ew')
         ttk.Label(header,text='MoldStudio',font=('Segoe UI',24,'bold')).pack(side='left')
-        ttk.Label(header,text='  0.7.0-dev • Vita Gratia').pack(side='left',padx=8)
+        ttk.Label(header,text='  0.8.0-dev • Vita Gratia').pack(side='left',padx=8)
         language=ttk.Combobox(header,textvariable=self.lang,values=('English','Türkçe'),state='readonly',width=11)
         language.pack(side='right');language.bind('<<ComboboxSelected>>',lambda _:self.translate())
         body=ttk.Frame(self,padding=(14,0,14,12));body.grid(row=1,column=0,sticky='nsew')
@@ -96,6 +97,8 @@ class App(tk.Tk):
         self.fields(box,BOX_LABELS,self.box_vars,3)
         self.button(box,('Projeyi kaydet','Save project'),self.save_project).grid(row=16,column=0,sticky='ew',pady=(12,3))
         self.button(box,('Projeyi aç','Open project'),self.load_project).grid(row=16,column=1,sticky='ew',pady=(12,3))
+        self.button(box,('STL incele','Inspect STL'),lambda:self.quality(False)).grid(row=17,column=0,sticky='ew')
+        self.button(box,('STL onar','Repair STL'),lambda:self.quality(True)).grid(row=17,column=1,sticky='ew')
         self.label(jar,('Deneysel: yalnızca referans geometrisi','Experimental: reference geometry only'),wraplength=300).grid(row=0,columnspan=2,sticky='w',pady=(0,10))
         self.fields(jar,JAR_LABELS,self.jar_vars,1)
         self.label(jar,('Referans geometri doğrulanmadı. Deneysel baskı aparatları aşağıda.','Reference geometry is not validated. Experimental printable tooling is available below.'),wraplength=300).grid(row=10,columnspan=2,sticky='w',pady=12)
@@ -163,6 +166,26 @@ class App(tk.Tk):
         self.preview.show_box=self.show_box.get();self.preview.show_model=self.show_model.get();self.preview.render()
     def error(self,e):
         messagebox.showerror(self.tr(('Hata','Error')),str(e))
+    def quality(self,repair):
+        if self.busy:return
+        try:
+            p=Path(self.path.get())
+            if not p.is_file():raise ValueError(self.tr(('Geçerli STL seçin','Select a valid STL')))
+            out=filedialog.askdirectory() if repair else None
+            if repair and not out:return
+            if repair and any((Path(out)/n).exists() for n in ('repaired-master.stl','repair-report.json')):
+                if not messagebox.askyesno(self.tr(('Üzerine yaz','Overwrite')),self.tr(('Mevcut onarım çıktıları değiştirilsin mi?','Replace repair outputs?'))):return
+            fill=repair and messagebox.askyesno(self.tr(('Küçük delikler','Small holes')),self.tr(('Küçük üçgen/dörtgen delikleri doldurmayı dene?','Attempt filling small triangular/quadrilateral holes?')))
+        except Exception as e:self.error(e);return
+        self.busy=True
+        for b in self.buttons:b.state(['disabled'])
+        self.info.set(self.tr(('STL inceleniyor…','Inspecting STL…')))
+        def work():
+            try:
+                mesh,report=export_repair(p,out,fill) if repair else inspect_mesh(p)
+                self.q.put((None,mesh,report,'repair' if repair else 'inspect',out,None))
+            except Exception as e:self.q.put((None,None,None,'inspect',out,str(e)))
+        threading.Thread(target=work,daemon=True).start()
     def export_tools(self):
         if self.busy:return
         try:
@@ -245,7 +268,14 @@ class App(tk.Tk):
         if not self.last:
             self.info.set(self.tr(('STL seçin veya kavanoz ölçülerini girin. Ölçüler mm.','Choose an STL or enter jar dimensions. Units: mm.')));return
         r,jar,out=self.last
-        if jar=='logo':
+        if jar in ('inspect','repair'):
+            q=r['after'] if jar=='repair' else r
+            text=self.tr(('STL ONARIM SONUCU' if jar=='repair' else 'STL KALİTE KONTROLÜ','STL REPAIR RESULT' if jar=='repair' else 'STL QUALITY CHECK'))+'\n'
+            text+=self.tr(('Kapalı pozitif hacim','Closed positive volume'))+': '+self.tr(('Evet','Yes') if q['positive_closed_volume'] else ('Hayır','No'))+f" | "+self.tr(('Üçgen','Triangles'))+f": {q['triangles']}\n"
+            text+=self.tr(('Açık kenar / çoklu kenar','Boundary / nonmanifold edges'))+f": {q['boundary_edges']} / {q['nonmanifold_edges']} | "+self.tr(('Bileşen','Components'))+f": {q['connected_face_components']}\n"
+            text+=self.tr(('Bozuk / tekrarlı yüz','Degenerate / duplicate faces'))+f": {q['degenerate_faces']} / {q['duplicate_faces']}\n"
+            text+=self.tr(('Kesişme ve kalıptan çıkarma analiz edilmedi.','Self-intersection and demolding not tested.'))
+        elif jar=='logo':
             text=self.tr(('LOGOLU ANA MODEL','LOGO MASTER'))+'\n'
             text+=self.tr(('Ölçü','Dimensions'))+f": {r['master_mm']} mm | "+self.tr(('Logo alanı','Logo area'))+f": {r['logo_area_mm2']} mm²\n"
             text+=self.tr(('Baskı ve kalıptan çıkarılabilirliği doğrulayın.','Verify printability and demolding.'))
@@ -269,4 +299,11 @@ class App(tk.Tk):
         if out:text+='\n'+self.tr(('Kaydedildi: ','Exported: '))+out
         self.info.set(text)
 
-if __name__=='__main__':App().mainloop()
+if __name__=='__main__':
+    import sys
+    instance=App()
+    if '--smoke' in sys.argv:
+        instance.update_idletasks();instance.update()
+        instance.lang.set('Türkçe');instance.translate();instance.update_idletasks()
+        instance.destroy()
+    else:instance.mainloop()

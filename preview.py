@@ -29,8 +29,13 @@ class MeshPreview(tk.Canvas):
         self.bind('<Button-5>', lambda _: self.change_zoom(1/1.12))
     def set_meshes(self, box, master):
         self.meshes = []
-        self.bounds=(np.minimum(box.bounds[0],master.bounds[0]),np.maximum(box.bounds[1],master.bounds[1]))
+        present=[m for m in (box,master) if m is not None]
+        if not present:
+            self.bounds=None;self.render();return
+        self.bounds=(np.min([m.bounds[0] for m in present],axis=0),np.max([m.bounds[1] for m in present],axis=0))
         for mesh,color in ((box,'#79b9ac'),(master,'#e6bb76')):
+            if mesh is None:
+                self.meshes.append(None);continue
             faces=np.asarray(mesh.faces)
             stride=max(1,math.ceil(len(faces)/2200))
             chosen=faces[::stride]
@@ -59,7 +64,9 @@ class MeshPreview(tk.Canvas):
         lo,hi=self.bounds
         center=(lo+hi)/2
         scale=0.85*min(w,h)/max(np.linalg.norm(hi-lo),1e-8)*self.zoom
-        for index,(vertices,faces,color) in enumerate(self.meshes):
+        for index,item in enumerate(self.meshes):
+            if item is None:continue
+            vertices,faces,color=item
             if index==0 and not self.show_box or index==1 and not self.show_model: continue
             # Sampling is only for rendering; exported triangles are never simplified.
             p=project(vertices,center,self.azimuth,self.elevation)
