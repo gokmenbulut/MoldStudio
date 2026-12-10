@@ -41,3 +41,7 @@ No database or account requirement. Conservative repair cannot reconstruct arbit
 ## Browser security policy
 
 The MVC host serves a restrictive document CSP. Manifold's current Emscripten/Embind bindings require JavaScript string evaluation inside the dedicated geometry worker. The server permits it only on the generated geometry worker script response, not the document or other assets. If an external proxy or IIS adds another restrictive CSP to the worker, the browser may refuse mold generation; check developer tools before changing the policy. Do not broadly enable unsafe-eval on the document.
+
+## Local Windows publish
+
+From the repository root run `powershell -NoProfile -File .\scripts\Prepare-Publish.ps1`. The script requires Node.js 22 and .NET 10 SDK locally, tests geometry, builds the frontend, publishes to a staging directory and validates the expected output before replacing the repository's publish folder. Add `-BrowserTests` to execute Chromium tests against the staged publish before finalizing. Upload only publish contents to Plesk. Section view is visual only, and the optional vent in split mode is user-positioned, not automatic air-flow analysis.

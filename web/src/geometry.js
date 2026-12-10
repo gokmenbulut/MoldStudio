@@ -1,12 +1,12 @@
 // Geometry operates on raw triangle positions (Z up, millimetres).
-export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,envelope:false};
+export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,envelope:false};
 export function settings(input={}){
   const s={...defaults,...input};
   for(const k of ['clearance','wall','floor','density','scale','pinRadius','pinHeight','pinFit','pourRadius']){
     if(!Number.isFinite(s[k])||s[k]<=0)throw Error(k+' must be positive.');
   }
-  for(const k of ['bottom','top'])if(!Number.isFinite(s[k])||s[k]<0)throw Error(k+' must be nonnegative.');
-  for(const k of ['rx','ry','rz','pourX','pourY'])if(!Number.isFinite(s[k]))throw Error('Invalid '+k);
+  for(const k of ['bottom','top','ventRadius'])if(!Number.isFinite(s[k])||s[k]<0)throw Error(k+' must be nonnegative.');
+  for(const k of ['rx','ry','rz','pourX','pourY','ventX','ventY'])if(!Number.isFinite(s[k]))throw Error('Invalid '+k);
   if(!['rect','round','hull'].includes(s.shape)||!['box','open','split'].includes(s.mode))throw Error('Unknown mold type.');
   if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
   return s;
@@ -148,20 +148,32 @@ export function negative(wasm,raw,input){
       if(s.clearance/2<=s.pinRadius+s.pinFit||s.pinHeight+s.pinFit>=s.floor+z||s.pinHeight+s.pinFit>=hi[2]-z)throw Error('Increase margins or reduce pin dimensions.');
       let lower=own(block(lo,[hi[0],hi[1],z]).subtract(m)),upper=own(block([lo[0],lo[1],z],hi).subtract(m));
       const cyl=(x,y,z0,z1,r)=>own(own(M.cylinder(z1-z0,r,r,64)).translate([x,y,z0]));
-      // Connect the pour channel with a solid intersection, not just a bounding box.
-      if(s.pourX-s.pourRadius<=lo[0]||s.pourX+s.pourRadius>=hi[0]||s.pourY-s.pourRadius<=lo[1]||s.pourY+s.pourRadius>=hi[1])throw Error('Pour channel would open a side wall.');
-      const probe=cyl(s.pourX,s.pourY,z,hi[2]+1,s.pourRadius),hit=own(m.intersect(probe));
-      if(hit.isEmpty()||hit.volume()<=1e-5)throw Error('Pour channel misses the cavity above the split; adjust X/Y.');
-      const h=hit.boundingBox().max[2],gate=cyl(s.pourX,s.pourY,Math.max(z,h-.5),hi[2]+1,s.pourRadius);
-      upper=own(upper.subtract(gate));
-      for(const x of [b.lo[0]-s.clearance/2,b.hi[0]+s.clearance/2]){
-        if(Math.hypot(x-s.pourX,s.pourY)<=s.pinRadius+s.pinFit+s.pourRadius)throw Error('Pour channel too close to alignment pin.');
+      const channels=[{name:'Pour',x:s.pourX,y:s.pourY,r:s.pourRadius}];
+      if(s.ventRadius>0)channels.push({name:'Vent',x:s.ventX,y:s.ventY,r:s.ventRadius});
+      if(channels.length===2&&Math.hypot(s.ventX-s.pourX,s.ventY-s.pourY)<=s.ventRadius+s.pourRadius)
+        throw Error('Pour and vent channels overlap.');
+      const pinXs=[b.lo[0]-s.clearance/2,b.hi[0]+s.clearance/2];
+      for(const {name,x,y,r} of channels){
+        if(x-r<=lo[0]||x+r>=hi[0]||y-r<=lo[1]||y+r>=hi[1])
+          throw Error(name+' channel would open a side wall.');
+        if(pinXs.some(px=>Math.hypot(px-x,y)<=s.pinRadius+s.pinFit+r))
+          throw Error(name+' channel too close to alignment pin.');
+        const probe=cyl(x,y,z,hi[2]+1,r),hit=own(m.intersect(probe));
+        if(hit.isEmpty()||hit.volume()<=1e-5)
+          throw Error(name+' channel misses the cavity above the split; adjust X/Y.');
+        const h=hit.boundingBox().max[2],gate=cyl(x,y,Math.max(z,h-Math.min(.5,r/2)),hi[2]+1,r);
+        const contact=own(m.intersect(gate));
+        if(contact.isEmpty()||contact.volume()<=1e-5)
+          throw Error(name+' channel contact is too small; adjust position.');
+        upper=own(upper.subtract(gate));
+      }
+      for(const x of pinXs){
         lower=own(lower.add(cyl(x,0,z-1,z+s.pinHeight,s.pinRadius)));
         upper=own(upper.subtract(cyl(x,0,z-.1,z+s.pinHeight+s.pinFit,s.pinRadius+s.pinFit)));
       }
       for(const part of [lower,upper]){const groups=part.decompose().map(own);if(groups.length!==1)throw Error('Mold half has disconnected solids; change the split or orientation.');}
       parts=[extract('negative-lower',lower),extract('negative-upper',upper)];
     }
-    return {master,parts,report:{type:s.mode==='open'?'Open-face negative':'Two-part negative',model:q,dimensions:hi.map((x,i)=>x-lo[i]),materialMl:parts.reduce((a,p)=>a+inspect(p.positions).volumeMl,0),siliconeMl:null,siliconeGrams:null,castingMl:m.volume()/1000,warning:'Experimental direct negative, not validated silicone tooling. Check release direction, trapped cavities, material, draft, air vents and physical fit. '+(s.mode==='open'&&parts.length>1?'Separate interior components detected. Inspect them; they may be jar cores or trapped pockets. Independent centering/support must be designed and tested.':'Hollow jars may need a separate removable core.')}};
+    return {master,parts,report:{type:s.mode==='open'?'Open-face negative':'Two-part negative',model:q,dimensions:hi.map((x,i)=>x-lo[i]),materialMl:parts.reduce((a,p)=>a+inspect(p.positions).volumeMl,0),siliconeMl:null,siliconeGrams:null,castingMl:m.volume()/1000,channels:s.mode==='split'?[{kind:'pour',x:s.pourX,y:s.pourY,radius:s.pourRadius},...(s.ventRadius>0?[{kind:'vent',x:s.ventX,y:s.ventY,radius:s.ventRadius}]:[])]:[],warning:'Experimental direct negative, not validated silicone tooling. Check release direction, trapped cavities, material, draft, air vents and physical fit. '+(s.mode==='open'&&parts.length>1?'Separate interior components detected. Inspect them; they may be jar cores or trapped pockets. Independent centering/support must be designed and tested.':'Hollow jars may need a separate removable core.')}};
   }finally{for(const o of owned.reverse())o.delete();}
 }

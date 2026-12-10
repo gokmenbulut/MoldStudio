@@ -2,7 +2,7 @@ name: MoldStudio Web CI
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'server/**', 'MoldStudio.slnx', '.github/workflows/web.yml']
+    paths: ['web/**', 'server/**', 'MoldStudio.slnx', 'scripts/**', '.github/workflows/web.yml']
   workflow_dispatch:
 permissions:
   contents: read

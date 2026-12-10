@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.13.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.14.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Why MoldStudio?
 
@@ -33,10 +33,11 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 | Silicone material estimates for validated solid masters | Available |
 | Box-only generation for open STL, without volume estimate | Available |
 | Open-face negative and separate interior components | Experimental |
-| Two-part negative, pins and pour channel | Experimental |
+| Two-part negative, pins, pour and optional vent channel | Experimental |
+| X/Y/Z visual section clipping and individual mold part selection | Available; exports unchanged |
 | Binary STL export and JSON material report | Available |
 | ASP.NET Core MVC host, status endpoint and health check | Available |
-| Automatic core support, advanced repair, section views, vents | Planned |
+| Automatic core support, advanced repair, automatic vent placement | Planned |
 | Optional accounts, project persistence and database | Future; not required for local workflows |
 
 The previous Python desktop implementation is retained in the repository as a separate development prototype. Its features are not implied to be available in the browser edition.
@@ -81,7 +82,7 @@ cd ..
 dotnet run --project server/MoldStudio.Web --urls http://localhost:5187
 ```
 
-Open http://localhost:5187. Frontend-only development remains available with `npm run dev` inside `web/`. Run `npm run build:mvc` again after frontend changes before building or publishing MVC. Open `MoldStudio.slnx` in a compatible .NET IDE after preparing the frontend.
+On Windows, run `powershell -NoProfile -File .\scripts\Prepare-Publish.ps1` from the repository root to test and create a clean IIS publish folder. Open http://localhost:5187. Frontend-only development remains available with `npm run dev` inside `web/`. Run `npm run build:mvc` again after frontend changes before building or publishing MVC. Open `MoldStudio.slnx` in a compatible .NET IDE after preparing the frontend.
 
 ## Deployment
 

@@ -17,3 +17,6 @@ server/MoldStudio.Web/Views/Home/Index.cshtml
 publish/
 .vs/
 *.user
+
+publish-stage-*/
+publish-backup-*/

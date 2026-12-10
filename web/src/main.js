@@ -4,6 +4,7 @@ import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {STLExporter} from 'three/addons/exporters/STLExporter.js';
 import {defaults,bounds,settings,transform} from './geometry.js';
 import {unitFactor} from './repair.js';
+import {sectionPlane} from './section.js';
 import './style.css';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
@@ -14,6 +15,8 @@ const camera=new THREE.PerspectiveCamera(42,1,.1,100000);camera.up.set(0,0,1);
 camera.position.set(140,-170,130);
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(e){status.textContent='WebGL 2 is unavailable. Enable browser hardware acceleration or use a supported browser.';status.classList.add('error');throw e;}
+renderer.localClippingEnabled=true;
+const clipPlane=new THREE.Plane();
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;viewport.append(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.13;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8294a0,2.4));
@@ -25,23 +28,44 @@ renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);}
 const field=(parent,key,label,step='1')=>{const l=document.createElement('label');l.className='field';l.textContent=label;const n=document.createElement('input');n.id=key;n.type='number';n.step=step;n.value=defaults[key];l.append(n);$(parent).append(l);};
 for(const [k,l,t] of [['clearance','Silicone / side margin','0.5'],['wall','Printed wall','0.5'],['floor','Base thickness','0.5'],['bottom','Bottom gap','0.5'],['top','Top gap','0.5'],['density','Silicone density (g/ml)','0.05']])field('fields',k,l,t);
 for(const [k,l,t] of [['scale','Scale multiplier','0.1'],['rx','Rotate X (°)','5'],['ry','Rotate Y (°)','5'],['rz','Rotate Z (°)','5']])field('transforms',k,l,t);
-for(const [k,l,t] of [['split','Split height (0–1)','0.05'],['pinRadius','Pin radius','0.5'],['pinHeight','Pin height','0.5'],['pinFit','Pin clearance','0.1'],['pourRadius','Pour radius','0.5'],['pourX','Pour X','1'],['pourY','Pour Y','1']])field('splitfields',k,l,t);
+for(const [k,l,t] of [['split','Split height (0–1)','0.05'],['pinRadius','Pin radius','0.5'],['pinHeight','Pin height','0.5'],['pinFit','Pin clearance','0.1'],['pourRadius','Pour radius','0.5'],['pourX','Pour X','1'],['pourY','Pour Y','1'],['ventRadius','Vent radius (0 = off)','0.5'],['ventX','Vent X','1'],['ventY','Vent Y','1']])field('splitfields',k,l,t);
 function values(){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}s.scale=unitFactor($('unit').value,s.scale);if(s.mode!=='box')s.envelope=false;return settings(s);}
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
 function lock(on){busy=on;$('generate').disabled=on||!raw;$('apply').disabled=on||!raw;$('sample').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; for(const id of ['repair','restore','downloadRepair'])$(id).disabled=on||!raw;if(!on)modeUI();}
 function remove(mesh){if(!mesh)return;scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
-function clearMolds(){for(const mesh of molds)remove(mesh);molds=[];generated=null;$('exports').replaceChildren();$('report').textContent='Generate a mold to inspect dimensions and material estimates.';}
+function clearMolds(){for(const mesh of molds)remove(mesh);molds=[];generated=null;resetPartSelector();updateSection();$('exports').replaceChildren();$('report').textContent='Generate a mold to inspect dimensions and material estimates.';}
 function meshOf(p,color){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();const mat=new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.03,side:THREE.DoubleSide});return new THREE.Mesh(g,mat);}
-function showModel(p){remove(master);master=meshOf(p,0x577f89);scene.add(master);master.visible=$('showMaster').checked;$('empty').hidden=true;}
-function fit(direction='iso'){const list=[master,...molds].filter(Boolean);if(!list.length)return;const b=new THREE.Box3();for(const m of list)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());const r=Math.max(size.length()/2,.01);const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.02/Math.min(1,camera.aspect);grid.scale.setScalar(Math.max(...size.toArray())*4/500);axes.scale.setScalar(Math.max(...size.toArray())*.24/30);const dirs={iso:[1,-1,.85],top:[0,0,1],front:[0,-1,0],right:[1,0,0]};const v=new THREE.Vector3(...dirs[direction]).normalize();if(direction==='top')v.y=-.0001;camera.position.copy(c).addScaledVector(v,d);camera.near=Math.max(.001,d/10000);camera.far=d*100+100;camera.updateProjectionMatrix();controls.target.copy(c);controls.update();}
-function updateVisibility(){if(master)master.visible=$('showMaster').checked;for(const [i,m] of molds.entries()){m.visible=$('showMold').checked;const xray=$('transparent').checked;m.material.transparent=xray;m.material.opacity=xray?.32:1;m.material.depthWrite=!xray;m.renderOrder=xray?2:0;m.position.z=$('explode').checked&&i>0?Math.max(10,generated.report.dimensions[2]*.35)*i:0;}}
-function modeUI(){const mode=$('mode').value,box=mode==='box';$('shape').disabled=!box||busy;if(!box)$('shape').value='rect';$('envelopeRow').hidden=!box;$('splitfields').hidden=mode!=='split';for(const k of ['wall','bottom','density'])$(k).closest('label').hidden=!box;$('top').closest('label').hidden=mode==='open';$('method').textContent=box?'Print a container around a physical master, then pour silicone.':mode==='open'?'Subtract the STL from a block open at the model top. Separate interior components are exported individually; core support requires manual design.':'Subtract the STL from two blocks, with alignment pins and a pour channel. Experimental rigid negative.';}
+function showModel(p){remove(master);master=meshOf(p,0x577f89);scene.add(master);master.visible=$('showMaster').checked;$('empty').hidden=true;updateSection();}
+function fit(direction='iso'){const list=[master,...molds].filter(m=>m&&m.visible);if(!list.length)return;const b=new THREE.Box3();for(const m of list)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());const r=Math.max(size.length()/2,.01);const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.02/Math.min(1,camera.aspect);grid.scale.setScalar(Math.max(...size.toArray())*4/500);axes.scale.setScalar(Math.max(...size.toArray())*.24/30);const dirs={iso:[1,-1,.85],top:[0,0,1],front:[0,-1,0],right:[1,0,0]};const v=new THREE.Vector3(...dirs[direction]).normalize();if(direction==='top')v.y=-.0001;camera.position.copy(c).addScaledVector(v,d);camera.near=Math.max(.001,d/10000);camera.far=d*100+100;camera.updateProjectionMatrix();controls.target.copy(c);controls.update();}
+function updateVisibility(){if(master)master.visible=$('showMaster').checked;for(const [i,m] of molds.entries()){m.visible=$('showMold').checked&&($('partSelect').value==='all'||$('partSelect').value===String(i));const xray=$('transparent').checked;m.material.transparent=xray;m.material.opacity=xray?.32:1;m.material.depthWrite=!xray;m.renderOrder=xray?2:0;m.position.z=$('explode').checked&&i>0?Math.max(10,generated.report.dimensions[2]*.35)*i:0;}updateSection();}
+function resetPartSelector(){
+  const s=$('partSelect');s.replaceChildren(new Option('All parts','all'));
+  if(generated)for(const [i,p] of generated.parts.entries())s.add(new Option(p.name.replaceAll('-',' '),String(i)));
+  s.disabled=!molds.length;
+}
+function updateSection(){
+  const meshes=[master,...molds].filter(Boolean),active=meshes.filter(m=>m.visible);
+  const enabled=$('sectionEnabled').checked&&active.length>0;
+  if(enabled){
+    const box=new THREE.Box3();
+    for(const m of active){m.updateMatrixWorld(true);box.expandByObject(m);}
+    const p=sectionPlane(box.min.toArray(),box.max.toArray(),$('sectionAxis').value,Number($('sectionPosition').value),$('sectionFlip').checked);
+    clipPlane.normal.set(...p.normal);clipPlane.constant=p.constant;
+    $('sectionValue').textContent=$('sectionAxis').value.toUpperCase()+' = '+p.position.toFixed(2)+' mm';
+  }else $('sectionValue').textContent='—';
+  for(const m of meshes){
+    const next=enabled?[clipPlane]:null;
+    if(Boolean(m.material.clippingPlanes)!==Boolean(next)){m.material.clippingPlanes=next;m.material.needsUpdate=true;}
+  }
+  for(const id of ['sectionAxis','sectionPosition','sectionFlip'])$(id).disabled=!enabled;
+}
+function modeUI(){const mode=$('mode').value,box=mode==='box';$('shape').disabled=!box||busy;if(!box)$('shape').value='rect';$('envelopeRow').hidden=!box;$('splitfields').hidden=mode!=='split';for(const k of ['wall','bottom','density'])$(k).closest('label').hidden=!box;$('top').closest('label').hidden=mode==='open';$('method').textContent=box?'Print a container around a physical master, then pour silicone.':mode==='open'?'Subtract the STL from a block open at the model top. Separate interior components are exported individually; core support requires manual design.':'Subtract the STL from two blocks, with alignment pins, a pour channel and optional vent. Channel coordinates use the centered model XY axes. Experimental rigid negative.';}
 function task(action,p,input){if(worker)worker.terminate();const id=++request;return new Promise((resolve,reject)=>{worker=new Worker(new URL('./geometry.worker.js',import.meta.url),{type:'module'});worker.onmessage=e=>{if(e.data.id!==id)return;const w=worker;worker=null;w.terminate();e.data.ok?resolve(e.data.result):reject(Error(e.data.error));};worker.onerror=e=>{worker?.terminate();worker=null;reject(Error(e.message||'Geometry worker failed.'));};worker.postMessage({id,action,raw:p,input});});}
 function stat(label,value){const d=document.createElement('div');d.className='stat';d.append(document.createTextNode(label));const s=document.createElement('strong');s.textContent=value;d.append(s);return d;}
 const mm=a=>a.map(x=>Number(x).toFixed(2)).join(' × ')+' mm';
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function exportPart(part){const m=meshOf(part.positions,0x999999);const data=exporter.parse(m,{binary:true});download(part.name+'.stl',data,'model/stl');m.geometry.dispose();m.material.dispose();}
-function renderReport(r){const el=$('report');el.replaceChildren(stat('Mold dimensions',mm(r.dimensions)),stat('Tool material',r.materialMl.toFixed(1)+' ml'),stat('Silicone estimate',r.siliconeMl==null?'Not available':r.siliconeMl.toFixed(1)+' ml'),stat('Silicone +10%',r.siliconeGrams==null?'Not available':(r.siliconeGrams*1.1).toFixed(1)+' g'));if(r.castingMl!=null)el.append(stat('Master volume',r.castingMl.toFixed(1)+' ml'));const w=document.createElement('div');w.className='warning';w.textContent=r.warning;el.append(w);}
+function renderReport(r){const el=$('report');el.replaceChildren(stat('Mold dimensions',mm(r.dimensions)),stat('Tool material',r.materialMl.toFixed(1)+' ml'),stat('Silicone estimate',r.siliconeMl==null?'Not available':r.siliconeMl.toFixed(1)+' ml'),stat('Silicone +10%',r.siliconeGrams==null?'Not available':(r.siliconeGrams*1.1).toFixed(1)+' g'));if(r.castingMl!=null)el.append(stat('Master volume',r.castingMl.toFixed(1)+' ml'));if(r.channels?.length)el.append(stat('Channels',r.channels.length+' ('+r.channels.map(c=>c.kind).join(' + ')+')'));const w=document.createElement('div');w.className='warning';w.textContent=r.warning;el.append(w);}
 function outputButton(label,fn){const b=document.createElement('button');b.textContent=label;b.addEventListener('click',fn);$('exports').append(b);}
 function showQuality(){
   if(!raw||!quality)return;
@@ -64,7 +88,7 @@ function refreshModel(){
 }
 async function openBuffer(buffer,name){
   lock(true);message('Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;
-  remove(master);master=null;$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
+  remove(master);master=null;updateSection();$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
   $('unit').value='mm';$('scale').value='1';for(const k of ['rx','ry','rz'])$(k).value='0';$('envelope').checked=false;
   try{
     if(buffer.byteLength>100_000_000)throw Error('STL exceeds 100 MB.');
@@ -99,9 +123,11 @@ $('file').addEventListener('change',e=>{fileOpen(e.target.files[0]);e.target.val
 const drop=$('drop');drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});for(const n of ['dragenter','dragover'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('drag');});for(const n of ['dragleave','drop'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('drag');});drop.addEventListener('drop',e=>fileOpen(e.dataTransfer.files[0]));
 $('sample').addEventListener('click',async()=>{if(busy)return;const g=new THREE.BoxGeometry(50,40,65),m=new THREE.Mesh(g);const data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample master.stl');});
 $('apply').addEventListener('click',()=>{try{clearMolds();showModel(transform(raw,{...values(),mode:'open'}));fit();showQuality();message('Orientation applied. Generate the mold.');}catch(e){message(e.message,true);}});
-$('generate').addEventListener('click',async()=>{if(!raw||busy)return;try{const input=values();lock(true);clearMolds();message('Generating mold locally…');generated=await task('generate',raw,input);showModel(generated.master);for(const [i,p] of generated.parts.entries()){const m=meshOf(p.positions,i===0?0x2a9fa6:0x9c9ad0);molds.push(m);scene.add(m);}if(input.mode!=='box'){$('showMaster').checked=false;$('transparent').checked=false;}else{$('showMaster').checked=true;$('transparent').checked=true;}$('explode').checked=input.mode!=='box'&&generated.parts.length>1;$('showMold').checked=true;updateVisibility();fit();renderReport(generated.report);for(const p of generated.parts)outputButton('Download '+p.name+'.stl',()=>exportPart(p));outputButton('Download report.json',()=>download('mold-report.json',JSON.stringify({source:sourceName,sourceUnit:$('unit').value,repairCandidate:!!repairReport,settings:input,...generated.report},null,2),'application/json'));message('Mold generated. Inspect and export the STL parts.');}catch(e){message(e.message,true);}finally{lock(false);}});
-for(const n of ['showMaster','showMold','transparent','explode'])$(n).addEventListener('change',updateVisibility);
+$('generate').addEventListener('click',async()=>{if(!raw||busy)return;try{const input=values();lock(true);clearMolds();message('Generating mold locally…');generated=await task('generate',raw,input);showModel(generated.master);for(const [i,p] of generated.parts.entries()){const m=meshOf(p.positions,i===0?0x2a9fa6:0x9c9ad0);molds.push(m);scene.add(m);}resetPartSelector();if(input.mode!=='box'){$('showMaster').checked=false;$('transparent').checked=false;}else{$('showMaster').checked=true;$('transparent').checked=true;}$('explode').checked=input.mode!=='box'&&generated.parts.length>1;$('showMold').checked=true;updateVisibility();fit();renderReport(generated.report);for(const p of generated.parts)outputButton('Download '+p.name+'.stl',()=>exportPart(p));outputButton('Download report.json',()=>download('mold-report.json',JSON.stringify({source:sourceName,sourceUnit:$('unit').value,repairCandidate:!!repairReport,settings:input,...generated.report},null,2),'application/json'));message('Mold generated. Inspect and export the STL parts.');}catch(e){message(e.message,true);}finally{lock(false);}});
+for(const n of ['showMaster','showMold','transparent','explode','partSelect'])$(n).addEventListener('change',updateVisibility);
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>fit(b.dataset.view));$('fit').addEventListener('click',()=>fit());
 $('mode').addEventListener('change',()=>{clearMolds();modeUI();});
 for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance), #shape, #envelope'))e.addEventListener('change',()=>{if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}});
-modeUI();lock(false);
+for(const id of ['sectionEnabled','sectionAxis','sectionFlip'])$(id).addEventListener('change',updateSection);
+$('sectionPosition').addEventListener('input',updateSection);
+resetPartSelector();updateSection();modeUI();lock(false);

@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.14.0-dev
+- Interactive X/Y/Z visual section clipping with position and flip; no geometry changes.
+- Individual mold part selection and fit to visible geometry.
+- Optional vertical vent channel in split negatives, with cavity-contact, pin and overlap checks.
+- Added local Windows PowerShell test/publish workflow.
+
 ## 0.13.0-dev
 - Introduced ASP.NET Core MVC on .NET 10, with controllers, compiled Razor workspace, layout, service and view model.
 - Retained local Three.js and Manifold WASM geometry processing.

@@ -17,7 +17,8 @@ MoldStudio is a free public project, not a commercial-product clone. The goal is
 - [x] User-controlled grid weld and limited topology repair.
 - [ ] Advanced repair of severe non-manifold meshes and larger holes.
 - [ ] GPU-accelerated viewport if CPU performance proves insufficient.
-- [ ] Section view, dimension tools and optional edge overlays.
+- [x] X/Y/Z visual section preview and part isolation in web workspace.
+- [ ] Dimension tools, section contour measurement and optional edge overlays.
 
 ## P1 — production geometry
 - [ ] Validate round, rectangular and adapted boxes through physical prints.

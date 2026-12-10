@@ -30,3 +30,14 @@ test('hollow jar with circular interior exports outer mold and separate core',()
     assert.ok(Math.abs(r.report.castingMl-jar.volume()/1000)<.01);
   }finally{for(const x of owned.reverse())x.delete();}
 });
+
+test('optional vent removes material and retains closed halves',()=>{
+ const base=negative(w,box(),{mode:'split'}),r=negative(w,box(),{mode:'split',ventRadius:1,ventX:7});
+ assert.equal(r.report.channels.length,2);
+ assert.ok(r.report.materialMl<base.report.materialMl);
+ for(const part of r.parts)assert.equal(inspect(part.positions).closed,true);
+});
+test('invalid vents fail closed',()=>{
+ for(const s of [{ventRadius:1,ventX:1},{ventRadius:1,ventX:19},{ventRadius:1,ventX:12},{ventRadius:-1}])
+   assert.throws(()=>negative(w,box(),{mode:'split',...s}));
+});

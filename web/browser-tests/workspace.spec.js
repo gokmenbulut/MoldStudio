@@ -35,3 +35,34 @@ test('source units update physical dimensions and repair preserves original',asy
   await page.locator('#generate').click();
   await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
 });
+
+test('section preview and individual mold selection do not modify exported geometry',async({page})=>{
+ await page.goto('/');
+ await page.locator('#sample').click();
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('split');
+ await page.locator('#ventRadius').fill('1');
+ await page.locator('#ventX').fill('10');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('2 (pour + vent)');
+ const downloadBytes=async()=>{
+   const p=page.waitForEvent('download');
+   await page.getByRole('button',{name:'Download negative-upper.stl'}).click();
+   const file=await p;
+   const stream=await file.createReadStream(),chunks=[];
+   for await(const chunk of stream)chunks.push(chunk);
+   return Buffer.concat(chunks);
+ };
+ const before=await downloadBytes();
+ await page.locator('#partSelect').selectOption('1');
+ await page.locator('#sectionEnabled').check();
+ await page.locator('#sectionAxis').selectOption('x');
+ await page.locator('#sectionPosition').fill('75');
+ await expect(page.locator('#sectionValue')).toContainText('X =');
+ await page.locator('#sectionFlip').check();
+ await page.screenshot({path:'test-results/moldstudio-section.png'});
+ expect(await downloadBytes()).toEqual(before);
+ await page.locator('#sectionEnabled').uncheck();
+ await expect(page.locator('#sectionPosition')).toBeDisabled();
+});
