@@ -1,0 +1,155 @@
+// Geometry operates on raw triangle positions (Z up, millimetres).
+export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,envelope:false};
+export function settings(input={}){
+  const s={...defaults,...input};
+  for(const k of ['clearance','wall','floor','density','scale','pinRadius','pinHeight','pinFit','pourRadius']){
+    if(!Number.isFinite(s[k])||s[k]<=0)throw Error(k+' must be positive.');
+  }
+  for(const k of ['bottom','top'])if(!Number.isFinite(s[k])||s[k]<0)throw Error(k+' must be nonnegative.');
+  for(const k of ['rx','ry','rz','pourX','pourY'])if(!Number.isFinite(s[k]))throw Error('Invalid '+k);
+  if(!['rect','round','hull'].includes(s.shape)||!['box','open','split'].includes(s.mode))throw Error('Unknown mold type.');
+  if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
+  return s;
+}
+export function bounds(p){
+  if(!p.length||p.length%9)throw Error('No complete STL triangles.');
+  if(p.length>18000000)throw Error('Maximum two million triangles.');
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<p.length;i++){
+    const x=p[i],k=i%3;
+    if(!Number.isFinite(x))throw Error('Model contains non-finite coordinates.');
+    lo[k]=Math.min(lo[k],x);hi[k]=Math.max(hi[k],x);
+  }
+  return {lo,hi,size:hi.map((x,i)=>x-lo[i])};
+}
+export function transform(raw,s){
+  const b=bounds(raw),c=b.lo.map((x,i)=>x+(b.hi[i]-x)/2);
+  const a=[s.rx,s.ry,s.rz].map(x=>x*Math.PI/180),co=a.map(Math.cos),si=a.map(Math.sin);
+  const p=new Float32Array(raw.length);
+  for(let i=0;i<raw.length;i+=3){
+    let x=(raw[i]-c[0])*s.scale,y=(raw[i+1]-c[1])*s.scale,z=(raw[i+2]-c[2])*s.scale;
+    [y,z]=[y*co[0]-z*si[0],y*si[0]+z*co[0]];
+    [x,z]=[x*co[1]+z*si[1],-x*si[1]+z*co[1]];
+    [x,y]=[x*co[2]-y*si[2],x*si[2]+y*co[2]];
+    p.set([x,y,z],i);
+  }
+  const q=bounds(p),delta=[-(q.lo[0]+q.hi[0])/2,-(q.lo[1]+q.hi[1])/2,(s.mode==='box'?s.floor+s.bottom:0)-q.lo[2]];
+  for(let i=0;i<p.length;i++)p[i]+=delta[i%3];
+  if(bounds(p).size.some(x=>x<=0))throw Error('Model must have nonzero dimensions on all three axes.');
+  return p;
+}
+export function indexMesh(p){
+  const map=new Map(),vertices=[],indices=new Uint32Array(p.length/3);
+  for(let i=0;i<p.length;i+=3){
+    const key=p[i]+','+p[i+1]+','+p[i+2];
+    let id=map.get(key);
+    if(id===undefined){id=vertices.length/3;map.set(key,id);vertices.push(p[i],p[i+1],p[i+2]);}
+    indices[i/3]=id;
+  }
+  return {vertices:new Float32Array(vertices),indices};
+}
+export function inspect(p){
+  const b=bounds(p),center=b.lo.map((x,i)=>x+(b.hi[i]-x)/2),{vertices,indices}=indexMesh(p);
+  const edges=new Map();let degenerate=0,signed=0;
+  for(let i=0;i<indices.length;i+=3){
+    const [a,b,c]=indices.subarray(i,i+3);
+    const u=[0,1,2].map(k=>vertices[3*a+k]-center[k]),v=[0,1,2].map(k=>vertices[3*b+k]-center[k]),w=[0,1,2].map(k=>vertices[3*c+k]-center[k]);
+    const d=v.map((x,k)=>x-u[k]),e=w.map((x,k)=>x-u[k]),cross=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];
+    if(a===b||b===c||c===a||Math.hypot(...cross)===0)degenerate++;
+    signed+=(u[0]*cross[0]+u[1]*cross[1]+u[2]*cross[2])/6;
+    for(const [x,y] of [[a,b],[b,c],[c,a]]){
+      const key=Math.min(x,y)+','+Math.max(x,y),entry=edges.get(key)||[0,0];entry[0]++;entry[1]+=x<y?1:-1;edges.set(key,entry);
+    }
+  }
+  let boundary=0,nonmanifold=0,winding=0;
+  for(const [count,direction] of edges.values()){
+    if(count===1)boundary++;else if(count!==2)nonmanifold++;else if(direction!==0)winding++;
+  }
+  const closed=boundary===0&&nonmanifold===0&&winding===0&&degenerate===0&&signed>0;
+  return {triangles:p.length/9,vertices:vertices.length/3,dimensions:b.size,boundary,nonmanifold,winding,degenerate,closed,volumeMl:closed?signed/1000:null};
+}
+export function hull(points){
+  const unique=new Map();for(const p of points)unique.set(p.join(','),p);
+  const pts=[...unique.values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const half=seq=>{const out=[];for(const p of seq){while(out.length>=2&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p);}return out.slice(0,-1);};
+  const r=[...half(pts),...half([...pts].reverse())];if(r.length<3)throw Error('Degenerate XY outline.');return r;
+}
+export function offset(poly,d){
+  const normals=poly.map((p,i)=>{const q=poly[(i+1)%poly.length],x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y);return [y/l,-x/l];});
+  return poly.map((p,i)=>{const a=normals[(i+poly.length-1)%poly.length],b=normals[i],den=1+a[0]*b[0]+a[1]*b[1];if(den<1e-5)throw Error('Acute corner; choose rectangular or round.');return p.map((x,k)=>x+d*(a[k]+b[k])/den);});
+}
+export function area(poly){return poly.reduce((s,p,i)=>{const q=poly[(i+1)%poly.length];return s+p[0]*q[1]-p[1]*q[0];},0)/2;}
+export function rings(p,s){
+  const b=bounds(p),a=b.size[0]/2+s.clearance,c=b.size[1]/2+s.clearance;
+  if(s.shape==='rect'){const ring=(x,y)=>[[-x,-y],[x,-y],[x,y],[-x,y]];return [ring(a,c),ring(a+s.wall,c+s.wall)];}
+  if(s.shape==='round'){
+    const n=128,cos=Math.cos(Math.PI/n);let r=0;
+    for(let i=0;i<p.length;i+=3)r=Math.max(r,Math.hypot(p[i],p[i+1]));
+    r=(r+s.clearance)/cos;const ring=r=>Array.from({length:n},(_,i)=>[r*Math.cos(i*2*Math.PI/n),r*Math.sin(i*2*Math.PI/n)]);
+    return [ring(r),ring(r+s.wall/cos)];
+  }
+  const pts=[];for(let i=0;i<p.length;i+=3)pts.push([p[i],p[i+1]]);
+  const outline=hull(pts);return [offset(outline,s.clearance),offset(outline,s.clearance+s.wall)];
+}
+export function openBox(inner,outer,floor,height){
+  const n=inner.length,center=inner.reduce((a,p)=>[a[0]+p[0]/n,a[1]+p[1]/n],[0,0]);
+  const v=[...outer.map(p=>[...p,0]),...outer.map(p=>[...p,height]),...inner.map(p=>[...p,height]),...inner.map(p=>[...p,floor]),[...center,0],[...center,floor]],out=[];
+  const tri=(a,b,c)=>out.push(...v[a],...v[b],...v[c]);
+  for(let i=0;i<n;i++){const j=(i+1)%n;for(let k=0;k<3;k++){const a=k*n+i,b=k*n+j,c=(k+1)*n+j,d=(k+1)*n+i;tri(a,b,c);tri(a,c,d);}tri(4*n,j,i);tri(4*n+1,3*n+i,3*n+j);}
+  return new Float32Array(out);
+}
+export function generateBox(raw,input,verifiedVolume=null){
+  const s=settings(input),master=transform(raw,s),q=inspect(master);
+  if(!q.closed&&!s.envelope)throw Error('STL is not a closed solid. Enable envelope-only to create a box without a volume estimate.');
+  const [inner,outer]=rings(master,s),depth=q.dimensions[2]+s.bottom+s.top;
+  const box=openBox(inner,outer,s.floor,depth+s.floor),quality=inspect(box);
+  if(!quality.closed)throw Error('Generated box failed topology checks.');
+  const silicone=s.envelope||verifiedVolume===null?null:area(inner)*depth/1000-verifiedVolume;
+  if(silicone!==null&&silicone<0)throw Error('Invalid silicone volume.');
+  return {master,parts:[{name:'mold-box',positions:box}],report:{type:'Silicone casting box',model:q,dimensions:quality.dimensions,materialMl:quality.volumeMl,siliconeMl:silicone,siliconeGrams:silicone===null?null:silicone*s.density,warning:s.envelope?'Envelope only: master not validated. No silicone estimate.':'Printed box for a physical master, not the silicone negative. Supports, inaccessible cavities and actual casting waste are excluded.'}};
+}
+export function expandMesh(mesh){
+  const p=new Float32Array(mesh.triVerts.length*3);
+  for(let i=0;i<mesh.triVerts.length;i++){const j=mesh.triVerts[i]*mesh.numProp;p.set(mesh.vertProperties.subarray(j,j+3),3*i);}
+  return p;
+}
+export function toSolid(wasm,positions){
+  const {vertices,indices}=indexMesh(positions);
+  const solid=new wasm.Manifold({numProp:3,vertProperties:vertices,triVerts:indices});
+  try{if(solid.isEmpty()||!(solid.volume()>0))throw Error('Empty or invalid solid.');return solid;}catch(e){solid.delete();throw e;}
+}
+export function negative(wasm,raw,input){
+  const s=settings(input),master=transform(raw,s),q=inspect(master);
+  if(!q.closed||s.envelope)throw Error('Negative mold needs a closed, consistently oriented STL. Envelope-only does not repair it.');
+  if(s.shape!=='rect')throw Error('Negative modes currently require a rectangular outer block.');
+  const owned=[];const own=o=>(owned.push(o),o);
+  try{
+    const M=wasm.Manifold,m=own(toSolid(wasm,master)),b=bounds(master),lo=[b.lo[0]-s.clearance,b.lo[1]-s.clearance,-s.floor],hi=[b.hi[0]+s.clearance,b.hi[1]+s.clearance,b.hi[2]+s.top];
+    const block=(a,z)=>own(own(M.cube(z.map((x,i)=>x-a[i]))).translate(a));
+    const extract=(name,solid)=>{const p=expandMesh(solid.getMesh());if(!p.length||!inspect(p).closed)throw Error('Exported negative failed topology checks.');return {name,positions:p};};
+    let parts;
+    if(s.mode==='open'){
+      const cavity=own(block(lo,[hi[0],hi[1],b.hi[2]]).subtract(m));
+      parts=[extract('open-face-negative',cavity)];
+    }else{
+      const z=b.hi[2]*s.split;
+      if(s.clearance/2<=s.pinRadius+s.pinFit||s.pinHeight+s.pinFit>=s.floor+z||s.pinHeight+s.pinFit>=hi[2]-z)throw Error('Increase margins or reduce pin dimensions.');
+      let lower=own(block(lo,[hi[0],hi[1],z]).subtract(m)),upper=own(block([lo[0],lo[1],z],hi).subtract(m));
+      const cyl=(x,y,z0,z1,r)=>own(own(M.cylinder(z1-z0,r,r,64)).translate([x,y,z0]));
+      // Connect the pour channel with a solid intersection, not just a bounding box.
+      if(s.pourX-s.pourRadius<=lo[0]||s.pourX+s.pourRadius>=hi[0]||s.pourY-s.pourRadius<=lo[1]||s.pourY+s.pourRadius>=hi[1])throw Error('Pour channel would open a side wall.');
+      const probe=cyl(s.pourX,s.pourY,z,hi[2]+1,s.pourRadius),hit=own(m.intersect(probe));
+      if(hit.isEmpty()||hit.volume()<=1e-5)throw Error('Pour channel misses the cavity above the split; adjust X/Y.');
+      const h=hit.boundingBox().max[2],gate=cyl(s.pourX,s.pourY,Math.max(z,h-.5),hi[2]+1,s.pourRadius);
+      upper=own(upper.subtract(gate));
+      for(const x of [b.lo[0]-s.clearance/2,b.hi[0]+s.clearance/2]){
+        if(Math.hypot(x-s.pourX,s.pourY)<=s.pinRadius+s.pinFit+s.pourRadius)throw Error('Pour channel too close to alignment pin.');
+        lower=own(lower.add(cyl(x,0,z-1,z+s.pinHeight,s.pinRadius)));
+        upper=own(upper.subtract(cyl(x,0,z-.1,z+s.pinHeight+s.pinFit,s.pinRadius+s.pinFit)));
+      }
+      parts=[extract('negative-lower',lower),extract('negative-upper',upper)];
+    }
+    return {master,parts,report:{type:s.mode==='open'?'Open-face negative':'Two-part negative',model:q,dimensions:hi.map((x,i)=>x-lo[i]),materialMl:parts.reduce((a,p)=>a+inspect(p.positions).volumeMl,0),siliconeMl:null,siliconeGrams:null,warning:'Experimental direct negative, not validated silicone tooling. Check release direction, trapped cavities, material, draft, air vents and physical fit. Hollow jars may need a separate removable core.'}};
+  }finally{for(const o of owned.reverse())o.delete();}
+}
