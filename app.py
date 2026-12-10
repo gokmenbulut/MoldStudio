@@ -325,7 +325,7 @@ class App(tk.Tk):
             text+=self.tr(('Bozuk / tekrarlı yüz','Degenerate / duplicate faces'))+f": {q['degenerate_faces']} / {q['duplicate_faces']}\n"
             text+=self.tr(('Ölçü','Dimensions'))+f": {q['dimensions_mm']} mm\n"
             if not q['positive_closed_volume']:
-                text+=self.tr(('Model görüntülenebilir. Onar, CAD'den yeniden aktar veya yalnızca kutu seçeneğini kullan.','Preview available. Repair, re-export from CAD, or enable envelope-only for a box.'))+'\n'
+                text+=self.tr(('Model görüntülenebilir. Onar, CAD üzerinden yeniden aktar veya yalnızca kutu seçeneğini kullan.','Preview available. Repair, re-export from CAD, or enable envelope-only for a box.'))+'\n'
             text+=self.tr(('Kesişme ve kalıptan çıkarma analiz edilmedi.','Self-intersection and demolding not tested.'))
         elif jar=='logo':
             text=self.tr(('LOGOLU ANA MODEL','LOGO MASTER'))+'\n'

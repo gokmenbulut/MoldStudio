@@ -24,7 +24,8 @@ class RasterTests(unittest.TestCase):
         img=render_scene([(v,f,(230,195,140),False)],m.bounds,300,240,mode='solid')
         bg=render_scene([],m.bounds,300,240)
         mask=np.any(img!=bg,axis=2)
-        self.assertGreater(mask.sum(),9000)
+        expected=np.pi*(0.86*240/np.linalg.norm(m.extents)*20)**2
+        self.assertLess(abs(mask.sum()-expected)/expected,0.08)
         self.assertTrue(mask[120,150])
         np.testing.assert_array_equal(v,m.vertices)
         np.testing.assert_array_equal(f,m.faces)
