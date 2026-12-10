@@ -2,7 +2,7 @@
 
 **Design your molds. Create without subscriptions.**
 
-MoldStudio is a free, local-first desktop application for designing 3D-printable silicone casting tools, mold boxes, and experimental negative molds. It is being developed by Vita Gratia for makers, artists, small manufacturers, and the 3D printing community.
+MoldStudio is a free, local-first mold design application for designing 3D-printable silicone casting tools, mold boxes, and experimental negative molds. It is being developed by Vita Gratia for makers, artists, small manufacturers, and the 3D printing community.
 
 [![CI](https://github.com/gokmenbulut/MoldStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gokmenbulut/MoldStudio/actions/workflows/ci.yml)
 ![Windows](https://img.shields.io/badge/platform-Windows-blue)
@@ -11,7 +11,7 @@ MoldStudio is a free, local-first desktop application for designing 3D-printable
 
 [Downloads](#downloads) · [Features](#features) · [Quick start](#quick-start) · [Documentation](#documentation) · [Roadmap](#roadmap) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Development preview (0.10.0-dev).** MoldStudio is not yet a production-validated CAD/CAM system. Always inspect generated geometry in a slicer and validate mold fit, release, material compatibility and casting with physical samples. Experimental tooling is labeled as such.
+> **Desktop preview (0.10.0-dev) · Web development (0.11.0-dev).** MoldStudio is not yet a production-validated CAD/CAM system. Always inspect generated geometry in a slicer and validate mold fit, release, material compatibility and casting with physical samples. Experimental tooling is labeled as such.
 
 ## Why MoldStudio?
 
@@ -38,6 +38,22 @@ MoldStudio is a free, local-first desktop application for designing 3D-printable
 | Sampled axial undercut screening | Experimental; not a release guarantee |
 | Turkish and English interface | Available |
 | Windows portable executable and per-user installer build | Development preview |
+
+## Browser application — new primary direction
+
+MoldStudio Web uses Three.js for hardware-accelerated STL rendering, a local geometry worker, and the Manifold WebAssembly kernel for solid operations. STL files are read locally; no upload endpoint, account or database is required. This is a mold design workspace, not just a mesh viewer.
+
+Web workflows: import an STL, orient/scale it, generate a rectangular/round/adapted silicone casting box, or create an experimental open-face/two-part negative with alignment pins and a pour channel. Inspect the result, download printable binary STL files and a material report. Advanced hollow-jar tooling and logo workflows remain in the desktop edition until ported and validated.
+
+```bash
+cd web
+npm install
+npm run dev
+# production static files:
+npm run build
+```
+
+Open the URL printed by Vite. Deploy the contents of `web/dist/` to any static HTTPS web host (including IIS/Plesk). See [Web deployment guide](docs/WEB-DEPLOYMENT.md). No server-side Python is required. Web CI: [build and test results](https://github.com/gokmenbulut/MoldStudio/actions/workflows/web.yml).
 
 ## Downloads
 

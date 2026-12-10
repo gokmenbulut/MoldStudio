@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./browser-tests',timeout:90000,use:{baseURL:'http://127.0.0.1:4173',headless:true,launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl']}},webServer:{command:'npm run preview -- --host 127.0.0.1',url:'http://127.0.0.1:4173',reuseExistingServer:!process.env.CI,timeout:30000}});

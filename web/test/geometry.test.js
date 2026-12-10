@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import Module from 'manifold-3d';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+import {inspect,transform,settings,toSolid,generateBox,negative} from '../src/geometry.js';
+const w=await Module();w.setup();
+const box=(x=20,y=30,z=40)=>{const g=new THREE.BoxGeometry(x,y,z).toNonIndexed();return new Float32Array(g.attributes.position.array);};
+test('solid STL dimensions and volume',()=>{const q=inspect(box());assert.deepEqual(q.dimensions,[20,30,40]);assert.equal(q.closed,true);assert.equal(q.volumeMl,24);});
+test('rectangular mold is watertight and exact volume',()=>{const s=settings({bottom:10});const r=generateBox(box(),s,24);assert.deepEqual(r.report.dimensions,[46,56,63]);assert.equal(r.report.siliconeMl,96);assert.equal(inspect(r.parts[0].positions).closed,true);});
+test('round and adapted outline generate closed box',()=>{for(const shape of ['round','hull']){const r=generateBox(box(),{shape,rz:45},24);assert.equal(inspect(r.parts[0].positions).closed,true);assert.ok(r.report.siliconeMl>0);}});
+test('open STL remains displayable but cannot claim volume',()=>{const p=box().slice(0,-9);assert.equal(inspect(p).closed,false);assert.throws(()=>generateBox(p,{}));const r=generateBox(p,{envelope:true});assert.equal(r.report.siliconeMl,null);assert.equal(inspect(r.parts[0].positions).closed,true);});
+test('rotation and scale are applied to all faces',()=>{const p=transform(box(),settings({rx:90,scale:2}));assert.deepEqual(inspect(p).dimensions,[40,80,60]);});
+test('Manifold ingestion and open negative',()=>{const p=box(),m=toSolid(w,p);assert.ok(Math.abs(m.volume()-24000)<0.01);m.delete();const r=negative(w,p,{mode:'open'});assert.equal(r.parts.length,1);assert.equal(inspect(r.parts[0].positions).closed,true);assert.ok(Math.abs(r.report.materialMl-(40*50*43-24000)/1000)<.01);});
+test('split negative creates two closed parts with pins and gate',()=>{const r=negative(w,box(),{mode:'split'});assert.equal(r.parts.length,2);for(const p of r.parts)assert.equal(inspect(p.positions).closed,true);assert.throws(()=>negative(w,box(),{mode:'split',pourX:18}));});
+test('binary STL export and reimport preserves shape',()=>{const p=generateBox(box(),{},24).parts[0].positions,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();const d=new STLExporter().parse(new THREE.Mesh(g),{binary:true});const g2=new STLLoader().parse(d.buffer);assert.equal(inspect(g2.attributes.position.array).closed,true);assert.deepEqual(inspect(g2.attributes.position.array).dimensions,inspect(p).dimensions);});
+test('dense model inspection does not discard triangles',()=>{const g=new THREE.IcosahedronGeometry(20,40),p=g.attributes.position.array;assert.equal(inspect(p).triangles,p.length/9);assert.ok(p.length/9>10000);});
