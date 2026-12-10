@@ -18,6 +18,12 @@ class Settings:
     shape: str = 'round'
     scale: float = 1.0
     density: float = 1.15
+    rotation_x: float = 0.0
+    rotation_y: float = 0.0
+    rotation_z: float = 0.0
+    copies_x: int = 1
+    copies_y: int = 1
+    copy_gap: float = 10.0
 
     def validate(self):
         for name in ('clearance', 'wall', 'floor', 'scale', 'density'):
@@ -28,6 +34,14 @@ class Settings:
             v = getattr(self, name)
             if not math.isfinite(v) or v < 0:
                 raise ValueError(f'{name}: must be finite and non-negative')
+        for name in ('rotation_x', 'rotation_y', 'rotation_z'):
+            if not math.isfinite(getattr(self, name)):
+                raise ValueError(f'{name}: must be finite')
+        for n in (self.copies_x, self.copies_y):
+            if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 10:
+                raise ValueError('Copies must be integers between 1 and 10')
+        if not math.isfinite(self.copy_gap) or self.copy_gap <= 0:
+            raise ValueError('Copy gap must be positive')
         if self.shape not in ('round', 'rect'):
             raise ValueError('Shape must be round or rect')
 
@@ -40,10 +54,22 @@ def load_master(path, settings):
     if not np.isfinite(mesh.vertices).all():
         raise ValueError('Invalid coordinates in STL')
     mesh.apply_scale(settings.scale)
+    mesh.apply_transform(trimesh.transformations.euler_matrix(*np.radians([settings.rotation_x, settings.rotation_y, settings.rotation_z]), axes='sxyz'))
     if min(mesh.extents) <= 0:
         raise ValueError('Model must have nonzero dimensions in all axes')
     if not mesh.is_volume:
         raise ValueError('STL must be closed, consistently oriented and have positive volume. Repair it first.')
+    if settings.copies_x * settings.copies_y > 1:
+        if len(mesh.faces) * settings.copies_x * settings.copies_y > 2000000:
+            raise ValueError('Array exceeds two million triangles; simplify the master or reduce copies')
+        x, y, _ = mesh.extents
+        copies = []
+        for i in range(settings.copies_x):
+            for j in range(settings.copies_y):
+                part = mesh.copy()
+                part.apply_translation([i*(x+settings.copy_gap), j*(y+settings.copy_gap), 0])
+                copies.append(part)
+        mesh = trimesh.util.concatenate(copies)
     mesh.apply_translation([-mesh.bounds.mean(axis=0)[0], -mesh.bounds.mean(axis=0)[1], settings.floor + settings.bottom_gap - mesh.bounds[0, 2]])
     return mesh
 
@@ -103,12 +129,18 @@ def generate(path, settings):
              'silicone_g_with_10pct_reserve': round(float(silicone * settings.density * 1.10),2),
              'printed_box_material_cm3': round(float(box.volume/1000),2),
              'shape': settings.shape,
+             'copies': settings.copies_x * settings.copies_y,
+             'rotation_degrees': [settings.rotation_x,settings.rotation_y,settings.rotation_z],
              'warning': 'Volume assumes all free cavity space is filled; fixtures and sealed cavities are not accounted for. Master requires physical support if bottom gap is nonzero. No demolding analysis.'}
     return box, master, stats
 
 
 def export(path, output, settings):
     box, master, stats = generate(path, settings)
+    return export_meshes(box, master, stats, output)
+
+
+def export_meshes(box, master, stats, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     box.export(output/'mold-box.stl')
@@ -125,6 +157,10 @@ def main():
     parser.add_argument('--shape', choices=['round','rect'], default='round')
     for field in ('clearance','wall','floor','bottom_gap','top_gap','scale','density'):
         parser.add_argument('--'+field.replace('_','-'), type=float, default=getattr(Settings(),field))
+    for field in ('rotation_x','rotation_y','rotation_z','copy_gap'):
+        parser.add_argument('--'+field.replace('_','-'),type=float,default=getattr(Settings(),field))
+    for field in ('copies_x','copies_y'):
+        parser.add_argument('--'+field.replace('_','-'),type=int,default=1)
     args = vars(parser.parse_args())
     path, output = args.pop('stl'), args.pop('output')
     print(json.dumps(export(path, output, Settings(**args)), indent=2))
