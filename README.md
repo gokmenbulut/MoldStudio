@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.26.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.27.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -39,6 +39,7 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Rectangular, round and convex-outline silicone casting boxes | Available |
 | Dense/open STL projected silhouette tooling, split walls, base, optional bolt ears | Experimental; XY projection, not full 3D offset |
 | Morph sliding T-slot clips with short local rails and bottom stops | Experimental; geometric fit/insertion only |
+| Detailed Morph with concave stepped envelopes | Experimental; bounded raster slabs, not exact smooth offset |
 | Open-top morph tooling with height-following convex lofts | Experimental; dense/open STL, not exact concave offset |
 | Preview object translation gizmo, numeric XYZ offsets and reset | Available; exports unchanged |
 | 3D-adapted tooling, two shell halves, base, inlet and silicone reference | Experimental; closed flat-based masters up to 1,200 triangles |
@@ -194,3 +195,7 @@ The four-step quick guide (Import, Size, Build, Review) responds to actual works
 ### Morph sliding clips (experimental)
 
 Enable Add removable sliding clips in Morph mode. Independent short T rails at height-dependent seam positions attach to both shell halves. Separate C-channel clips slide down from above onto the rails, with integral bottom stops. Configure fit clearance (0.15–0.8 mm) and target spacing (20–80 mm; at most six per seam side). The generator checks attachment, cavity clearance, connected tool geometry, assembly intersections and the entire straight insertion sweep. Incompatible geometries are rejected. Clips are individual printable STL files in assembly coordinates and included in the ZIP package. This clearance-fit design is not a spring clamp or a validated preload/retention system. Physical material, dimensional fit, strength, repeated use, sealing and release are unverified. Short local rails are not continuous contour-following rails.
+
+### Detailed Morph (experimental)
+
+Choose Detailed under Morph surface to retain concave projected outlines at successive heights, instead of filling each slice's convex hull. Every observed triangle in each expanded height window is clipped and rasterized; enclosed footprint holes are filled, not reconstructed as a source solid. Slabs are offset, joined and checked for containment, connection, and solid overlaps. Outer slabs include neighboring inner sections for conservative transition material. The result is deliberately stepped, not a smooth concave distance-field surface or certified uniform wall thickness. At most 24 slabs and 300,000 input triangles, bounded grid/work budgets; reported actual grid may be coarser than requested. Optional clips are subject to existing fit/sweep checks. Old projects retain smooth convex mode by default. Physical release, sealing and clip strength remain unverified.

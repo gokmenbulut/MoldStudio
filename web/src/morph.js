@@ -1,3 +1,4 @@
+import {detailedMorph} from './morph-detail.js';
 import {morphClips} from './morph-clips.js';
 import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
 
@@ -72,7 +73,7 @@ export function morphBox(w,raw,input){
  if(s.mode!=='morph'||s.clearance<1||s.wall<1||s.floor<1)throw Error('Morph tooling requires margin, wall and base of at least 1 mm.');
  const master=transform(raw,{...s,mode:'open'});
  for(let i=2;i<master.length;i+=3)master[i]+=s.bottom;
- const q=inspect(master),b=bounds(master),p=morphProfiles(master,s.clearance,s.top,s.morphStep,s.wall);
+ const q=inspect(master),b=bounds(master),p=s.morphDetail==='convex'?morphProfiles(master,s.clearance,s.top,s.morphStep,s.wall):null;
  const owned=[],own=x=>(owned.push(x),x);
  try{
    const M=w.Manifold,C=w.CrossSection,tol=.002;
@@ -86,14 +87,16 @@ export function morphBox(w,raw,input){
      }
      return one(own(M.union(bands)),'Loft');
    };
-   const domain=loft(p.inner),outside=loft(p.outer);
+   const detailed=p?null:detailedMorph(w,master,s,own,one);
+   const domain=p?loft(p.inner):detailed.domain,outside=p?loft(p.outer):detailed.outside;
    if(own(domain.subtract(outside)).volume()>tol)throw Error('Morph loft containment failed.');
    const shell=one(own(outside.subtract(domain)),'Morph wall'),[rr,ll]=shell.splitByPlane([1,0,0],0).map(own);
    let left=one(ll,'Left morph wall'),right=one(rr,'Right morph wall');
    if(Math.abs(left.volume()+right.volume()-shell.volume())>Math.max(tol,shell.volume()*1e-6))throw Error('Morph split lost material.');
-   const h=p.z.at(-1),closure=s.morphClips?morphClips({M,s,left,right,domain,outside,h,own,hit,one}):null;
+   const h=b.hi[2]+s.top,closure=s.morphClips?morphClips({M,s,left,right,domain,outside,h,own,hit,one}):null;
    if(closure){left=closure.left;right=closure.right;}
-   const baseSection=own(own(new C([p.outer[0]])).offset(Math.max(3,s.wall),'Miter'));
+   const baseProfile=p?own(new C([p.outer[0]])):detailed.baseSection;
+   const baseSection=own(baseProfile.offset(Math.max(3,s.wall),'Miter'));
    const base=one(own(own(baseSection.extrude(s.floor)).translate([0,0,-s.floor])),'Morph base');
    if(hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol||hit(base,left)>tol||hit(base,right)>tol||hit(base,domain)>tol)throw Error('Morph tooling has unintended solid overlaps.');
    const extract=(name,solid,role='tool')=>{
@@ -118,6 +121,6 @@ export function morphBox(w,raw,input){
    const toolBounds=[left,right,base,...(closure?.clips.map(c=>c.solid)||[])].map(x=>x.boundingBox()),gross=domain.volume()/1000;
    const dimensions=[0,1,2].map(k=>Math.max(...toolBounds.map(b=>b.max[k]))-Math.min(...toolBounds.map(b=>b.min[k])));
    const baseline=(b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*h/1000;
-   return {master,parts:output,report:{type:'Height-following morph silicone tooling (experimental)',model:q,dimensions,materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl==null?null:siliconeMl*s.density,castingMl:masterMl,morph:{bands:p.bands,stepMm:p.step,directions:p.directions,grossCavityMl:gross,baselineGrossMl:baseline,grossSavingsPercent:(1-gross/baseline)*100,nominalXYMargin:s.clearance,nominalXYWall:s.wall,clips:closure?.metadata||[],clipGeometry:closure?.dimensions||null},warning:'Experimental open-top morph tooling: lofted convex envelopes at different heights, not exact concave surface offsets. Extra vertical allowance may increase volume; minimum Euclidean wall thickness is not certified. '+(siliconeMl==null?'Open/invalid source: gross capacity only, observed surfaces are not a reconstructed solid. ':'')+(closure?'Separate sliding T-slot clips with integral rail stops are included; collision-free insertion checked in assembly coordinates. Clearance fit does not guarantee clamping force or retention. ': 'Separate shell halves require manual clamps. ')+'Base and wall seams require separate sealing, and the master must be secured. Inspect release and validate fit, strength and leakage physically. Exact concave 3D offsets are not included.'}};
+   return {master,parts:output,report:{type:'Height-following morph silicone tooling (experimental)',model:q,dimensions,materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl==null?null:siliconeMl*s.density,castingMl:masterMl,morph:{algorithm:p?'convex-loft':'concave-slabs',gridMm:detailed?.grid??null,bands:p?p.bands:detailed.bands,stepMm:p?p.step:detailed.step,directions:p?p.directions:null,grossCavityMl:gross,baselineGrossMl:baseline,grossSavingsPercent:(1-gross/baseline)*100,nominalXYMargin:s.clearance,nominalXYWall:s.wall,clips:closure?.metadata||[],clipGeometry:closure?.dimensions||null},warning:(p?'Experimental smooth morph tooling: convex lofts at different heights. ':'Experimental detailed morph tooling: nonconvex stepped slabs, with conservative raster/offset. Visible steps are intentional; not a smooth surface reconstruction. ')+'Extra vertical allowance may increase volume; minimum Euclidean wall thickness is not certified. '+(siliconeMl==null?'Open/invalid source: gross capacity only, observed surfaces are not a reconstructed solid. ':'')+(closure?'Separate sliding T-slot clips with integral rail stops are included; collision-free insertion checked in assembly coordinates. Clearance fit does not guarantee clamping force or retention. ': 'Separate shell halves require manual clamps. ')+'Base and wall seams require separate sealing, and the master must be secured. Inspect release and validate fit, strength and leakage physically. Exact concave 3D offsets are not included.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }

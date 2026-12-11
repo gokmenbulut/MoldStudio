@@ -53,3 +53,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [ ] Continuous contour-following rails, clamping/preload, base locking, physical clip fit and sealing tests.
 - [ ] OBJ/SVG import, print-bed-aware part splitting, shrinkage compensation and full guided design/confirmation stages.
 - [ ] Turkish/English interface and manual novice usability acceptance.
+
+- [x] Experimental concave height-dependent raster slabs with checked connected cavities and optional clip assembly.
+- [ ] Smooth concave surface reconstruction with quantified 3D clearance and wall thickness; physical release and leakage tests.

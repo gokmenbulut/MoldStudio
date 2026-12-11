@@ -325,3 +325,25 @@ test('morph sliding clips are separate printable parts and settings invalidate p
  await page.locator('#morphClips').uncheck();
  await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('detailed morph selection creates current exports and reports actual grid',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/');
+ await page.locator('#sampleAdapted').click();
+ await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');
+ await page.locator('#morphDetail').selectOption('concave');
+ await expect(page.locator('#morphGrid')).toBeVisible();
+ await page.locator('#clearance').fill('4');await page.locator('#wall').fill('2');
+ await page.locator('#top').fill('4');await page.locator('#morphStep').fill('5');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ await expect(page.locator('#report')).toContainText('Detailed stepped');
+ await expect(page.locator('#report')).toContainText('Actual detail grid');
+ await expect(page.getByRole('button',{name:'Download assembly ZIP'})).toBeVisible();
+ await page.locator('#transparent').uncheck();
+ await page.screenshot({path:'test-results/moldstudio-morph-detail.png'});
+ await page.locator('#morphDetail').selectOption('convex');
+ await expect(page.locator('#exports')).toBeEmpty();
+ await expect(page.locator('#morphGrid')).toBeHidden();
+});

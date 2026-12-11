@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import Module from 'manifold-3d';
 import {morphBox,morphProfiles} from '../src/morph.js';
 import {adaptedSample} from '../src/adapted.js';
-import {inspect,toSolid,transform,settings} from '../src/geometry.js';
+import {inspect,toSolid,transform,settings,expandMesh} from '../src/geometry.js';
 const w=await Module();w.setup();
 test('morph loft follows height, open top, closed independent tool parts',()=>{
  const p=adaptedSample(w),r=morphBox(w,p,{mode:'morph',clearance:4,wall:2,top:4,morphStep:3});
@@ -55,4 +55,36 @@ test('optional morph T-rails and sliding clips are separate closed tools with cl
 test('morph clips reject invalid clearance and very short bodies',()=>{
  assert.throws(()=>morphBox(w,adaptedSample(w),{mode:'morph',morphClipFit:0}),/clip settings/);
  assert.throws(()=>morphBox(w,adaptedSample(w),{mode:'morph',scale:.1,top:1,morphClips:true}),/12 mm/);
+});
+
+function concaveFixture(){
+ const a=w.Manifold.cube([80,20,36],true),b=w.Manifold.cube([20,70,36],true),c=a.add(b);
+ try{return expandMesh(c.getMesh());}finally{[c,b,a].forEach(x=>x.delete());}
+}
+
+test('detailed morph preserves concave cross outline and reduces capacity against convex loft',()=>{
+ const p=concaveFixture(),opts={mode:'morph',clearance:4,wall:2,top:4,morphStep:5,morphGrid:1};
+ const smooth=morphBox(w,p,opts),r=morphBox(w,p,{...opts,morphDetail:'concave'});
+ assert.equal(r.report.morph.algorithm,'concave-slabs');
+ assert.ok(r.report.morph.grossCavityMl<smooth.report.morph.grossCavityMl*.8,JSON.stringify(r.report.morph));
+ assert.equal(r.parts.length,4);assert.ok(r.report.siliconeMl>0);
+ const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
+ try{
+   for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+   for(let i=0;i<solids.length;i++)for(const b of [...solids.slice(i+1),master]){
+     const o=solids[i].intersect(b);try{assert.ok(o.volume()<.002,r.parts[i].name);}finally{o.delete();}
+   }
+ }finally{[...solids,master].forEach(x=>x.delete());}
+});
+test('detailed morph handles open source and optional sliding clips',()=>{
+ const p=concaveFixture().slice(0,-9),before=p.slice();
+ const r=morphBox(w,p,{mode:'morph',morphDetail:'concave',clearance:4,wall:2,top:4,morphStep:5,morphClips:true});
+ assert.equal(r.report.siliconeMl,null);assert.ok(r.report.morph.clips.length>=2);
+ assert.deepEqual(p,before);
+ for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+});
+test('detailed morph supports changing heights and validates grid',()=>{
+ const p=adaptedSample(w),r=morphBox(w,p,{mode:'morph',morphDetail:'concave',clearance:4,wall:2,top:4,morphStep:5});
+ assert.equal(r.parts.length,4);assert.ok(r.report.morph.grossSavingsPercent>0);
+ assert.throws(()=>morphBox(w,p,{mode:'morph',morphGrid:0}),/detailed morph settings/);
 });

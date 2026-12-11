@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.27.0-dev
+- Add optional concave stepped Morph surface from clipped triangle projections at successive heights, with conservative XY offset and neighboring-band outer allowance.
+- Keep smooth convex mode and previous project defaults; report actual grid and algorithm; reject disconnected cavities and budget excess.
+- Reuse separate base, split shells, optional sliding clips and ZIP workflow. Add concavity, open-source, varying-height and browser regressions.
+- Not a smooth exact 3D offset, certified wall thickness, or physically accepted mold.
+
 ## 0.26.0-dev
 - Optional independent short T-slot seam rails and removable sliding C-channel clips with lower stops for Morph tooling.
 - Adjustable clearance and target spacing; reject disconnected attachment, cavity interference, assembled collision and obstructed straight insertion sweep.
