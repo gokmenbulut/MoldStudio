@@ -251,3 +251,29 @@ test('vessel seam hardware toggles invalidate stale exports and persist in a pro
  await expect(page.locator('#vesselSeamBolts')).toBeChecked();
  await expect(page.locator('#vesselSeamGasket')).toBeChecked();
 });
+
+test('morph tools and preview movement preserve exported STL bytes',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/');
+ await page.locator('#sampleAdapted').click();
+ await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');
+ await page.locator('#clearance').fill('4');await page.locator('#wall').fill('2');
+ await page.locator('#top').fill('4');await page.locator('#morphStep').fill('3');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ await expect(page.locator('#report')).toContainText('Morph bands');
+ const getBytes=async()=>{const p=page.waitForEvent('download');await page.getByRole('button',{name:'Download morph-shell-left.stl',exact:true}).click();const d=await p,stream=await d.createReadStream(),chunks=[];for await(const c of stream)chunks.push(c);return Buffer.concat(chunks);};
+ const before=await getBytes();
+ await page.locator('#moveEnabled').check();await page.locator('#moveTarget').selectOption('0');
+ await page.locator('#moveX').fill('-20');await page.locator('#moveX').blur();
+ await expect(page.locator('#moveX')).toHaveValue('-20.00');
+ await page.locator('#moveZ').fill('10');await page.locator('#moveZ').blur();
+ await expect(page.locator('#moveZ')).toHaveValue('10.00');
+ expect(await getBytes()).toEqual(before);
+ await page.screenshot({path:'test-results/moldstudio-morph-move.png'});
+ await page.locator('#resetMove').click();await expect(page.locator('#moveX')).toHaveValue('0.00');
+ await page.locator('#moveEnabled').uncheck();
+ await page.locator('#transparent').uncheck();await page.locator('#showMaster').uncheck();
+ await page.screenshot({path:'test-results/moldstudio-morph-assembly.png'});
+});

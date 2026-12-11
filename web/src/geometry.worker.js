@@ -1,6 +1,7 @@
 import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import {inspect,settings,transform,toSolid,generateBox,negative,expandMesh} from './geometry.js';
+import {morphBox} from './morph.js';
 import {vesselTooling} from './vessel.js';
 import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
@@ -38,6 +39,7 @@ self.onmessage=async({data})=>{
       else if(s.mode==='adapted')result=adaptedBox(await getKernel(),raw,s);
       else if(s.mode==='profile')result=profileBox(await getKernel(),raw,s);
       else if(s.mode==='vessel')result=vesselTooling(await getKernel(),raw,s);
+      else if(s.mode==='morph')result=morphBox(await getKernel(),raw,s);
       else result=negative(await getKernel(),raw,s);
     }
     const transfer=result.parts?[result.master.buffer,...result.parts.map(p=>p.positions.buffer)]:result.positions?[result.positions.buffer]:result.lines?Object.values(result.lines).map(p=>p.buffer):[];

@@ -1,0 +1,115 @@
+import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
+
+// Convex per-height support polygons, lofted between neighboring slices.
+// Each interval uses clipped source triangles (not sampled vertices alone).
+// A conservative outer envelope, not a reconstruction or exact Euclidean SDF.
+const N=32,dirs=Array.from({length:N},(_,i)=>[Math.cos(2*Math.PI*i/N),Math.sin(2*Math.PI*i/N)]);
+function clipZ(poly,z,up){
+ const out=[];
+ for(let i=0;i<poly.length;i++){
+   const a=poly[i],b=poly[(i+1)%poly.length],inside=p=>up?p[2]>=z:p[2]<=z;
+   if(inside(a))out.push(a);
+   if(inside(a)!==inside(b)){const t=(z-a[2])/(b[2]-a[2]);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),z]);}
+ }
+ return out;
+}
+function polygon(support,pad){
+ // Intersect sampled supporting halfplanes. Padding is circumscribed,
+ // so no original clipped point can lie beyond the polygon.
+ const d=Math.max(1,...support.map(Math.abs))+pad+1;
+ let p=[[-d,-d],[d,-d],[d,d],[-d,d]];
+ for(let k=0;k<N;k++){
+   const [x,y]=dirs[k],limit=support[k]+pad+.0001,dist=v=>v[0]*x+v[1]*y-limit,out=[];
+   for(let j=0;j<p.length;j++){
+     const a=p[j],b=p[(j+1)%p.length],u=dist(a),v=dist(b);
+     if(u<=0)out.push(a);
+     if((u<=0)!==(v<=0)){const t=u/(u-v);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}
+   }
+   p=out;
+ }
+ if(p.length<3)throw Error('Degenerate morph outline.');
+ return p;
+}
+export function morphProfiles(master,clearance,top,step,wall){
+ const b=bounds(master),h=b.hi[2]+top;
+ if(!(h>0)||!Number.isFinite(h)||!Number.isFinite(step)||step<1||step>15)throw Error('Morph slice spacing must be 1–15 mm.');
+ if(master.length/9>300000)throw Error('Morph preview supports up to 300,000 triangles.');
+ const n=Math.max(2,Math.min(40,Math.ceil(h/step))),dz=h/n;
+ const windows=Array.from({length:n},(_,i)=>[
+   Math.min(i*dz-clearance,b.hi[2]-Math.min(clearance,b.size[2]/2)),
+   Math.max((i+1)*dz+clearance,b.lo[2]+Math.min(clearance,b.size[2]/2))
+ ]);
+ const supports=windows.map(()=>new Float64Array(N).fill(-Infinity));
+ let work=0;
+ for(let i=0;i<master.length;i+=9){
+   const t=[Array.from(master.subarray(i,i+3)),Array.from(master.subarray(i+3,i+6)),Array.from(master.subarray(i+6,i+9))];
+   const lo=Math.min(...t.map(p=>p[2])),hi=Math.max(...t.map(p=>p[2]));
+   for(let j=0;j<n;j++){
+     const [a,c]=windows[j];if(hi<a||lo>c)continue;
+     const clipped=clipZ(clipZ(t,a,true),c,false);
+     work+=clipped.length*N;if(work>120000000)throw Error('Morph work budget exceeded. Increase slice spacing or simplify a copy of the model.');
+     const s=supports[j];
+     for(const p of clipped)for(let k=0;k<N;k++)s[k]=Math.max(s[k],p[0]*dirs[k][0]+p[1]*dirs[k][1]);
+   }
+ }
+ if(supports.some(s=>s.some(x=>!Number.isFinite(x))))throw Error('A height interval has no observed surface. Check orientation or use silhouette tooling.');
+ const merge=(a,c)=>Array.from({length:N},(_,k)=>{let v=-Infinity;for(let i=a;i<=c;i++)v=Math.max(v,supports[i][k]);return v;});
+ const inner=[],outer=[],z=[];
+ // Both ends of every band contain the whole band's padded projection.
+ // Outer rings also include nearby bands, providing extra vertical allowance.
+ const reach=Math.ceil(wall/dz)+1;
+ for(let i=0;i<=n;i++){
+   const a=Math.max(0,i-1),c=Math.min(n-1,i);
+   inner.push(polygon(merge(a,c),clearance));
+   outer.push(polygon(merge(Math.max(0,a-reach),Math.min(n-1,c+reach)),clearance+wall));
+   z.push(i*dz);
+ }
+ return {inner,outer,z,step:dz,bands:n,directions:N,work};
+}
+export function morphBox(w,raw,input){
+ const s=settings(input);
+ if(s.mode!=='morph'||s.clearance<1||s.wall<1||s.floor<1)throw Error('Morph tooling requires margin, wall and base of at least 1 mm.');
+ const master=transform(raw,{...s,mode:'open'});
+ for(let i=2;i<master.length;i+=3)master[i]+=s.bottom;
+ const q=inspect(master),b=bounds(master),p=morphProfiles(master,s.clearance,s.top,s.morphStep,s.wall);
+ const owned=[],own=x=>(owned.push(x),x);
+ try{
+   const M=w.Manifold,C=w.CrossSection,tol=.002;
+   const hit=(a,b)=>own(a.intersect(b)).volume();
+   const one=(solid,label)=>{const a=solid.decompose().map(own).filter(p=>Math.abs(p.volume())>1e-6);if(a.length!==1||solid.isEmpty())throw Error(label+' must be one connected solid. Rotate the model or use silhouette tooling.');return a[0];};
+   const loft=rings=>{
+     const bands=[];
+     for(let i=0;i<p.bands;i++){
+       const points=[...rings[i].map(v=>[...v,p.z[i]]),...rings[i+1].map(v=>[...v,p.z[i+1]])];
+       bands.push(own(M.hull(points)));
+     }
+     return one(own(M.union(bands)),'Loft');
+   };
+   const domain=loft(p.inner),outside=loft(p.outer);
+   if(own(domain.subtract(outside)).volume()>tol)throw Error('Morph loft containment failed.');
+   const shell=one(own(outside.subtract(domain)),'Morph wall'),[rr,ll]=shell.splitByPlane([1,0,0],0).map(own);
+   const left=one(ll,'Left morph wall'),right=one(rr,'Right morph wall');
+   if(Math.abs(left.volume()+right.volume()-shell.volume())>Math.max(tol,shell.volume()*1e-6))throw Error('Morph split lost material.');
+   const baseSection=own(own(new C([p.outer[0]])).offset(Math.max(3,s.wall),'Miter'));
+   const base=one(own(own(baseSection.extrude(s.floor)).translate([0,0,-s.floor])),'Morph base');
+   if(hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol||hit(base,left)>tol||hit(base,right)>tol||hit(base,domain)>tol)throw Error('Morph tooling has unintended solid overlaps.');
+   const extract=(name,solid,role='tool')=>{
+     const positions=expandMesh(solid.getMesh());
+     if(!inspect(positions).closed)throw Error(name+' failed closed-mesh export validation.');
+     return {name,positions,role,volumeMl:solid.volume()/1000};
+   };
+   const output=[extract('morph-shell-left',left),extract('morph-shell-right',right),extract('morph-base',base)];
+   let siliconeMl=null,masterMl=null;
+   if(q.closed){
+     let m;try{m=own(toSolid(w,master));}catch{}
+     if(m){
+       if(own(m.subtract(domain)).volume()>Math.max(tol,m.volume()*1e-7)||hit(left,m)>tol||hit(right,m)>tol)throw Error('Closed master is not contained in the morph cavity.');
+       const silicone=own(domain.subtract(m));
+       output.push(extract('morph-silicone-reference',silicone,'reference'));siliconeMl=silicone.volume()/1000;masterMl=m.volume()/1000;
+     }
+   }
+   const ob=outside.boundingBox(),bb=base.boundingBox(),h=p.z.at(-1),gross=domain.volume()/1000;
+   const baseline=(b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*h/1000;
+   return {master,parts:output,report:{type:'Height-following morph silicone tooling (experimental)',model:q,dimensions:[Math.max(ob.max[0],bb.max[0])-Math.min(ob.min[0],bb.min[0]),Math.max(ob.max[1],bb.max[1])-Math.min(ob.min[1],bb.min[1]),h+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl==null?null:siliconeMl*s.density,castingMl:masterMl,morph:{bands:p.bands,stepMm:p.step,directions:p.directions,grossCavityMl:gross,baselineGrossMl:baseline,grossSavingsPercent:(1-gross/baseline)*100,nominalXYMargin:s.clearance,nominalXYWall:s.wall},warning:'Experimental open-top morph tooling: lofted convex envelopes at different heights, not exact concave surface offsets. Extra vertical allowance may increase volume; minimum Euclidean wall thickness is not certified. '+(siliconeMl==null?'Open/invalid source: gross capacity only, observed surfaces are not a reconstructed solid. ':'')+'Separate shell halves and shaped base require manual clamps and seals. Secure the master, inspect release and physically validate before casting. Quick-release clips and concave 3D offsets are not included.'}};
+ }finally{for(const x of owned.reverse())x.delete();}
+}

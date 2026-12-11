@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.24.0-dev
+- Open-top morph tooling with height-varying convex support polygons and lofted bands, two shell halves and shaped base. Accept dense/open sources within explicit budgets.
+- Preview object XYZ translation via Three.js gizmo and numeric offsets; preserve exported geometry and reset assembly.
+- Add geometry and browser tests, project default migration, limitations and future clip/concave-offset requirements.
+
 ## 0.23.0-dev
 - Optional external vessel seam flanges with four transverse bolt positions and unobstructed bores.
 - Optional two vertical gasket grooves on the left mating face; check cavity containment and groove volume.

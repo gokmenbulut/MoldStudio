@@ -16,6 +16,10 @@ The next implementation target is the [adapted silicone box system](MOLD-SYSTEM-
 - [ ] Measurement tools and section contours.
 
 ## Mold geometry
+- [x] Experimental open-top height-following convex loft morph tooling for dense/open STL.
+- [ ] True concave 3D morph offsets, contour-following seam rails and separate quick-release clips (reference workflow).
+- [x] Preview object translation gizmo and numeric offsets.
+- [ ] Persistent design-space placement and multi-master layout.
 - [x] Experimental vessel external base bolts and continuous base gasket groove.
 - [x] Experimental vessel wall-seam transverse bolts and vertical gasket grooves.
 - [ ] Gasket junction/compression, quick-release clamps, master fixture and physical leak acceptance.

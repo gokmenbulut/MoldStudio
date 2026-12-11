@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.23.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.24.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -38,6 +38,8 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Color-coded defect edge overlay (open, non-manifold, winding) | Available; visual only |
 | Rectangular, round and convex-outline silicone casting boxes | Available |
 | Dense/open STL projected silhouette tooling, split walls, base, optional bolt ears | Experimental; XY projection, not full 3D offset |
+| Open-top morph tooling with height-following convex lofts | Experimental; dense/open STL, not exact concave offset |
+| Preview object translation gizmo, numeric XYZ offsets and reset | Available; exports unchanged |
 | 3D-adapted tooling, two shell halves, base, inlet and silicone reference | Experimental; closed flat-based masters up to 1,200 triangles |
 | Silicone material estimates for validated solid masters | Available |
 | Box-only generation for open STL, without volume estimate | Available |
@@ -173,3 +175,11 @@ Opt-in patches isolated consistently directed convex near-planar boundary loops 
 ### Vessel seam assembly (experimental)
 
 Enable four transverse seam bolts to add two external full-height flanges with two matching horizontal through-bores each. Enable two vertical seam gasket grooves to cut shallow channels into the left mating face. These options work with the existing base bolts and base groove; conflict and cavity checks reject incompatible dimensions. The report lists bore axes, positions, diameter, grip length and groove dimensions. Separate bolts, washers, nuts and compatible gasket are required. The base-to-vertical groove junction and gasket compression must be validated physically. No pressure or leak rating. Previous project documents default these options to off.
+
+### Height-following morph tooling (experimental)
+
+Unlike a vertical silhouette extrusion, the mold-making shell uses clipped triangle projections at successive heights, circumscribed convex support polygons and lofted solid bands. Up to 40 height bands, 32 support directions and 300,000 triangles, with bounded computation. Produces two open-top shell halves and a shaped separate base; reports gross capacity and comparison against a rectangular body. Closed accepted masters may produce a silicone reference. This is a conservative convex-per-height approximation, not a true concave 3D distance offset or certified minimum wall thickness. Manual clamps/seals and physical release checks remain necessary. The reference images motivate future contour-following seam rails and removable clips; these are not yet implemented.
+
+### Preview object movement
+
+Enable Move preview objects, select the master or a generated part and drag the XYZ gizmo or enter numeric offsets (mm). Reset all restores assembly position relative to the Separate parts setting. Movement is inspection-only, not a change to the master, project settings or exported STL coordinates. New generation/import resets offsets.
