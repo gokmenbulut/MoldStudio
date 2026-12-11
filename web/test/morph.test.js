@@ -30,3 +30,29 @@ test('height profiles change with master width and honor interval budget',()=>{
  assert.ok(width(r.inner[0])>width(r.inner.at(-1))+10);
  assert.throws(()=>morphProfiles(p,3,3,.1,2),/spacing/);
 });
+
+test('optional morph T-rails and sliding clips are separate closed tools with clear assembly and insertion path',()=>{
+ const r=morphBox(w,adaptedSample(w),{mode:'morph',clearance:4,wall:2,top:4,morphStep:3,morphClips:true,morphClipSpacing:24});
+ const clips=r.parts.filter(p=>p.name.startsWith('morph-clip-'));
+ assert.ok(clips.length>=2);assert.equal(r.report.morph.clips.length,clips.length);
+ assert.equal(r.report.morph.clipGeometry.clearance,.3);
+ assert.ok(r.report.morph.clips.every(c=>c.insertionAxis==='-Z'));
+ const solids=r.parts.map(p=>toSolid(w,p.positions));
+ try{
+   for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+   for(let i=0;i<solids.length;i++)for(const b of solids.slice(i+1)){
+     const o=solids[i].intersect(b);try{assert.ok(o.volume()<.002,r.parts[i].name);}finally{o.delete();}
+   }
+   for(const p of clips){
+     const i=r.parts.indexOf(p);
+     for(const z of [1,3,7,9]){
+       const moved=solids[i].translate([0,0,z]);
+       try{for(const wall of solids.slice(0,2)){const o=moved.intersect(wall);try{assert.ok(o.volume()<.002,p.name);}finally{o.delete();}}}finally{moved.delete();}
+     }
+   }
+ }finally{solids.forEach(x=>x.delete());}
+});
+test('morph clips reject invalid clearance and very short bodies',()=>{
+ assert.throws(()=>morphBox(w,adaptedSample(w),{mode:'morph',morphClipFit:0}),/clip settings/);
+ assert.throws(()=>morphBox(w,adaptedSample(w),{mode:'morph',scale:.1,top:1,morphClips:true}),/12 mm/);
+});

@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.26.0-dev
+- Optional independent short T-slot seam rails and removable sliding C-channel clips with lower stops for Morph tooling.
+- Adjustable clearance and target spacing; reject disconnected attachment, cavity interference, assembled collision and obstructed straight insertion sweep.
+- Separate clip STLs, white preview, exploded inspection, assembly ZIP and report metadata; preserve old project settings.
+- Geometry and browser regression; no physical clamping force, retention, sealing or strength claims.
+
 ## 0.25.0-dev
 - Add purpose-first four-stage quick guide, explicit mode cards and move source units beside the imported model.
 - Local assembly ZIP export: separate printable tools and reference meshes, report, manifest and instructions. Preserve assembly coordinates; bound package size.

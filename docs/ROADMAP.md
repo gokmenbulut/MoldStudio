@@ -49,6 +49,7 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 ## Usability and interoperability
 - [x] Purpose-first quick guide with explicit mold selection and accessible expert settings.
 - [x] Assembly ZIP with printable tools separated from references and manifest.
-- [ ] Independent contour-following seam rails and removable clips; physical fit and sealing tests.
+- [x] Experimental local short T-slot rails and separate sliding clips for Morph, with checked insertion sweep.
+- [ ] Continuous contour-following rails, clamping/preload, base locking, physical clip fit and sealing tests.
 - [ ] OBJ/SVG import, print-bed-aware part splitting, shrinkage compensation and full guided design/confirmation stages.
 - [ ] Turkish/English interface and manual novice usability acceptance.

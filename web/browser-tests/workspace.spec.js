@@ -301,3 +301,27 @@ test('purpose cards, guided build and assembly ZIP export use current geometry',
  await expect(page.locator('#guideStep')).toHaveText('Step 3 of 4');
  await expect(page.getByRole('button',{name:'Download assembly ZIP'})).toHaveCount(0);
 });
+
+test('morph sliding clips are separate printable parts and settings invalidate package',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/');
+ await page.locator('#sampleAdapted').click();
+ await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');
+ await page.locator('#clearance').fill('4');await page.locator('#wall').fill('2');
+ await page.locator('#top').fill('4');await page.locator('#morphStep').fill('3');
+ await page.locator('#morphClips').check();
+ await page.locator('#morphClipSpacing').fill('24');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ await expect(page.locator('#report')).toContainText('Removable clips');
+ await expect(page.getByRole('button',{name:'Download morph-clip-front-01.stl',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download morph-clip-back-01.stl',exact:true})).toBeVisible();
+ await page.locator('#transparent').uncheck();await page.locator('#showMaster').uncheck();
+ await page.screenshot({path:'test-results/moldstudio-morph-clips.png'});
+ const p=page.waitForEvent('download');await page.getByRole('button',{name:'Download assembly ZIP'}).click();const d=await p;
+ const stream=await d.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);
+ expect(Buffer.concat(chunks).includes(Buffer.from('print-parts/morph-clip-front-01.stl'))).toBe(true);
+ await page.locator('#morphClips').uncheck();
+ await expect(page.locator('#exports')).toBeEmpty();
+});
