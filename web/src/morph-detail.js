@@ -65,9 +65,16 @@ export function detailedMorph(w,master,s,own,one){
    if(own(inner[i].subtract(expanded)).area()>1e-5)throw Error('Detailed outer slab containment failed.');
    outer.push(expanded);
  }
+ // Tiny explicit overlaps avoid reliance on rounded, exactly coincident
+ // floating-point Z faces. Use the same overlaps for cavity and outer.
+ // Clip the first and last band to the intended overall height.
+ const overlap=Math.min(.01,dz*.01);
  const assemble=(sections,label)=>{
-   const bands=sections.map((cs,i)=>own(own(cs.extrude(dz)).translate([0,0,i*dz])));
+   const bands=sections.map((cs,i)=>{
+     const low=Math.max(0,i*dz-overlap),high=Math.min(h,(i+1)*dz+overlap);
+     return own(own(cs.extrude(high-low)).translate([0,0,low]));
+   });
    return one(own(M.union(bands)),label);
  };
- return {domain:assemble(inner,'Detailed cavity'),outside:assemble(outer,'Detailed envelope'),baseSection:outer[0],bands:n,step:dz,grid:step,work,algorithm:'concave-slabs'};
+ return {domain:assemble(inner,'Detailed cavity'),outside:assemble(outer,'Detailed envelope'),baseSection:outer[0],bands:n,step:dz,grid:step,overlapMm:overlap,work,algorithm:'concave-slabs'};
 }
