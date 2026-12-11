@@ -9,6 +9,7 @@ import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
 import './style.css';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
+let defectOverlay=[];
 let original=null,quality=null,originalQuality=null,repairReport=null;
 let raw=null,sourceName='',generated=null,request=0,worker=null,master=null,molds=[],busy=false;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf0f3);
@@ -32,13 +33,14 @@ for(const [k,l,t] of [['scale','Scale multiplier','0.1'],['rx','Rotate X (°)','
 for(const [k,l,t] of [['split','Split height (0–1)','0.05'],['pinRadius','Pin radius','0.5'],['pinHeight','Pin height','0.5'],['pinFit','Pin clearance','0.1'],['pourRadius','Pour radius','0.5'],['pourX','Pour X','1'],['pourY','Pour Y','1'],['ventRadius','Vent radius (0 = off)','0.5'],['ventX','Vent X','1'],['ventY','Vent Y','1']])field('splitfields',k,l,t);
 function values(effective=true){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}if(effective)s.scale=unitFactor($('unit').value,s.scale);if(s.mode!=='box'){s.envelope=false;s.shape='rect';}return settings(s);}
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
-function lock(on){busy=on;$('generate').disabled=on||!raw;$('apply').disabled=on||!raw;$('sample').disabled=on;$('sampleJar').disabled=on;$('saveProject').disabled=on||!raw;$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; for(const id of ['repair','restore','downloadRepair'])$(id).disabled=on||!raw;if(!on)modeUI();}
+function lock(on){busy=on;$('generate').disabled=on||!raw;$('apply').disabled=on||!raw;$('sample').disabled=on;$('sampleJar').disabled=on;$('showDefects').disabled=on||!raw;$('saveProject').disabled=on||!raw;$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; for(const id of ['repair','restore','downloadRepair'])$(id).disabled=on||!raw;if(!on)modeUI();}
+function clearDefects(){for(const line of defectOverlay)remove(line);defectOverlay=[];$('defectInfo').textContent='';$('showDefects').textContent='Show mesh defects';}
 function remove(mesh){if(!mesh)return;scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
 function clearMolds(){for(const mesh of molds)remove(mesh);molds=[];generated=null;resetPartSelector();updateSection();$('exports').replaceChildren();$('report').textContent='Generate a mold to inspect dimensions and material estimates.';}
 function meshOf(p,color){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();const mat=new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.03,side:THREE.DoubleSide});return new THREE.Mesh(g,mat);}
-function showModel(p){remove(master);master=meshOf(p,0x577f89);scene.add(master);master.visible=$('showMaster').checked;$('empty').hidden=true;updateSection();}
+function showModel(p){clearDefects();remove(master);master=meshOf(p,0x577f89);scene.add(master);master.visible=$('showMaster').checked;$('empty').hidden=true;updateSection();}
 function fit(direction='iso'){const list=[master,...molds].filter(m=>m&&m.visible);if(!list.length)return;const b=new THREE.Box3();for(const m of list)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());const r=Math.max(size.length()/2,.01);const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.02/Math.min(1,camera.aspect);grid.scale.setScalar(Math.max(...size.toArray())*4/500);axes.scale.setScalar(Math.max(...size.toArray())*.24/30);const dirs={iso:[1,-1,.85],top:[0,0,1],front:[0,-1,0],right:[1,0,0]};const v=new THREE.Vector3(...dirs[direction]).normalize();if(direction==='top')v.y=-.0001;camera.position.copy(c).addScaledVector(v,d);camera.near=Math.max(.001,d/10000);camera.far=d*100+100;camera.updateProjectionMatrix();controls.target.copy(c);controls.update();}
-function updateVisibility(){if(master)master.visible=$('showMaster').checked;for(const [i,m] of molds.entries()){m.visible=$('showMold').checked&&($('partSelect').value==='all'||$('partSelect').value===String(i));const xray=$('transparent').checked;m.material.transparent=xray;m.material.opacity=xray?.32:1;m.material.depthWrite=!xray;m.renderOrder=xray?2:0;m.position.z=$('explode').checked&&i>0?Math.max(10,generated.report.dimensions[2]*.35)*i:0;}updateSection();}
+function updateVisibility(){if(master)master.visible=$('showMaster').checked;for(const line of defectOverlay)line.visible=$('showMaster').checked;for(const [i,m] of molds.entries()){m.visible=$('showMold').checked&&($('partSelect').value==='all'||$('partSelect').value===String(i));const xray=$('transparent').checked;m.material.transparent=xray;m.material.opacity=xray?.32:1;m.material.depthWrite=!xray;m.renderOrder=xray?2:0;m.position.z=$('explode').checked&&i>0?Math.max(10,generated.report.dimensions[2]*.35)*i:0;}updateSection();}
 function resetPartSelector(){
   const s=$('partSelect');s.replaceChildren(new Option('All parts','all'));
   if(generated)for(const [i,p] of generated.parts.entries())s.add(new Option(p.name.replaceAll('-',' '),String(i)));
@@ -54,7 +56,7 @@ function updateSection(){
     clipPlane.normal.set(...p.normal);clipPlane.constant=p.constant;
     $('sectionValue').textContent=$('sectionAxis').value.toUpperCase()+' = '+p.position.toFixed(2)+' mm';
   }else $('sectionValue').textContent='—';
-  for(const m of meshes){
+  for(const m of [...meshes,...defectOverlay]){
     const next=enabled?[clipPlane]:null;
     if(Boolean(m.material.clippingPlanes)!==Boolean(next)){m.material.clippingPlanes=next;m.material.needsUpdate=true;}
   }
@@ -89,7 +91,7 @@ function refreshModel(){
 }
 async function openBuffer(buffer,name){
   lock(true);message('Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;
-  remove(master);master=null;updateSection();$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
+  clearDefects();remove(master);master=null;updateSection();$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
   $('unit').value='mm';$('scale').value='1';for(const k of ['rx','ry','rz'])$(k).value='0';$('envelope').checked=false;
   try{
     if(buffer.byteLength>100_000_000)throw Error('STL exceeds 100 MB.');
@@ -101,6 +103,24 @@ async function openBuffer(buffer,name){
   }catch(e){message(e.message,true);raw=null;original=null;quality=null;remove(master);master=null;$('empty').hidden=false;$('modelinfo').textContent='No valid model loaded.';$('repairPanel').hidden=true;}
   finally{lock(false);}
 }
+$('showDefects').addEventListener('click',async()=>{
+ if(!raw||!master||busy)return;
+ if(defectOverlay.length||$('defectInfo').textContent){clearDefects();return;}
+ lock(true);message('Locating mesh defects locally…');
+ try{
+   const r=await task('defects',master.geometry.attributes.position.array);
+   for(const [key,color] of [['boundary',0xe74237],['nonmanifold',0xf3a12c],['winding',0xaf4cff]]){
+     if(!r.lines[key].length)continue;
+     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(r.lines[key],3));
+     const material=new THREE.LineBasicMaterial({color,depthTest:false,depthWrite:false});
+     const line=new THREE.LineSegments(geometry,material);line.renderOrder=10;scene.add(line);defectOverlay.push(line);
+   }
+   $('showMaster').checked=true;updateVisibility();
+   $('defectInfo').textContent='Red: '+r.counts.boundary+' open edges · Orange: '+r.counts.nonmanifold+' non-manifold · Purple: '+r.counts.winding+' winding. '+(r.truncated?'Overlay capped at 50,000 edges per category. ':'')+'No geometry changed.';
+   $('showDefects').textContent='Hide mesh defects';
+   message('Mesh defect overlay ready. Red/open, orange/non-manifold, purple/winding.');
+ }catch(e){clearDefects();message(e.message,true);}finally{lock(false);}
+});
 $('unit').addEventListener('change',()=>{if(!raw)return;try{refreshModel();message('Source unit changed. Confirm physical size; generate again.');}catch(e){message(e.message,true);}});
 $('repair').addEventListener('click',async()=>{
   if(!original||busy)return;

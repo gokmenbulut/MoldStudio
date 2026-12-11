@@ -20,3 +20,6 @@ Use Save project to download a `.moldstudio` file containing the original source
 
 ## Supported vessel core (experimental)
 Orient a closed single-cavity vessel upright with the mouth at the top. Select Supported vessel core or try the hollow vessel sample. Side margin controls the rectangular stock; bridge thickness and gap control the raised crossbar; pin radius also controls the centered stem. The core/bridge and outer negative are two separate STL files in assembly coordinates. Uncheck Separate parts and use section view to check seating, wall clearance and pouring access. Geometry is a direct negative prototype, not a two-stage silicone mold system. Verify physical release, fit, strength and material compatibility before use.
+
+## Locate STL defects
+Select Show mesh defects in Mesh health & repair. Red lines mark open edges, orange marks non-manifold edges, purple marks inconsistent winding. The overlay displays up to 50,000 edges per category while reporting full counts. Lines remain visible through the model to aid diagnosis and follow the section plane. This is diagnostic only; it does not fill holes or fix topology. Hide the overlay or import a new model to clear it.

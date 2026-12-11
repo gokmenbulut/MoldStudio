@@ -111,3 +111,19 @@ test('supported hollow vessel sample generates registered outer and core bridge'
  await page.locator('#sectionAxis').selectOption('y');
  await page.screenshot({path:'test-results/moldstudio-supported-core.png'});
 });
+
+test('open STL defect overlay displays boundaries and is reset on import',async({page})=>{
+ await page.goto('/');
+ const stl='solid open\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 5\nendloop\nendfacet\nendsolid open';
+ await page.locator('#file').setInputFiles({name:'open.stl',mimeType:'model/stl',buffer:Buffer.from(stl)});
+ await expect(page.locator('#status')).toContainText('Model displayed. Try mesh repair');
+ await page.locator('#showDefects').click();
+ await expect(page.locator('#defectInfo')).toContainText('Red: 3 open edges');
+ await expect(page.locator('#showDefects')).toHaveText('Hide mesh defects');
+ await page.screenshot({path:'test-results/moldstudio-mesh-defects.png'});
+ await page.locator('#showDefects').click();
+ await expect(page.locator('#defectInfo')).toHaveText('');
+ await page.locator('#sample').click();
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await expect(page.locator('#showDefects')).toHaveText('Show mesh defects');
+});

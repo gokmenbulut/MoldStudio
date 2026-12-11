@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.16.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.17.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Why MoldStudio?
 
@@ -29,6 +29,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 | GPU-accelerated 3D viewport, orbit, pan, zoom and view presets | Available |
 | Source units, physical dimensions, rotation and scale | Available |
 | Mesh topology diagnostics and conservative repair, restore original | Available |
+| Color-coded defect edge overlay (open, non-manifold, winding) | Available; visual only |
 | Rectangular, round and convex-outline silicone casting boxes | Available |
 | Silicone material estimates for validated solid masters | Available |
 | Box-only generation for open STL, without volume estimate | Available |

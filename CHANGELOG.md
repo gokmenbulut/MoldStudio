@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.17.0-dev
+- Color-coded visual diagnostics for boundary, non-manifold and winding edges on the displayed master.
+- Full defect counts with a bounded 50,000-edge overlay per category; no alteration to geometry.
+- Clarify box-only output is a container, not a negative.
+
 ## 0.16.0-dev
 - Experimental supported single-cavity vessel negative: integral raised core bridge, seating feet, pins and clearance sockets.
 - Reject ambiguous cavities, inadequate stem/foot seating and assembled solid intersections.

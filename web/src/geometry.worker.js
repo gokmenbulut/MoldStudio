@@ -2,6 +2,7 @@ import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import {inspect,settings,transform,toSolid,generateBox,negative,expandMesh} from './geometry.js';
 import {supportedCore} from './supported-core.js';
+import {defectEdges} from './diagnostics.js';
 import {repairMesh} from './repair.js';
 let kernel;
 async function getKernel(){if(!kernel)kernel=Module({locateFile:()=>wasmUrl}).then(w=>{w.setup();return w;});return kernel;}
@@ -14,6 +15,7 @@ self.onmessage=async({data})=>{
       try{const outer=own(w.Manifold.cube([60,60,70],true)),hole=own(own(w.Manifold.cylinder(70,23,23,96)).translate([0,0,-29]));const jar=own(outer.subtract(hole));result={positions:expandMesh(jar.getMesh())};}
       finally{for(const x of owned.reverse())x.delete();}
     }
+    else if(action==='defects'){result=defectEdges(raw);}
     else if(action==='inspect'){result={report:inspect(raw)};}
     else if(action==='repair'){result=repairMesh(raw,input.tolerance);if(result.report.after.closed){let solid;try{solid=toSolid(await getKernel(),result.positions);result.report.kernelValidated=true;}catch(e){result.report.kernelValidated=false;result.report.kernelError=String(e?.message||e);}finally{solid?.delete();}}else result.report.kernelValidated=false;}
     else{
@@ -30,7 +32,7 @@ self.onmessage=async({data})=>{
       }else if(s.mode==='core')result=supportedCore(await getKernel(),raw,s);
       else result=negative(await getKernel(),raw,s);
     }
-    const transfer=result.parts?[result.master.buffer,...result.parts.map(p=>p.positions.buffer)]:result.positions?[result.positions.buffer]:[];
+    const transfer=result.parts?[result.master.buffer,...result.parts.map(p=>p.positions.buffer)]:result.positions?[result.positions.buffer]:result.lines?Object.values(result.lines).map(p=>p.buffer):[];
     self.postMessage({id,ok:true,result},transfer);
   }catch(e){self.postMessage({id,ok:false,error:String(e?.message||e)});}
 };
