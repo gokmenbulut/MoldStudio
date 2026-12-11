@@ -27,7 +27,6 @@ function distanceXY(poly,x,y){
 export function scanCavity(p,{x=0,y=0,gap=5,radius=0,depth=0}={}){
  const b=bounds(p),h=b.hi[2];
  if(![x,y,gap,radius,depth].every(Number.isFinite)||gap<1||radius<0||depth<0)throw Error('Invalid filler dimensions.');
- const tris=[];
  let floor=-Infinity;
  for(let i=0;i<p.length;i+=9){
    const t=[Array.from(p.subarray(i,i+3)),Array.from(p.subarray(i+3,i+6)),Array.from(p.subarray(i+6,i+9))];
@@ -36,7 +35,6 @@ export function scanCavity(p,{x=0,y=0,gap=5,radius=0,depth=0}={}){
      const dx=x-a[0],dy=y-a[1],s=(dx*v[1]-dy*v[0])/det,r=(u[0]*dy-u[1]*dx)/det;
      if(s>=-1e-8&&r>=-1e-8&&s+r<=1+1e-8)floor=Math.max(floor,a[2]+s*u[2]+r*v[2]);
    }
-   tris.push(t);
  }
  if(!Number.isFinite(floor)||h-floor<gap+2)throw Error('No accessible central cavity with a floor. Orient the vessel mouth upward; adjust center.');
  const bottom=depth>0?h-depth:floor+gap+.25;
@@ -44,7 +42,8 @@ export function scanCavity(p,{x=0,y=0,gap=5,radius=0,depth=0}={}){
  // Scan expanded slab to guarantee both lateral and axial clearance to
  // observed surfaces, including the bottom shoulder and any narrow mouth.
  let reach=Infinity;const radial=new Float64Array(8).fill(Infinity),sample=(bottom+h)/2;
- for(const t of tris){
+ for(let i=0;i<p.length;i+=9){
+   const t=[Array.from(p.subarray(i,i+3)),Array.from(p.subarray(i+3,i+6)),Array.from(p.subarray(i+6,i+9))];
    const q=clip(clip(t,bottom-gap,true),h+gap,false);
    if(q.length)reach=Math.min(reach,distanceXY(q,x,y));
    const cross=[];

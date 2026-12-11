@@ -5,7 +5,7 @@ All entries are development milestones, not stable releases.
 ## 0.21.0-dev
 - Upright vessel silicone displacement tooling with automatic/explicit cylindrical filler, conservative observed-triangle clearance, raised registered bridge and split rectangular shell/base.
 - Separate silicone references and net estimates only for accepted closed masters with exactly two fill regions.
-- New sample and tests; preserve previous project compatibility. Master supports, seals and final casting fixture remain manual/unvalidated.
+- New sample and tests; preserve previous project compatibility; bounded-memory cavity scan and visible vessel wall setting. Master supports, seals and final casting fixture remain manual/unvalidated.
 
 ## 0.20.0-dev
 - Dense/open STL silhouette tooling: conservative nonconvex projected grid, split wall halves and separate base; no solid claim for open input.
