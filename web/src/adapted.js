@@ -38,7 +38,7 @@ export function adaptedBox(w,raw,input){
  const owned=[],own=x=>(owned.push(x),x);
  try{
    const M=w.Manifold,m=own(toSolid(w,master));
-   const one=(solid,label)=>{const a=solid.decompose().map(own);if(a.length!==1||solid.isEmpty())throw Error(label+' must be one connected solid.');};
+   const one=(solid,label)=>{const a=solid.decompose().map(own);if(a.length!==1||solid.isEmpty())throw Error(label+' must be one connected solid. Component volumes (mm³): '+a.map(x=>x.volume().toFixed(6)).join(', '));};
    one(m,'Master');
    const kernel=own(M.sphere(1,8)),kb=ballBounds(expandMesh(kernel.getMesh()));
    const radiusFactor=(1+1e-6)/kb.inner,ratio=kb.outer*radiusFactor;
@@ -57,8 +57,12 @@ export function adaptedBox(w,raw,input){
    const ob=outer.boundingBox(),h=b.hi[2];
    // Auto-place inlet above highest master vertex. It starts above the master,
    // so it does not cut the product; access is vertical and externally open.
-   let x=0,y=0;
-   for(let i=0;i<master.length;i+=3)if(master[i+2]>=h-eps){x=master[i];y=master[i+1];break;}
+   let x=0,y=0,largest=0;
+   for(let i=0;i<master.length;i+=9)if([2,5,8].every(k=>master[i+k]>=h-eps)){
+     const area=Math.abs((master[i+3]-master[i])*(master[i+7]-master[i+1])-(master[i+4]-master[i+1])*(master[i+6]-master[i]))/2;
+     if(area>largest){largest=area;x=(master[i]+master[i+3]+master[i+6])/3;y=(master[i+1]+master[i+4]+master[i+7])/3;}
+   }
+   if(!largest)for(let i=0;i<master.length;i+=3)if(master[i+2]>=h-eps){x=master[i];y=master[i+1];break;}
    const z0=h+s.clearance*.25;
    const gate=own(own(M.cylinder(ob.max[2]+2-z0,s.pourRadius,s.pourRadius,32)).translate([x,y,z0]));
    const contact=own(gate.intersect(body));
@@ -69,9 +73,7 @@ export function adaptedBox(w,raw,input){
    const shell=own(ungated.subtract(gate));
    const silicone=own(body.add(gateVolume));one(silicone,'Silicone with inlet');
    // The straight seam is nominally gap-free. No fastening or seal is claimed.
-   const lo=ob.min.map((x,k)=>k===2?-.1:x-1),hi=ob.max.map(x=>x+1);
-   const left=own(shell.intersect(block(lo,[0,hi[1],hi[2]])));
-   const right=own(shell.intersect(block([0,lo[1],lo[2]],hi)));
+   const [right,left]=shell.splitByPlane([1,0,0],0).map(own);
    one(left,'Left shell');one(right,'Right shell');
    if(Math.abs(left.volume()+right.volume()-shell.volume())>Math.max(tol,shell.volume()*1e-6))throw Error('Shell split lost material.');
    const pad=Math.max(3,s.wall);

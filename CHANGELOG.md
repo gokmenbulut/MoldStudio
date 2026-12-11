@@ -6,6 +6,7 @@ All entries are development milestones, not stable releases.
 - Experimental three-dimensional adapted silicone tooling via bounded faceted-ball dilation; two shell halves, separate base and silicone reference with inlet.
 - Report kernel approximation, silicone body volume and comparable rectangular-box volume; separate reference from printable tool roles.
 - Add stepped master sample, geometry and browser regression; worker time budget.
+- Use direct plane splitting and a top-face centroid inlet when available; reject disconnected parts with diagnostic volumes.
 - Closed flat-based masters only, maximum 1,200 triangles. Closure, sealing, vents and physical release pending.
 
 ## 0.18.0-dev
