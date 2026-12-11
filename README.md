@@ -34,6 +34,7 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Explicit source unit confirmation, physical dimensions, rotation and scale | Available |
 | Remember confirmed units for identical STL contents in local browser storage | Available on supported secure origins |
 | Mesh topology diagnostics and conservative repair, restore original | Available |
+| Opt-in small convex near-planar hole patching | Experimental; no global surface reconstruction |
 | Color-coded defect edge overlay (open, non-manifold, winding) | Available; visual only |
 | Rectangular, round and convex-outline silicone casting boxes | Available |
 | Dense/open STL projected silhouette tooling, split walls, base, optional bolt ears | Experimental; XY projection, not full 3D offset |
@@ -163,3 +164,7 @@ Creates two rectangular shell halves, separate base and removable cylindrical di
 ### Vessel assembly options
 
 Optional four external through-bolts attach the split vessel walls to the separate base. A shallow continuous rectangular gasket groove can be generated under the wall. Matching bore diameter and grip length are in the report. Supply bolts, washers, nuts and compatible gasket/sealant independently. The split wall seam remains a separate sealing/clamping problem. No claim of watertightness or structural strength without physical tests. Workflow guidance uses mesh topology and the current 3D offset limit, never silently switches modes or treats an open STL as a solid.
+
+### Limited hole patching
+
+Opt-in patches isolated consistently directed convex near-planar boundary loops of at most 64 vertices and within a user-selected 0.05–2 mm diameter bound (also at most 10% of the model size). Adds a center fan without moving existing candidate vertices. Branched, non-manifold, concave, large and ambiguous holes are skipped; topology is checked again. This is not global self-intersection repair, nor a guarantee that real source files become solid. Restore the original to compare detail.

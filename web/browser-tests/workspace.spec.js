@@ -208,3 +208,22 @@ test('workflow guidance redirects open STL and vessel base hardware exports',asy
  await page.locator('#explode').check();
  await page.screenshot({path:'test-results/moldstudio-vessel-base-hardware.png'});
 });
+
+test('small hole repair is opt-in and original can be restored',async({page})=>{
+ await page.goto('/');
+ // One missing triangular facet in a narrow end of a synthetic prism.
+ const a=[0,0,0],b=[20,0,0],c=[20,.3,0],d=[0,.3,0],e=[0,0,.3],f=[20,0,.3],g=[20,.3,.3],h=[0,.3,.3];
+ const faces=[[a,c,b],[a,d,c],[e,f,g],[e,g,h],[a,b,f],[a,f,e],[d,h,g],[d,g,c],[a,e,h],[a,h,d],[b,c,g]];
+ const stl='solid fixture\n'+faces.map(face=>'facet normal 0 0 0\nouter loop\n'+face.map(p=>'vertex '+p.join(' ')).join('\n')+'\nendloop\nendfacet').join('\n')+'\nendsolid fixture';
+ await page.locator('#file').setInputFiles({name:'small-hole.stl',mimeType:'model/stl',buffer:Buffer.from(stl)});
+ await expect(page.locator('#status')).toContainText('Model displayed. Try mesh repair');
+ await page.locator('#unit').selectOption('mm');
+ await page.locator('#repairTolerance').fill('0');
+ await page.locator('#patchHoles').check();
+ await page.locator('#holeDiameter').fill('0.5');
+ await page.locator('#repair').click();
+ await expect(page.locator('#repairInfo')).toContainText('Small holes patched: 1',{timeout:30000});
+ await expect(page.locator('#repairInfo')).toContainText('Solid kernel accepted candidate');
+ await page.locator('#restore').click();
+ await expect(page.locator('#modelinfo')).toContainText('3 boundary');
+});

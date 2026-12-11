@@ -38,3 +38,6 @@ Select Vessel silicone filler tooling or the silicone filler sample. Orient mout
 
 ## Workflow checks and vessel base assembly
 The workflow panel explains when an open or dense master is incompatible with a selected mode. Select an alternative explicitly; silhouette is a general open-top XY tool, vessel filler is for upright hollow vessels, and direct negatives still require a closed master. In vessel mode enable Four external base bolts and/or Base gasket groove. Select nominal bolt diameter and radial clearance. The report lists bore diameters and grip lengths. Use separate bolts/washers/nuts and suitable gasket material; seal the wall seam independently. Check screw access, stiffness, torque and leakage physically. These options do not secure the raised master or solve final casting alignment.
+
+## Small-hole patch candidate
+After confirming units, enable Patch small convex holes and choose a maximum diameter from 0.05–2 mm. Try mesh repair starts from the original, performs conservative cleanup, then adds faces only across isolated consistently directed, convex near-planar loops of at most 64 vertices. Ambiguous, large and branching openings remain. The original is retained; inspect detail and the topology report, and restore if necessary. Kernel acceptance is not a global self-intersection or physical casting guarantee.

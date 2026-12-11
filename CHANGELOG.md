@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.22.0-dev
+- Opt-in small convex near-planar boundary-loop patching after conservative mesh cleanup, with size and topology limits, patch counts and original restore.
 - Add optional four external vessel base through-bolts, matching plate holes and shallow continuous base gasket groove.
 - Check mount/cavity interference and assembled overlaps; report bolt diameter, grip and groove dimensions. External hardware and seal required.
 - Add topology-based workflow guidance, explicit alternative mode selection, and default assembled vessel preview.

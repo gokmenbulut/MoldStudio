@@ -152,10 +152,12 @@ $('repair').addEventListener('click',async()=>{
     const mmTol=Number($('repairTolerance').value),factor=unitFactor($('unit').value,Number($('scale').value));
     if($('repairTolerance').value.trim()===''||!Number.isFinite(mmTol)||mmTol<0||mmTol>.5)throw Error('Choose a weld tolerance from 0 to 0.5 mm.');
     lock(true);clearMolds();message('Repairing original mesh locally…');
-    const result=await task('repair',original,{tolerance:mmTol/factor});
+    const holeDiameter=$('patchHoles').checked?Number($('holeDiameter').value):0;
+    if($('patchHoles').checked&&(!Number.isFinite(holeDiameter)||holeDiameter<.05||holeDiameter>2))throw Error('Choose a maximum hole diameter of 0.05–2 mm.');
+    const result=await task('repair',original,{tolerance:mmTol/factor,maxHoleDiameter:holeDiameter/factor});
     raw=result.positions;quality=result.report.after;repairReport=result.report;refreshModel();
     const r=repairReport,b=r.before,a=r.after;
-    $('repairInfo').textContent='Boundary edges: '+b.boundary+' → '+a.boundary+'\nNon-manifold edges: '+b.nonmanifold+' → '+a.nonmanifold+'\nWelded vertices: '+r.welded+' · Max move: '+(r.maxMove*factor).toFixed(5)+' mm\nDuplicates removed: '+r.duplicates+' · Degenerate faces: '+r.degenerate+'\n'+(r.kernelValidated?'Solid kernel accepted candidate. Inspect detail before using.':'Not validated as a solid. Silhouette and vessel filler workflows may remain available; large holes need source CAD repair.');
+    $('repairInfo').textContent='Boundary edges: '+b.boundary+' → '+a.boundary+'\nNon-manifold edges: '+b.nonmanifold+' → '+a.nonmanifold+'\nWelded vertices: '+r.welded+' · Max move: '+(r.maxMove*factor).toFixed(5)+' mm\nDuplicates removed: '+r.duplicates+' · Degenerate faces: '+r.degenerate+'\n'+(r.holes?'Small holes patched: '+r.holes.patched+' · Added faces: '+r.holes.addedTriangles+' · Remaining boundary components may require manual CAD repair.\n':'')+(r.kernelValidated?'Solid kernel accepted candidate. Inspect detail before using.':'Not validated as a solid. Silhouette and vessel filler workflows may remain available; large holes need source CAD repair.');
     $('envelope').checked=false;
     message(r.kernelValidated?'Repair candidate accepted by solid kernel. Inspect before generating.':'Repair candidate still invalid. Original remains available.');
   }catch(e){message(e.message,true);}finally{lock(false);}
@@ -241,7 +243,7 @@ $('generate').addEventListener('click',async()=>{if(!raw||busy||!unitConfirmed()
 for(const n of ['showMaster','showMold','transparent','explode','partSelect'])$(n).addEventListener('change',updateVisibility);
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>fit(b.dataset.view));$('fit').addEventListener('click',()=>fit());
 $('mode').addEventListener('change',()=>{if($('mode').value==='vessel'&&Number($('bottom').value)<2)$('bottom').value='5';clearMolds();modeUI();});
-for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance), #shape, #envelope, #profileBolts, #vesselMounts, #vesselGasket'))e.addEventListener('change',()=>{if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}});
+for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter), #shape, #envelope, #profileBolts, #vesselMounts, #vesselGasket'))e.addEventListener('change',()=>{if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}});
 for(const id of ['sectionEnabled','sectionAxis','sectionFlip'])$(id).addEventListener('change',updateSection);
 $('sectionPosition').addEventListener('input',updateSection);
 resetPartSelector();updateSection();modeUI();lock(false);
