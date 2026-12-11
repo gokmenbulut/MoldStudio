@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.24.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.25.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -46,7 +46,9 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Open-face negative and separate interior components | Experimental |
 | Two-part negative, pins, pour and optional vent channel | Experimental |
 | X/Y/Z visual section clipping and individual mold part selection | Available; exports unchanged |
+| Purpose-first quick guide with import, size, build and review stages | Available |
 | Binary STL export and JSON material report | Available |
+| Assembly ZIP with print-tool/reference folders, report and manifest | Available; local ZIP32, bounded size |
 | Local `.moldstudio` project save/open, source and repair candidate | Available |
 | ASP.NET Core MVC host, status endpoint and health check | Available |
 | Supported single-cavity vessel negative with integral bridge and registration pins | Experimental |
@@ -80,8 +82,8 @@ The Vite workspace in `web/` is the canonical browser UI. The build prepares a R
 1. Open the hosted app or start the development server.
 2. Select an STL and explicitly confirm its source unit in the mold configuration. Generation and project saving require confirmation. Identical previously confirmed files can restore their unit from local browser storage; STL contents are not stored or uploaded for this preference.
 3. Inspect mesh health. Optionally attempt conservative repair, or use box-only for an open STL.
-4. Choose mold type, side clearance and thicknesses, then generate.
-5. Inspect the result, download STL parts and the report. Save a `.moldstudio` project to resume later.
+4. Choose a purpose card or the expert mold type selector, check side clearance and thicknesses, then generate.
+5. Inspect the result, download individual STLs or the complete assembly ZIP, and read the report. Save a `.moldstudio` project to resume later.
 6. Verify in a slicer and validate physical casting. Experimental negatives do not guarantee demolding or provide automatic core fixtures.
 
 ## Development
@@ -183,3 +185,7 @@ Unlike a vertical silhouette extrusion, the mold-making shell uses clipped trian
 ### Preview object movement
 
 Enable Move preview objects, select the master or a generated part and drag the XYZ gizmo or enter numeric offsets (mm). Reset all restores assembly position relative to the Separate parts setting. Movement is inspection-only, not a change to the master, project settings or exported STL coordinates. New generation/import resets offsets.
+
+### Guided workflow and assembly package
+
+The four-step quick guide (Import, Size, Build, Review) responds to actual workspace state. Purpose cards select existing modes explicitly; expert settings remain accessible. The source-unit control is near the imported model. Download assembly ZIP creates a local uncompressed ZIP32 archive with printable tools under `print-parts/`, silicone previews under `reference-only/`, the material report, assembly manifest and usage note. Preview movement does not change assembly coordinates. Invalidating generation removes the package action. Large packages are bounded; individual exports remain available. No physical acceptance is implied.

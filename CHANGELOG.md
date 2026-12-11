@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.25.0-dev
+- Add purpose-first four-stage quick guide, explicit mode cards and move source units beside the imported model.
+- Local assembly ZIP export: separate printable tools and reference meshes, report, manifest and instructions. Preserve assembly coordinates; bound package size.
+- Add ZIP integrity and guided browser acceptance tests; keep existing expert controls.
+- Document independent reference observations from Moldmaker; no external source code or assets imported.
+
 ## 0.24.0-dev
 - Open-top morph tooling with height-varying convex support polygons and lofted bands, two shell halves and shaped base. Accept dense/open sources within explicit budgets.
 - Preview object XYZ translation via Three.js gizmo and numeric offsets; preserve exported geometry and reset assembly.

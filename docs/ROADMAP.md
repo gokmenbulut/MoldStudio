@@ -45,3 +45,10 @@ The next implementation target is the [adapted silicone box system](MOLD-SYSTEM-
 - [ ] Optional accounts and database only when needed; guest workflows stay free and local.
 
 See [release acceptance](RELEASE-ACCEPTANCE.md).
+
+## Usability and interoperability
+- [x] Purpose-first quick guide with explicit mold selection and accessible expert settings.
+- [x] Assembly ZIP with printable tools separated from references and manifest.
+- [ ] Independent contour-following seam rails and removable clips; physical fit and sealing tests.
+- [ ] OBJ/SVG import, print-bed-aware part splitting, shrinkage compensation and full guided design/confirmation stages.
+- [ ] Turkish/English interface and manual novice usability acceptance.

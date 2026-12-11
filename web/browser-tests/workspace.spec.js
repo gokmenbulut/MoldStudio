@@ -277,3 +277,27 @@ test('morph tools and preview movement preserve exported STL bytes',async({page}
  await page.locator('#transparent').uncheck();await page.locator('#showMaster').uncheck();
  await page.screenshot({path:'test-results/moldstudio-morph-assembly.png'});
 });
+
+test('purpose cards, guided build and assembly ZIP export use current geometry',async({page})=>{
+ await page.goto('/');
+ await expect(page.locator('#guideStep')).toHaveText('Step 1 of 4');
+ await page.locator('#sample').click();
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await expect(page.locator('#guideStep')).toHaveText('Step 3 of 4');
+ await page.locator('#purposeCards button[data-mode="profile"]').click();
+ await expect(page.locator('#mode')).toHaveValue('profile');
+ await expect(page.locator('#purposeCards button[data-mode="profile"]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#guideNext').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});
+ await expect(page.locator('#guideStep')).toHaveText('Step 4 of 4');
+ const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download assembly ZIP'}).click();const d=await pending;
+ expect(d.suggestedFilename()).toMatch(/-assembly\.zip$/);
+ const stream=await d.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);const zip=Buffer.concat(chunks);
+ expect(zip.readUInt32LE(0)).toBe(0x04034b50);
+ expect(zip.includes(Buffer.from('print-parts/profile-shell-left.stl'))).toBe(true);
+ expect(zip.includes(Buffer.from('reference-only/profile-silicone-reference.stl'))).toBe(true);
+ await page.screenshot({path:'test-results/moldstudio-quick-guide.png'});
+ await page.locator('#clearance').fill('12');await page.locator('#clearance').blur();
+ await expect(page.locator('#guideStep')).toHaveText('Step 3 of 4');
+ await expect(page.getByRole('button',{name:'Download assembly ZIP'})).toHaveCount(0);
+});
