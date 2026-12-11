@@ -62,3 +62,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 
 - [x] Experimental parallel vertical 2–4 silicone region planning, live plane preview and temporary staged divider tools for closed models.
 - [ ] Independent arbitrary planes, physical divider fixtures/extraction, registration keys, and multipart casting acceptance.
+
+- [x] Experimental tapered silicone keys, matching temporary divider recesses and stage target preview.
+- [ ] Physical key/fixture extraction, final casting alignment, base lock and validated release.

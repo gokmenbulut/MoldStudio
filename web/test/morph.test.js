@@ -153,3 +153,46 @@ test('multipart silicone rejects open master and invalid parting settings',()=>{
  assert.throws(()=>morphBox(w,p.slice(0,-9),{mode:'morph',siliconeCount:2}),/closed/);
  assert.throws(()=>morphBox(w,p,{mode:'morph',siliconeCount:5}),/parting settings/);
 });
+
+test('tapered silicone keys transfer volume and carve matching staged divider recesses',()=>{
+ const p=adaptedSample(w);
+ for(const axis of ['x','y']){
+   const r=morphBox(w,p,{mode:'morph',clearance:9,wall:3,top:8,siliconeCount:3,siliconeAxis:axis,siliconeKeys:true,siliconeKeyCount:2});
+   const info=r.report.morph.parting,refs=r.parts.filter(p=>p.role==='reference'),dams=r.parts.filter(p=>p.purpose==='temporary-divider');
+   assert.equal(info.registrationKeys.length,4);assert.equal(refs.length,3);
+   assert.ok(Math.abs(info.regionVolumesMl.reduce((a,b)=>a+b,0)-r.report.siliconeMl)<1e-5);
+   const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
+   try{
+     for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+     for(const k of info.registrationKeys){
+       assert.ok(k.transferredMm3>0);
+       const center=k.centerMm.slice();center[axis==='x'?0:1]+=k.depthMm*.5;
+       const c=w.Manifold.sphere(.15,12),probe=c.translate(center);
+       try{
+         const male=solids[r.parts.indexOf(refs[k.maleRegion-1])],female=solids[r.parts.indexOf(refs[k.femaleRegion-1])];
+         const a=male.intersect(probe),b=female.intersect(probe);
+         try{assert.ok(a.volume()>probe.volume()*.99);assert.ok(b.volume()<.001);}finally{a.delete();b.delete();}
+         for(const d of dams.filter(d=>d.stage===k.interface)){
+           const o=solids[r.parts.indexOf(d)].intersect(probe);try{assert.ok(o.volume()<.001);}finally{o.delete();}
+         }
+       }finally{probe.delete();c.delete();}
+     }
+     for(const d of dams){
+       const i=r.parts.indexOf(d),next=r.parts.indexOf(refs[d.stage]),o=solids[i].intersect(solids[next]);
+       try{assert.ok(Math.abs(o.volume()-solids[i].volume())<.002);}finally{o.delete();}
+       for(const j of [0,1,2,...refs.slice(0,d.stage).map(p=>r.parts.indexOf(p))]){
+         const x=solids[i].intersect(solids[j]);try{assert.ok(x.volume()<.002);}finally{x.delete();}
+       }
+     }
+     for(let i=0;i<refs.length;i++)for(let j=i+1;j<refs.length;j++){
+       const o=solids[r.parts.indexOf(refs[i])].intersect(solids[r.parts.indexOf(refs[j])]);
+       try{assert.ok(o.volume()<.002);}finally{o.delete();}
+     }
+   }finally{[...solids,master].forEach(x=>x.delete());}
+ }
+});
+test('registration keys reject insufficient divider backing and invalid sizes',()=>{
+ const p=adaptedSample(w);
+ assert.throws(()=>morphBox(w,p,{mode:'morph',siliconeCount:2,siliconeKeys:true,siliconeKeyDepth:1.5,dividerThickness:1.5}),/backing/);
+ assert.throws(()=>settings({siliconeKeyRadius:0}),/registration key settings/);
+});

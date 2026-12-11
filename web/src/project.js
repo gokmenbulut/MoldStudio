@@ -10,7 +10,7 @@ function validateMeta(m){
   if(!m.settings||typeof m.settings!=='object')throw Error('Missing project settings.');
   const input={};
   for(const [k,v] of Object.entries(defaults)){
-    if((['profileResolution','profileBolts','fillerRadius','fillerDepth','fillerGap','fillerX','fillerY','bridgeGap','vesselMounts','vesselGasket','mountDiameter','mountClearance','vesselSeamBolts','vesselSeamGasket','morphStep','morphClips','morphClipFit','morphClipSpacing','morphDetail','morphGrid','siliconeCount','siliconeAxis','siliconeShift','dividerThickness'].includes(k))&&m.settings[k]===undefined){input[k]=v;continue;}
+    if((['profileResolution','profileBolts','fillerRadius','fillerDepth','fillerGap','fillerX','fillerY','bridgeGap','vesselMounts','vesselGasket','mountDiameter','mountClearance','vesselSeamBolts','vesselSeamGasket','morphStep','morphClips','morphClipFit','morphClipSpacing','morphDetail','morphGrid','siliconeCount','siliconeAxis','siliconeShift','dividerThickness','siliconeKeys','siliconeKeyRadius','siliconeKeyDepth','siliconeKeyCount'].includes(k))&&m.settings[k]===undefined){input[k]=v;continue;}
     if(typeof m.settings[k]!==typeof v)throw Error('Invalid project setting: '+k);
     input[k]=m.settings[k];
   }

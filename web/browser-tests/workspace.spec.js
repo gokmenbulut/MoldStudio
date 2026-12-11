@@ -385,3 +385,22 @@ test('multipart Morph uses editable plane settings and separate reference region
  await page.locator('#siliconeShift').fill('3');await page.locator('#siliconeShift').blur();
  await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('keyed silicone registration tools and stage preview invalidate correctly',async({page})=>{
+ test.setTimeout(180000);await page.goto('/');
+ await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');await page.locator('#partingPanel summary').click();
+ await page.locator('#siliconeCount').fill('3');await page.locator('#siliconeCount').blur();
+ await page.locator('#siliconeKeys').check();await expect(page.locator('#siliconeKeyRadius')).toBeVisible();
+ await page.locator('#clearance').fill('9');await page.locator('#top').fill('8');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ await expect(page.locator('#report')).toContainText('Silicone registration keys');
+ await page.locator('#partSelect').selectOption('stage-2');
+ await expect(page.locator('#partSelect')).toHaveValue('stage-2');
+ await page.screenshot({path:'test-results/moldstudio-keyed-stage.png'});
+ await page.locator('#partSelect').selectOption('silicone');await page.locator('#explode').check();
+ await page.locator('#showMaster').uncheck();await page.locator('#transparent').uncheck();await page.locator('#showParting').uncheck();
+ await page.screenshot({path:'test-results/moldstudio-silicone-keys.png'});
+ await page.locator('#siliconeKeys').uncheck();await expect(page.locator('#exports')).toBeEmpty();
+ await expect(page.locator('#siliconeKeyFields')).toBeHidden();
+});

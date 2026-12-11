@@ -2,6 +2,10 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.30.0-dev
+- Optional tapered registration keys in multipart Morph; guard-checked placement, matching female geometry and temporary divider recesses with minimum backing.
+- Stage target preview, report key positions and dimensions, project compatibility and geometry/browser regression tests. Physical extraction and fit remain unverified.
+
 ## 0.29.0-dev
 - Experimental 2–4 parallel vertical silicone regions in Morph, editable axis and common plane shift with live preview.
 - Export nominal-fit temporary divider tools and separate final silicone references; stage/role metadata in report and assembly manifest.

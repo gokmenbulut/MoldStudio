@@ -1,3 +1,4 @@
+import {registrationKeys} from './silicone-keys.js';
 // Plan parallel vertical parting planes in centered assembly coordinates.
 // No implicit change to the rigid outer shell seam.
 export function partingPlan(b,s){
@@ -17,7 +18,7 @@ export function partingPlan(b,s){
 export function siliconeParting(w,silicone,master,b,s,own){
  const M=w.Manifold,plan=partingPlan(b,s),tol=.002;
  const hit=(a,b)=>own(a.intersect(b)).volume();
- const volumes=[],regions=[],dams=[],stages=[];
+ const volumes=[],regions=[],dams=[],stages=[],keys=[];
  const validParts=(solid,label)=>{
    const parts=solid.decompose().map(own).filter(p=>Math.abs(p.volume())>1e-6);
    if(!parts.length||parts.some(p=>p.volume()<.001))throw Error(label+' has an empty or tiny component.');
@@ -26,7 +27,12 @@ export function siliconeParting(w,silicone,master,b,s,own){
  };
  let rest=silicone;
  for(const [i,cut] of plan.cuts.entries()){
-   const [next,previous]=rest.splitByPlane(plan.normal,cut).map(own);
+   let [next,previous]=rest.splitByPlane(plan.normal,cut).map(own);
+   if(s.siliconeKeys){
+     const result=registrationKeys(w,silicone,previous,next,plan,cut,s,own);
+     previous=result.previous;next=result.next;
+     keys.push(...result.keys.map(k=>({...k,interface:i+1,maleRegion:i+1,femaleRegion:i+2})));
+   }
    const p=validParts(previous,'Silicone region '+(i+1));
    if(p.length!==1)throw Error('Silicone region '+(i+1)+' is disconnected. Adjust parting planes or choose fewer regions.');
    regions.push({name:'morph-silicone-region-'+(i+1),solid:p[0]});
@@ -56,5 +62,5 @@ export function siliconeParting(w,silicone,master,b,s,own){
  if(Math.abs(total-silicone.volume())>Math.max(tol,silicone.volume()*1e-7))throw Error('Silicone region volumes do not sum to the original cavity.');
  for(let i=0;i<regions.length;i++)for(let j=i+1;j<regions.length;j++)if(hit(regions[i].solid,regions[j].solid)>tol)throw Error('Silicone regions overlap.');
  for(let i=0;i<dams.length;i++)for(let j=i+1;j<dams.length;j++)if(hit(dams[i].solid,dams[j].solid)>tol)throw Error('Temporary dividers overlap.');
- return {regions,dams,report:{axis:s.siliconeAxis,cutsMm:plan.cuts,count:s.siliconeCount,dividerThicknessMm:s.dividerThickness,regionVolumesMl:volumes,stages,temporaryDividerCount:dams.length,nominalFit:true,warning:'Sequential pour concept: each rigid divider occupies the unpoured side of its boundary. Fixture and seal the divider manually, pour the current region, cure, remove divider, apply compatible release between cured and fresh silicone, then pour the next region. Final silicone references intentionally overlap temporary divider positions in different stages. No divider extraction, registration keys, actual leakage, or demolding guarantee. Inspect physical access and validate with a small test before use.'}};
+ return {regions,dams,report:{axis:s.siliconeAxis,cutsMm:plan.cuts,count:s.siliconeCount,dividerThicknessMm:s.dividerThickness,regionVolumesMl:volumes,stages,temporaryDividerCount:dams.length,registrationKeys:keys,nominalFit:true,warning:'Sequential pour concept: each rigid divider occupies the unpoured side of its boundary. Fixture and seal the divider manually, pour the current region, cure, remove divider, apply compatible release between cured and fresh silicone, then pour the next region. Final silicone references intentionally overlap temporary divider positions in different stages. Optional tapered keys are formed by recesses in the temporary divider; their final mating surfaces are nominal zero-gap silicone geometry. No verified divider extraction, printed tolerance, actual leakage, or demolding guarantee. Inspect physical access and validate with a small test before use.'}};
 }
