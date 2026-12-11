@@ -112,6 +112,8 @@ test('rounded morph contains the stepped reference, preserves concavity and expo
  assert.equal(r.report.morph.algorithm,'rounded-field');
  assert.ok(r.report.morph.roundedMissingMm3<=.002);
  assert.ok(r.report.morph.roundedPaddingMm===1.5);
+ assert.ok(r.report.morph.roundedCacheHits>0);
+ assert.ok(r.report.morph.roundedCacheEntries<=500000);
  assert.equal(r.parts.length,4);assert.ok(r.report.siliconeMl>0);
  const ref=toSolid(w,r.parts.find(p=>p.role==='reference').positions),c=w.Manifold.cube([1,1,1]),probe=c.translate([25,22,10]);
  try{const o=ref.intersect(probe);try{assert.ok(o.volume()<.001);}finally{o.delete();}}finally{[ref,c,probe].forEach(x=>x.delete());}

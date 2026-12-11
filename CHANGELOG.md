@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.28.0-dev
+- Reuse exact XY distance evaluations across Z slices and identical section outlines with bounded caching, bounding-box pruning and reported hit/work counts. Keep computation limits.
 - Avoid grid/plane alignment and add tightly bounded generated-part-only float32 export cleanup, with recorded symmetric volume change and post-export assembly checks. Never relax closed-mesh acceptance.
 - Add experimental Rounded Morph level-set surface using conservative stepped cavity prism fields, explicit padding, planar clipping, and reference containment checks.
 - Preserve smooth and detailed modes, project compatibility, and optional clips subject to geometric validation. Report allowance and reference capacity; reject invalid or over-budget geometry.
