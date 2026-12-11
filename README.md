@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.14.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.15.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Why MoldStudio?
 
@@ -36,11 +36,12 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 | Two-part negative, pins, pour and optional vent channel | Experimental |
 | X/Y/Z visual section clipping and individual mold part selection | Available; exports unchanged |
 | Binary STL export and JSON material report | Available |
+| Local `.moldstudio` project save/open, source and repair candidate | Available |
 | ASP.NET Core MVC host, status endpoint and health check | Available |
 | Automatic core support, advanced repair, automatic vent placement | Planned |
-| Optional accounts, project persistence and database | Future; not required for local workflows |
+| Optional accounts, cloud project persistence and database | Future; not required for local workflows |
 
-MoldStudio is a browser-only product.
+MoldStudio is a browser-only product. Project files are local binary documents containing master triangle coordinates, an optional repair candidate and mold settings. Reopen and regenerate outputs; generated mold meshes are not stored.
 
 ## Architecture
 
@@ -64,7 +65,7 @@ The Vite workspace in `web/` is the canonical browser UI. The build prepares a R
 2. Select an STL, confirm its source unit and physical dimensions.
 3. Inspect mesh health. Optionally attempt conservative repair, or use box-only for an open STL.
 4. Choose mold type, side clearance and thicknesses, then generate.
-5. Inspect the result, download STL parts and the report.
+5. Inspect the result, download STL parts and the report. Save a `.moldstudio` project to resume later.
 6. Verify in a slicer and validate physical casting. Experimental negatives do not guarantee demolding or provide automatic core fixtures.
 
 ## Development

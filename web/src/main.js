@@ -5,6 +5,7 @@ import {STLExporter} from 'three/addons/exporters/STLExporter.js';
 import {defaults,bounds,settings,transform} from './geometry.js';
 import {unitFactor} from './repair.js';
 import {sectionPlane} from './section.js';
+import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
 import './style.css';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
@@ -29,9 +30,9 @@ const field=(parent,key,label,step='1')=>{const l=document.createElement('label'
 for(const [k,l,t] of [['clearance','Silicone / side margin','0.5'],['wall','Printed wall','0.5'],['floor','Base thickness','0.5'],['bottom','Bottom gap','0.5'],['top','Top gap','0.5'],['density','Silicone density (g/ml)','0.05']])field('fields',k,l,t);
 for(const [k,l,t] of [['scale','Scale multiplier','0.1'],['rx','Rotate X (°)','5'],['ry','Rotate Y (°)','5'],['rz','Rotate Z (°)','5']])field('transforms',k,l,t);
 for(const [k,l,t] of [['split','Split height (0–1)','0.05'],['pinRadius','Pin radius','0.5'],['pinHeight','Pin height','0.5'],['pinFit','Pin clearance','0.1'],['pourRadius','Pour radius','0.5'],['pourX','Pour X','1'],['pourY','Pour Y','1'],['ventRadius','Vent radius (0 = off)','0.5'],['ventX','Vent X','1'],['ventY','Vent Y','1']])field('splitfields',k,l,t);
-function values(){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}s.scale=unitFactor($('unit').value,s.scale);if(s.mode!=='box')s.envelope=false;return settings(s);}
+function values(effective=true){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}if(effective)s.scale=unitFactor($('unit').value,s.scale);if(s.mode!=='box'){s.envelope=false;s.shape='rect';}return settings(s);}
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
-function lock(on){busy=on;$('generate').disabled=on||!raw;$('apply').disabled=on||!raw;$('sample').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; for(const id of ['repair','restore','downloadRepair'])$(id).disabled=on||!raw;if(!on)modeUI();}
+function lock(on){busy=on;$('generate').disabled=on||!raw;$('apply').disabled=on||!raw;$('sample').disabled=on;$('saveProject').disabled=on||!raw;$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; for(const id of ['repair','restore','downloadRepair'])$(id).disabled=on||!raw;if(!on)modeUI();}
 function remove(mesh){if(!mesh)return;scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
 function clearMolds(){for(const mesh of molds)remove(mesh);molds=[];generated=null;resetPartSelector();updateSection();$('exports').replaceChildren();$('report').textContent='Generate a mold to inspect dimensions and material estimates.';}
 function meshOf(p,color){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();const mat=new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.03,side:THREE.DoubleSide});return new THREE.Mesh(g,mat);}
@@ -118,6 +119,42 @@ $('repair').addEventListener('click',async()=>{
 $('restore').addEventListener('click',()=>{if(!original||busy)return;raw=original;quality=originalQuality;repairReport=null;$('repairInfo').textContent='';$('envelope').checked=false;try{refreshModel();message('Original STL restored.');}catch(e){message(e.message,true);}});
 $('downloadRepair').addEventListener('click',()=>{if(!repairReport)return;try{exportPart({name:'repair-candidate-mm',positions:transform(raw,{...values(),mode:'open'})});}catch(e){message(e.message,true);}});
 $('gridVisible').addEventListener('change',()=>{grid.visible=$('gridVisible').checked;axes.visible=$('gridVisible').checked;});
+$('saveProject').addEventListener('click',()=>{
+  if(!raw||busy)return;
+  try{
+    const data=encodeProject({source:sourceName,unit:$('unit').value,settings:values(false),original,candidate:repairReport?raw:null});
+    const filename=sourceName.replace(/\.stl$/i,'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'mold';
+    download(filename+'.moldstudio',data,'application/octet-stream');
+    message('Project saved locally. Generated molds can be recreated from its settings.');
+  }catch(e){message(e.message,true);}
+});
+$('openProject').addEventListener('click',()=>{if(!busy)$('projectFile').click();});
+$('projectFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file||busy)return;
+  lock(true);message('Opening local project…');
+  try{
+    if(file.size>maxProjectBytes)throw Error('Project exceeds the file size limit.');
+    const project=decodeProject(await file.arrayBuffer());
+    const oq=(await task('inspect',project.original)).report;
+    const q=project.candidate?(await task('inspect',project.candidate)).report:oq;
+    // Do not replace the current scene until validation and inspection succeed.
+    const next=project.candidate||project.original;
+    const positioned=transform(next,{...project.effective,mode:'open'});
+    clearMolds();
+    original=project.original;raw=next;originalQuality=oq;quality=q;sourceName=project.source;
+    repairReport=project.candidate?{restored:true}:null;
+    $('unit').value=project.unit;
+    for(const [key,val] of Object.entries(project.settings)){
+      const el=$(key);if(!el)continue;
+      if(el.type==='checkbox')el.checked=val;else el.value=String(val);
+    }
+    $('repairInfo').textContent=repairReport?'Saved repair candidate reopened. Topology rechecked; solid kernel will validate again during generation.':'';
+    $('sectionEnabled').checked=false;$('showMaster').checked=true;
+    showModel(positioned);fit();showQuality();modeUI();
+    message('Project opened. Generate mold to recreate the saved configuration.');
+  }catch(err){message('Project could not be opened: '+err.message,true);}finally{lock(false);}
+});
 async function fileOpen(file){if(!file||busy)return;if(!file.name.toLowerCase().endsWith('.stl')){message('Choose an STL file.',true);return;}if(file.size>100_000_000){message('STL exceeds 100 MB.',true);return;}try{await openBuffer(await file.arrayBuffer(),file.name);}catch(e){message(e.message,true);}}
 $('file').addEventListener('change',e=>{fileOpen(e.target.files[0]);e.target.value='';});
 const drop=$('drop');drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});for(const n of ['dragenter','dragover'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('drag');});for(const n of ['dragleave','drop'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('drag');});drop.addEventListener('drop',e=>fileOpen(e.dataTransfer.files[0]));

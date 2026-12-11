@@ -19,7 +19,8 @@ MoldStudio is a free browser-only mold design application. The goal is reliable 
 - [ ] Physical print and casting validation.
 
 ## Workspace and release
-- [ ] Local project save/open, undo/redo and localization.
+- [x] Local project save/open.
+- [ ] Undo/redo and localization.
 - [ ] Responsive and accessible UI, browser compatibility, examples.
 - [ ] Source/distribution license approval and third-party notice review.
 - [ ] Stable web release with verified publish, checksums and known limitations.

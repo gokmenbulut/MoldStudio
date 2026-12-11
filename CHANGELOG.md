@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.15.0-dev
+- Local project save/open with source units, mold settings, original mesh and optional repair candidate.
+- Validate file structure, settings, geometry and topology on open; malformed files preserve the current workspace.
+- Consolidated repository to a single browser product and MVC publish pipeline.
+
 ## 0.14.0-dev — repository maintenance
 - Consolidated the active repository into a browser-only ASP.NET Core MVC product.
 - Removed obsolete platform files and CI; production delivery is the MVC publish directory.

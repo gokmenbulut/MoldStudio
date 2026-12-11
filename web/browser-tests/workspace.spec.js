@@ -66,3 +66,31 @@ test('section preview and individual mold selection do not modify exported geome
  await page.locator('#sectionEnabled').uncheck();
  await expect(page.locator('#sectionPosition')).toBeDisabled();
 });
+
+test('local project round trip restores units, mold settings and repair candidate',async({page})=>{
+ await page.goto('/');
+ await page.locator('#sample').click();
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#unit').selectOption('cm');
+ await page.locator('#clearance').fill('12');
+ await page.locator('#repairTolerance').fill('0');
+ await page.locator('#repair').click();
+ await expect(page.locator('#repairInfo')).toContainText('Solid kernel accepted candidate',{timeout:30000});
+ const pending=page.waitForEvent('download');await page.locator('#saveProject').click();
+ const saved=await pending;
+ await page.reload();
+ await page.locator('#projectFile').setInputFiles(await saved.path());
+ await expect(page.locator('#status')).toContainText('Project opened',{timeout:30000});
+ await expect(page.locator('#unit')).toHaveValue('cm');
+ await expect(page.locator('#clearance')).toHaveValue('12');
+ await expect(page.locator('#sizeinfo')).toContainText('500.00 × 400.00 × 650.00 mm');
+ await expect(page.locator('#restore')).toBeVisible();
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('530.00 × 430.00 × 663.00 mm');
+ await page.locator('#restore').click();
+ await expect(page.locator('#status')).toContainText('Original STL restored');
+ await page.locator('#projectFile').setInputFiles({name:'invalid.moldstudio',mimeType:'application/octet-stream',buffer:Buffer.from('bad')});
+ await expect(page.locator('#status')).toContainText('Project could not be opened');
+ await expect(page.locator('#modelinfo')).toContainText('Sample master.stl');
+});

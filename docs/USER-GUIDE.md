@@ -14,3 +14,6 @@ Set dimensions in millimetres. Generate the mold and inspect it with orbit, pan,
 
 ## Export and verify
 Download individual binary STL parts and the JSON report. Reimport the parts into a slicer, check dimensions and inspect all surfaces. Validate fit, print sealing, silicone compatibility, release and actual material consumption with physical samples. Experimental shapes are not production-approved tools. No hot-material, candle-burning or food-contact suitability is implied.
+
+## Save and resume a project
+Use Save project to download a `.moldstudio` file containing the original source coordinates, optional repair candidate, source units and all mold settings. Open project restores those inputs, checks topology again and lets you regenerate the mold. The project does not store generated mold meshes or camera state. It contains the source geometry, so share it only if you have permission to share the model. Invalid files are rejected before replacing the current scene.
