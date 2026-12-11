@@ -5,7 +5,7 @@ Report reproducible issues with version, browser/OS, steps and expected/actual r
 ## Development
 The maintainer works on main. Discuss proposed changes before submitting code. The source redistribution license is pending; public visibility alone does not grant redistribution rights.
 
-Use Node.js 22 and .NET 10 SDK:
+Use Node.js 22.x or 24.x and .NET 10 SDK:
 ```bash
 cd web
 npm install

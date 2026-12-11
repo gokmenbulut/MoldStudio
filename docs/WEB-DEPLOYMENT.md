@@ -4,7 +4,7 @@ The primary application is now ASP.NET Core MVC on .NET 10, with Vite/Three.js/M
 
 ## Build locally
 
-Install Node.js 22 and the .NET 10 SDK. From the repository root:
+Install Node.js 22.x or 24.x and the .NET 10 SDK. From the repository root:
 
 ```bash
 cd web
@@ -40,4 +40,6 @@ The MVC host serves a restrictive document CSP. Manifold's current Emscripten/Em
 
 ## Local Windows publish
 
-From the repository root run `powershell -NoProfile -File .\scripts\Prepare-Publish.ps1`. The script requires Node.js 22 and .NET 10 SDK locally, tests geometry, builds the frontend, publishes to a staging directory and validates the expected output before replacing the repository's publish folder. Add `-BrowserTests` to execute Chromium tests against the staged publish before finalizing. Upload only publish contents to Plesk. Section view is visual only, and the optional vent in split mode is user-positioned, not automatic air-flow analysis.
+From the repository root run `powershell -NoProfile -File .\scripts\Prepare-Publish.ps1`. The script requires Node.js 22.x or 24.x and .NET 10 SDK locally, tests geometry, builds the frontend, publishes to a staging directory and validates the expected output before replacing the repository's publish folder. Add `-BrowserTests` to execute Chromium tests against the staged publish before finalizing. Upload only publish contents to Plesk. Section view is visual only, and the optional vent in split mode is user-positioned, not automatic air-flow analysis.
+
+For subsequent updates use `powershell -NoProfile -File .\scripts\Update-Publish.ps1 -BrowserTests` from the repository root. It refuses dirty tracked changes and non-main branches, uses a fast-forward pull, and only signals deployment readiness after the child publish succeeds. A failed build can leave an older publish folder intact; never deploy that folder as the new version. MVC browser tests must start the requested publish host rather than reusing an existing server on port 5187.

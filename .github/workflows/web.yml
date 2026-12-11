@@ -48,3 +48,25 @@ jobs:
           name: MoldStudio-IIS-Publish
           path: publish/
           if-no-files-found: error
+  windows-publish:
+    name: Windows PowerShell publish (Node 24)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run maintainer publish script with browser tests
+        shell: powershell
+        run: |
+          & .\scripts\Prepare-Publish.ps1 -BrowserTests
+          if (-not (Test-Path .\publish\MoldStudio.Web.dll)) { throw 'Publish DLL missing' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MoldStudio-Windows-Test-Evidence
+          path: web/test-results/
+          if-no-files-found: ignore

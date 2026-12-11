@@ -3,6 +3,8 @@
 All entries are development milestones, not stable releases.
 
 ## 0.15.0-dev
+- Allow Node.js 22.x and 24.x in Windows publish tooling; add a Windows Node 24 CI job and fail-closed update/publish command.
+- Prevent MVC acceptance tests from silently reusing an existing server.
 - Local project save/open with source units, mold settings, original mesh and optional repair candidate.
 - Validate file structure, settings, geometry and topology on open; malformed files preserve the current workspace.
 - Consolidated repository to a single browser product and MVC publish pipeline.

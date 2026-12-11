@@ -17,7 +17,8 @@ Push-Location $root
 try {
     foreach ($cmd in @('node','npm.cmd','dotnet')) { Get-Command $cmd -ErrorAction Stop | Out-Null }
     $nodeVersion = (& node --version)
-    if ($nodeVersion -notmatch '^v22\.') { throw "Node.js 22 required; found $nodeVersion." }
+    if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v(22|24)\.') { throw "Node.js 22.x or 24.x required; found $nodeVersion." }
+    Write-Host "Node.js: $nodeVersion"
     $sdks = & dotnet --list-sdks
     if ($LASTEXITCODE -ne 0 -or -not ($sdks -match '^10\.')) { throw '.NET 10 SDK is required.' }
     Push-Location (Join-Path $root 'web')
@@ -49,7 +50,7 @@ try {
         throw
     }
     if (Test-Path $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
-    Write-Host "PASS: $publish" -ForegroundColor Green
+    Write-Host "PUBLISH PASS: $publish" -ForegroundColor Green
     if (-not $BrowserTests) { Write-Host 'Browser tests were not requested; use -BrowserTests for full local acceptance.' }
 } finally {
     $env:MOLDSTUDIO_MVC = $previousMvc

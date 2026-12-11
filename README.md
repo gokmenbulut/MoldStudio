@@ -70,7 +70,7 @@ The Vite workspace in `web/` is the canonical browser UI. The build prepares a R
 
 ## Development
 
-Prerequisites: .NET 10 SDK and Node.js 22.
+Prerequisites: .NET 10 SDK and Node.js 22.x or 24.x.
 
 From the repository root:
 
@@ -86,6 +86,8 @@ dotnet run --project server/MoldStudio.Web --urls http://localhost:5187
 On Windows, run `powershell -NoProfile -File .\scripts\Prepare-Publish.ps1` from the repository root to test and create a clean IIS publish folder. For interactive development, open http://localhost:5187 after starting the MVC host. Frontend-only development remains available with `npm run dev` inside `web/`. Run `npm run build:mvc` again after frontend changes before building or publishing MVC. Open `MoldStudio.slnx` in a compatible .NET IDE after preparing the frontend.
 
 ## Deployment
+
+On Windows, `powershell -NoProfile -File .\scripts\Update-Publish.ps1 -BrowserTests` safely fast-forwards main and runs the publish script. A failed build never signals readiness. CI also exercises the actual Windows PowerShell publish script with Node 24; Linux CI uses Node 22.
 
 ```bash
 cd web
