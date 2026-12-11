@@ -16,7 +16,7 @@ export function roundedMorph(w,reference,sections,s,h,own,one){
    }));
    return {edges,lo:i*dz,hi:(i+1)*dz};
  });
- const border=outerPad+3*edge,bb={min:[b.min[0]-border,b.min[1]-border,-border],max:[b.max[0]+border,b.max[1]+border,h+border]};
+ const border=outerPad+3*edge,bb={min:[b.min[0]-border-.317*edge,b.min[1]-border-.193*edge,-border-.271*edge],max:[b.max[0]+border,b.max[1]+border,h+border]};
  const cells=bb.max.reduce((a,x,i)=>a*Math.ceil((x-bb.min[i])/edge+2),1);
  if(cells>1200000)throw Error('Rounded Morph grid budget exceeded. Increase grid size within the wall limit, or use Detailed mode.');
  let work=0,exceeded=false;

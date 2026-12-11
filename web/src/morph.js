@@ -99,9 +99,26 @@ export function morphBox(w,raw,input){
    const baseSection=own(baseProfile.offset(Math.max(3,s.wall),'Miter'));
    const base=one(own(own(baseSection.extrude(s.floor)).translate([0,0,-s.floor])),'Morph base');
    if(hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol||hit(base,left)>tol||hit(base,right)>tol||hit(base,domain)>tol)throw Error('Morph tooling has unintended solid overlaps.');
+   const cleanups=[];
    const extract=(name,solid,role='tool')=>{
-     const positions=expandMesh(solid.getMesh());
-     if(!inspect(positions).closed)throw Error(name+' failed closed-mesh export validation.');
+     let positions=expandMesh(solid.getMesh()),quality=inspect(positions);
+     if(!quality.closed&&detailed?.algorithm==='rounded-field'){
+       // STL is float32: an otherwise valid cut can collapse microscopic
+       // triangles at export. Try a tightly bounded simplification of the
+       // generated tool only, then validate the exact serialized geometry.
+       for(const tolerance of [.0001,.001]){
+         const candidate=own(solid.simplify(tolerance)),p=expandMesh(candidate.getMesh()),q=inspect(p);
+         if(!q.closed)continue;
+         const exported=own(toSolid(w,p));
+         const changed=own(solid.subtract(exported)).volume()+own(exported.subtract(solid)).volume();
+         if(changed>Math.max(.002,solid.volume()*1e-6))continue;
+         if(role==='tool'&&hit(exported,domain)>.002)continue;
+         if(role==='reference'&&own(exported.subtract(domain)).volume()>.002)continue;
+         cleanups.push({part:name,toleranceMm:tolerance,changedVolumeMm3:changed,originalDegenerate:quality.degenerate});
+         positions=p;quality=q;solid=exported;break;
+       }
+     }
+     if(!quality.closed)throw Error(name+' failed closed-mesh export validation: '+JSON.stringify(quality));
      return {name,positions,role,volumeMl:solid.volume()/1000};
    };
    const output=[extract('morph-shell-left',left),extract('morph-shell-right',right),extract('morph-base',base)];
@@ -118,9 +135,14 @@ export function morphBox(w,raw,input){
        output.push(extract('morph-silicone-reference',silicone,'reference'));siliconeMl=silicone.volume()/1000;masterMl=m.volume()/1000;
      }
    }
+   if(cleanups.length){
+     const verified=output.map(p=>own(toSolid(w,p.positions)));
+     for(let i=0;i<verified.length;i++)for(let j=i+1;j<verified.length;j++)
+       if(hit(verified[i],verified[j])>.002)throw Error('Rounded export cleanup created assembly overlap.');
+   }
    const toolBounds=[left,right,base,...(closure?.clips.map(c=>c.solid)||[])].map(x=>x.boundingBox()),gross=domain.volume()/1000;
    const dimensions=[0,1,2].map(k=>Math.max(...toolBounds.map(b=>b.max[k]))-Math.min(...toolBounds.map(b=>b.min[k])));
    const baseline=(b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*h/1000;
-   return {master,parts:output,report:{type:'Height-following morph silicone tooling (experimental)',model:q,dimensions,materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl==null?null:siliconeMl*s.density,castingMl:masterMl,morph:{algorithm:p?'convex-loft':detailed.algorithm,gridMm:detailed?.grid??null,roundedPaddingMm:detailed?.paddingMm??null,roundedReferenceMl:detailed?.referenceMl??null,roundedMissingMm3:detailed?.missingMm3??null,projectionGridMm:detailed?.projectionGrid??null,bandOverlapMm:detailed?.overlapMm??null,bands:p?p.bands:detailed.bands,stepMm:p?p.step:detailed.step,directions:p?p.directions:null,grossCavityMl:gross,baselineGrossMl:baseline,grossSavingsPercent:(1-gross/baseline)*100,nominalXYMargin:s.clearance,nominalXYWall:s.wall,clips:closure?.metadata||[],clipGeometry:closure?.dimensions||null},warning:(p?'Experimental smooth morph tooling: convex lofts at different heights. ':detailed.algorithm==='rounded-field'?'Experimental rounded Morph: level-set expansion of conservative stepped cavity, with explicit padding. Rounded corners and transitions are faceted at the selected grid; volume may increase. Not an exact offset from the master. ':'Experimental detailed morph tooling: nonconvex stepped slabs, with conservative raster/offset. Visible steps are intentional; not a smooth surface reconstruction. ')+'Extra vertical allowance may increase volume; minimum Euclidean wall thickness is not certified. '+(siliconeMl==null?'Open/invalid source: gross capacity only, observed surfaces are not a reconstructed solid. ':'')+(closure?'Separate sliding T-slot clips with integral rail stops are included; collision-free insertion checked in assembly coordinates. Clearance fit does not guarantee clamping force or retention. ': 'Separate shell halves require manual clamps. ')+'Base and wall seams require separate sealing, and the master must be secured. Inspect release and validate fit, strength and leakage physically. Exact concave 3D offsets are not included.'}};
+   return {master,parts:output,report:{type:'Height-following morph silicone tooling (experimental)',model:q,dimensions,materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl==null?null:siliconeMl*s.density,castingMl:masterMl,morph:{algorithm:p?'convex-loft':detailed.algorithm,gridMm:detailed?.grid??null,roundedPaddingMm:detailed?.paddingMm??null,roundedExportCleanups:cleanups,roundedReferenceMl:detailed?.referenceMl??null,roundedMissingMm3:detailed?.missingMm3??null,projectionGridMm:detailed?.projectionGrid??null,bandOverlapMm:detailed?.overlapMm??null,bands:p?p.bands:detailed.bands,stepMm:p?p.step:detailed.step,directions:p?p.directions:null,grossCavityMl:gross,baselineGrossMl:baseline,grossSavingsPercent:(1-gross/baseline)*100,nominalXYMargin:s.clearance,nominalXYWall:s.wall,clips:closure?.metadata||[],clipGeometry:closure?.dimensions||null},warning:(p?'Experimental smooth morph tooling: convex lofts at different heights. ':detailed.algorithm==='rounded-field'?'Experimental rounded Morph: level-set expansion of conservative stepped cavity, with explicit padding. Rounded corners and transitions are faceted at the selected grid; volume may increase. Not an exact offset from the master. ':'Experimental detailed morph tooling: nonconvex stepped slabs, with conservative raster/offset. Visible steps are intentional; not a smooth surface reconstruction. ')+'Extra vertical allowance may increase volume; minimum Euclidean wall thickness is not certified. '+(siliconeMl==null?'Open/invalid source: gross capacity only, observed surfaces are not a reconstructed solid. ':'')+(closure?'Separate sliding T-slot clips with integral rail stops are included; collision-free insertion checked in assembly coordinates. Clearance fit does not guarantee clamping force or retention. ': 'Separate shell halves require manual clamps. ')+'Base and wall seams require separate sealing, and the master must be secured. Inspect release and validate fit, strength and leakage physically. Exact concave 3D offsets are not included.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }
