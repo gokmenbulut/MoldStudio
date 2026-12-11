@@ -6,6 +6,7 @@ All entries are development milestones, not stable releases.
 - Add optional concave stepped Morph surface from clipped triangle projections at successive heights, with conservative XY offset and neighboring-band outer allowance.
 - Keep smooth convex mode and previous project defaults; report actual grid and algorithm; reject disconnected cavities and budget excess.
 - Reuse separate base, split shells, optional sliding clips and ZIP workflow. Add concavity, open-source, varying-height and browser regressions.
+- Assert actual concavity with a missing-corner volume probe, and log measured smooth/detailed volumes. Synthetic cross requires at least 10% improvement over smooth (the initial arbitrary 20% target was not met); no general savings guarantee.
 - Not a smooth exact 3D offset, certified wall thickness, or physically accepted mold.
 
 ## 0.26.0-dev

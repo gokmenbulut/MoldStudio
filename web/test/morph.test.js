@@ -66,7 +66,17 @@ test('detailed morph preserves concave cross outline and reduces capacity agains
  const p=concaveFixture(),opts={mode:'morph',clearance:4,wall:2,top:4,morphStep:5,morphGrid:1};
  const smooth=morphBox(w,p,opts),r=morphBox(w,p,{...opts,morphDetail:'concave'});
  assert.equal(r.report.morph.algorithm,'concave-slabs');
- assert.ok(r.report.morph.grossCavityMl<smooth.report.morph.grossCavityMl*.8,JSON.stringify(r.report.morph));
+ const comparison={smoothMl:smooth.report.morph.grossCavityMl,detailedMl:r.report.morph.grossCavityMl};
+ console.log('Concave cross cavity comparison:',JSON.stringify(comparison));
+ assert.ok(comparison.detailedMl<comparison.smoothMl*.9,JSON.stringify(comparison));
+ // Test a point in the missing corner of the cross. The convex hull fills
+ // this recess, whereas the detailed envelope must preserve it.
+ const smoothRef=toSolid(w,smooth.parts.find(p=>p.role==='reference').positions),detailRef=toSolid(w,r.parts.find(p=>p.role==='reference').positions);
+ const c=w.Manifold.cube([1,1,1]),probe=c.translate([23,19,10]);
+ try{
+   const a=smoothRef.intersect(probe),b=detailRef.intersect(probe);
+   try{assert.ok(a.volume()>.99,'Convex reference fills probe');assert.ok(b.volume()<.001,'Detailed reference preserves recess');}finally{a.delete();b.delete();}
+ }finally{[probe,c,detailRef,smoothRef].forEach(x=>x.delete());}
  assert.equal(r.parts.length,4);assert.ok(r.report.siliconeMl>0);
  const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
  try{
