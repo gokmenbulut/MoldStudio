@@ -365,3 +365,23 @@ test('rounded Morph surface produces explicit rounded report and downloadable to
  await page.locator('#transparent').uncheck();await page.locator('#showMaster').uncheck();
  await page.screenshot({path:'test-results/moldstudio-morph-rounded.png'});
 });
+
+test('multipart Morph uses editable plane settings and separate reference regions',async({page})=>{
+ test.setTimeout(180000);await page.goto('/');
+ await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');
+ await page.locator('#partingPanel summary').click();
+ await page.locator('#siliconeCount').fill('3');await page.locator('#siliconeCount').blur();
+ await page.locator('#siliconeAxis').selectOption('y');await page.locator('#siliconeShift').fill('2');
+ await page.locator('#clearance').fill('4');await page.locator('#top').fill('4');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ await expect(page.locator('#report')).toContainText('Silicone regions');
+ await expect(page.getByRole('button',{name:'Download morph-divider-1-1.stl',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download morph-silicone-region-3.stl (reference only)',exact:true})).toBeVisible();
+ await page.locator('#partSelect').selectOption('silicone');
+ await page.locator('#explode').check();await page.locator('#transparent').uncheck();await page.locator('#showMaster').uncheck();
+ await page.screenshot({path:'test-results/moldstudio-multipart-silicone.png'});
+ await page.locator('#siliconeShift').fill('3');await page.locator('#siliconeShift').blur();
+ await expect(page.locator('#exports')).toBeEmpty();
+});

@@ -59,3 +59,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 
 - [x] Experimental rounded level-set reconstruction of conservative stepped cavity envelopes; explicit containment and resource bounds.
 - [ ] Exact source surface offsets, certified minimum thickness, broad real-model acceptance and multipart silicone stages.
+
+- [x] Experimental parallel vertical 2–4 silicone region planning, live plane preview and temporary staged divider tools for closed models.
+- [ ] Independent arbitrary planes, physical divider fixtures/extraction, registration keys, and multipart casting acceptance.

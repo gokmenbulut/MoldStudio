@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.28.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.29.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -212,3 +212,7 @@ The third Morph surface option reconstructs rounded envelopes using Manifold's l
 Rounded export checks include a shifted reconstruction grid to avoid exact alignment with the planar cuts. If an STL export still collapses microscopic triangles, only generated parts may be simplified at 0.0001 or 0.001 mm, with recorded tolerance and symmetric volume difference, closed mesh revalidation and cavity/assembly overlap checks. The master is never altered. Failed candidates remain rejected.
 
 The rounded field reuses exact XY distance evaluations across heights and identical section polygons. The cache is bounded at 500,000 entries, with hit count and evaluation work reported; no coordinate quantization or geometry change is used. Grid and work budgets still apply.
+
+### Multipart silicone stage planning (experimental)
+
+Morph can optionally divide the validated silicone volume into two, three or four parallel vertical regions, with X/Y axis, shared plane shift and visible plane preview. Closed kernel-accepted masters only. The rigid exterior shell split is unchanged. Individual silicone regions are reference-only. Temporary nominal-fit divider slabs (1–3 mm) are separate printable tools; each occupies the following region until removed, not a permanent gap in the finished silicone. Report and manifest identify stages. Region volume conservation, connectivity and intersections are checked. Manual fixture, sealing, removal access, compatible release, alignment and physical validation are required. No automatic registration keys, guaranteed divider removal or demolding. Previous projects default to one silicone region.

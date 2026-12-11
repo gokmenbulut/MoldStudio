@@ -1,0 +1,60 @@
+// Plan parallel vertical parting planes in centered assembly coordinates.
+// No implicit change to the rigid outer shell seam.
+export function partingPlan(b,s){
+ const axis=s.siliconeAxis==='x'?0:1,count=s.siliconeCount;
+ const span=b.hi[axis]-b.lo[axis];
+ if(count===1)return {axis,normal:axis===0?[1,0,0]:[0,1,0],cuts:[]};
+ if(!(span>0))throw Error('Silicone parting requires nonzero master width.');
+ const cuts=Array.from({length:count-1},(_,i)=>b.lo[axis]+span*((i+1)/count+s.siliconeShift/100));
+ if(span/count<=s.dividerThickness+1||cuts[0]<=b.lo[axis]+1||cuts.at(-1)+s.dividerThickness>=b.hi[axis]-1)throw Error('Silicone parting planes are too close to a master edge or each other.');
+ return {axis,normal:axis===0?[1,0,0]:[0,1,0],cuts};
+}
+
+// Temporary rigid dams occupy the NEXT region only. Their exact nominal
+// shape is a thin slab of the silicone volume, not a reconstruction of the
+// master. They must be separately fixtured/sealed and manually removed.
+// Reference parts describe the eventual zero-gap silicone assembly.
+export function siliconeParting(w,silicone,master,b,s,own){
+ const M=w.Manifold,plan=partingPlan(b,s),tol=.002;
+ const hit=(a,b)=>own(a.intersect(b)).volume();
+ const volumes=[],regions=[],dams=[],stages=[];
+ const validParts=(solid,label)=>{
+   const parts=solid.decompose().map(own).filter(p=>Math.abs(p.volume())>1e-6);
+   if(!parts.length||parts.some(p=>p.volume()<.001))throw Error(label+' has an empty or tiny component.');
+   if(Math.abs(parts.reduce((v,p)=>v+p.volume(),0)-solid.volume())>tol)throw Error(label+' lost material.');
+   return parts;
+ };
+ let rest=silicone;
+ for(const [i,cut] of plan.cuts.entries()){
+   const [next,previous]=rest.splitByPlane(plan.normal,cut).map(own);
+   const p=validParts(previous,'Silicone region '+(i+1));
+   if(p.length!==1)throw Error('Silicone region '+(i+1)+' is disconnected. Adjust parting planes or choose fewer regions.');
+   regions.push({name:'morph-silicone-region-'+(i+1),solid:p[0]});
+   // Require the divider to cross the master, not merely split an outer
+   // annulus. This is a geometric check, not a demolding assessment.
+   const [ahead,behind]=master.splitByPlane(plan.normal,cut).map(own);
+   if(ahead.volume()<tol||behind.volume()<tol)throw Error('Parting plane does not cross the master.');
+   const [beyond,dam]=next.splitByPlane(plan.normal,cut+s.dividerThickness).map(own);
+   if(beyond.volume()<tol)throw Error('Divider consumes the next silicone region.');
+   const components=validParts(dam,'Temporary divider '+(i+1));
+   if(components.length>8)throw Error('Divider has too many disconnected pieces. Adjust planes.');
+   const names=[];
+   for(const [j,solid] of components.entries()){
+     const name='morph-divider-'+(i+1)+'-'+(j+1);
+     if(hit(solid,master)>tol||hit(solid,p[0])>tol)throw Error('Divider intersects master or current pour.');
+     dams.push({name,solid,purpose:'temporary-divider',stage:i+1});names.push(name);
+   }
+   stages.push({pourRegion:i+1,temporaryDividers:names,removeBeforeNextPour:true});
+   rest=next;
+ }
+ const final=validParts(rest,'Final silicone region');
+ if(final.length!==1)throw Error('Final silicone region is disconnected. Adjust planes or choose fewer regions.');
+ regions.push({name:'morph-silicone-region-'+s.siliconeCount,solid:final[0]});
+ stages.push({pourRegion:s.siliconeCount,temporaryDividers:[],removeBeforeNextPour:false});
+ for(const r of regions)volumes.push(r.solid.volume()/1000);
+ const total=regions.reduce((v,r)=>v+r.solid.volume(),0);
+ if(Math.abs(total-silicone.volume())>Math.max(tol,silicone.volume()*1e-7))throw Error('Silicone region volumes do not sum to the original cavity.');
+ for(let i=0;i<regions.length;i++)for(let j=i+1;j<regions.length;j++)if(hit(regions[i].solid,regions[j].solid)>tol)throw Error('Silicone regions overlap.');
+ for(let i=0;i<dams.length;i++)for(let j=i+1;j<dams.length;j++)if(hit(dams[i].solid,dams[j].solid)>tol)throw Error('Temporary dividers overlap.');
+ return {regions,dams,report:{axis:s.siliconeAxis,cutsMm:plan.cuts,count:s.siliconeCount,dividerThicknessMm:s.dividerThickness,regionVolumesMl:volumes,stages,temporaryDividerCount:dams.length,nominalFit:true,warning:'Sequential pour concept: each rigid divider occupies the unpoured side of its boundary. Fixture and seal the divider manually, pour the current region, cure, remove divider, apply compatible release between cured and fresh silicone, then pour the next region. Final silicone references intentionally overlap temporary divider positions in different stages. No divider extraction, registration keys, actual leakage, or demolding guarantee. Inspect physical access and validate with a small test before use.'}};
+}

@@ -124,3 +124,32 @@ test('rounded morph open source has no net silicone estimate and validates grid'
  assert.equal(r.parts.length,3);assert.equal(r.report.siliconeMl,null);
  assert.throws(()=>morphBox(w,p,{mode:'morph',morphDetail:'rounded',wall:2,morphGrid:2}),/half the printed wall/);
 });
+
+test('multipart silicone regions conserve volume and temporary dams lie in next region only',()=>{
+ const p=adaptedSample(w),opts={mode:'morph',clearance:4,wall:3,top:4};
+ for(const n of [2,3,4]){
+   const r=morphBox(w,p,{...opts,siliconeCount:n,siliconeAxis:'y',siliconeShift:2});
+   const refs=r.parts.filter(p=>p.role==='reference'),dams=r.parts.filter(p=>p.purpose==='temporary-divider');
+   assert.equal(refs.length,n);assert.ok(dams.length>=n-1);
+   const report=r.report.morph.parting;
+   assert.equal(report.stages.length,n);
+   assert.ok(Math.abs(report.regionVolumesMl.reduce((a,b)=>a+b,0)-r.report.siliconeMl)<1e-5);
+   const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
+   try{
+     for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+     for(const d of dams){
+       const i=r.parts.indexOf(d),next=r.parts.indexOf(refs[d.stage]);
+       const overlap=solids[i].intersect(solids[next]);try{assert.ok(Math.abs(overlap.volume()-solids[i].volume())<.002);}finally{overlap.delete();}
+       for(const j of [0,1,2,...refs.slice(0,d.stage).map(p=>r.parts.indexOf(p))]){
+         const o=solids[i].intersect(solids[j]);try{assert.ok(o.volume()<.002);}finally{o.delete();}
+       }
+       const o=solids[i].intersect(master);try{assert.ok(o.volume()<.002);}finally{o.delete();}
+     }
+   }finally{[...solids,master].forEach(x=>x.delete());}
+ }
+});
+test('multipart silicone rejects open master and invalid parting settings',()=>{
+ const p=adaptedSample(w);
+ assert.throws(()=>morphBox(w,p.slice(0,-9),{mode:'morph',siliconeCount:2}),/closed/);
+ assert.throws(()=>morphBox(w,p,{mode:'morph',siliconeCount:5}),/parting settings/);
+});

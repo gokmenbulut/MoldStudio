@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.29.0-dev
+- Experimental 2–4 parallel vertical silicone regions in Morph, editable axis and common plane shift with live preview.
+- Export nominal-fit temporary divider tools and separate final silicone references; stage/role metadata in report and assembly manifest.
+- Closed validated master required; verify connected regions, conserved volume, divider and master/tool separation. Manual fixture, sealing, release and extraction remain unverified.
+- Preserve single-pour defaults and existing shell/clip geometry.
+
 ## 0.28.0-dev
 - Reuse exact XY distance evaluations across Z slices and identical section outlines with bounded caching, bounding-box pruning and reported hit/work counts. Keep computation limits.
 - Avoid grid/plane alignment and add tightly bounded generated-part-only float32 export cleanup, with recorded symmetric volume change and post-export assembly checks. Never relax closed-mesh acceptance.
