@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.21.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.22.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -47,6 +47,8 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Local `.moldstudio` project save/open, source and repair candidate | Available |
 | ASP.NET Core MVC host, status endpoint and health check | Available |
 | Supported single-cavity vessel negative with integral bridge and registration pins | Experimental |
+| Workflow suitability hints and explicit alternative mode selection | Available |
+| Vessel base through-bolts and shallow continuous base gasket groove | Experimental; external hardware/seal required |
 | Upright vessel silicone displacement filler, registered bridge and split box | Experimental; observed-surface clearance for open STL |
 | Final casting alignment, advanced repair, automatic vent placement | Planned |
 | Optional accounts, cloud project persistence and database | Future; not required for local workflows |
@@ -157,3 +159,7 @@ Conservatively rasterizes every projected triangle, fills enclosed footprint hol
 ### Upright vessel silicone filler tooling (experimental)
 
 Creates two rectangular shell halves, separate base and removable cylindrical displacement filler with integral bridge, exterior registration bosses and pins. A two-pass scan avoids retaining a second copy of the complete triangle list. Automatic radius/depth use the observed cavity floor and conservative clipped-triangle clearance; no automatic repair or interior-solid inference. Fill two silicone regions separately to the rim, not above it. A closed kernel-validated flat-rim master can produce separate outer/inner silicone references if decomposition confirms exactly two regions. Open STL gets no net silicone estimate; displacement is geometry only, not guaranteed actual savings. The master must be independently supported above the base. Sealing, clamping, subsequent casting alignment, and physical release are not complete. This is not a full production mold system.
+
+### Vessel assembly options
+
+Optional four external through-bolts attach the split vessel walls to the separate base. A shallow continuous rectangular gasket groove can be generated under the wall. Matching bore diameter and grip length are in the report. Supply bolts, washers, nuts and compatible gasket/sealant independently. The split wall seam remains a separate sealing/clamping problem. No claim of watertightness or structural strength without physical tests. Workflow guidance uses mesh topology and the current 3D offset limit, never silently switches modes or treats an open STL as a solid.

@@ -8,3 +8,5 @@
 .project-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.project-actions button{font-size:12px;padding:8px 5px}
 
 .unit-panel{border:1px solid #d5e0e5;border-radius:8px;padding:8px 10px;margin:12px 0;background:#f6fafb}.unit-panel.unit-pending{border-color:#e1b45e;background:#fff9ed}.unit-panel #sizeinfo{font-weight:650;font-size:12px;color:#294a55}.unit-panel.unit-pending #sizeinfo{color:#87550e}.unit-panel p{margin:4px 0}
+
+.workflow-guide{padding:10px 12px;border:1px solid #d5e0e5;border-radius:8px;margin:10px 0;background:#f6fafb}.workflow-guide[data-level=blocked]{border-color:#e4b1a7;background:#fff2ee}.workflow-guide[data-level=caution]{border-color:#e7d0a4;background:#fff9ed}.workflow-guide p{margin:5px 0}.workflow-guide .quiet{margin:4px 0}#vesselMountFields{padding:8px 0;border-top:1px solid var(--line);margin-top:8px}

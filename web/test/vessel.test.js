@@ -33,3 +33,20 @@ test('solid block, excessive radius and depth fail cavity checks',()=>{
  assert.throws(()=>vesselTooling(w,jar(),{...opts,fillerRadius:30}),/wide/);
  assert.throws(()=>vesselTooling(w,jar(),{...opts,fillerDepth:69}),/floor/);
 });
+
+test('vessel base mounts and gasket are closed with matching unobstructed bores',()=>{
+ const r=vesselTooling(w,jar(),{...opts,vesselMounts:true,vesselGasket:true});
+ assert.equal(r.report.vessel.fasteners.length,4);
+ assert.ok(r.report.vessel.gasket.depth>0);
+ assert.equal(r.parts.length,6);
+ const solids=r.parts.slice(0,4).map(p=>toSolid(w,p.positions));
+ try{
+   for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+   for(const p of r.report.vessel.fasteners){
+     const c=w.Manifold.cylinder(p.gripLength+2,p.holeDiameter/2-.05,p.holeDiameter/2-.05,64),probe=c.translate([p.x,p.y,-4]);
+     try{for(const solid of solids){const o=solid.intersect(probe);try{assert.ok(o.volume()<.001);}finally{o.delete();}}}finally{probe.delete();c.delete();}
+   }
+   for(let i=0;i<solids.length;i++)for(const b of solids.slice(i+1)){const o=solids[i].intersect(b);try{assert.ok(o.volume()<.001);}finally{o.delete();}}
+ }finally{solids.forEach(x=>x.delete());}
+ assert.throws(()=>vesselTooling(w,jar(),{...opts,mountDiameter:12,vesselMounts:true}),/mounting/);
+});

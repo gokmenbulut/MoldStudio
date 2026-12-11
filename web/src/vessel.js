@@ -40,9 +40,41 @@ export function vesselTooling(w,raw,input){
      bridge=own(bridge.add(cyl(cx,f.y,h-s.pinHeight,h+.5,s.pinRadius)));
    }
    bridge=one(bridge,'Filler and registration bridge');
-   const base=block([-ox-foot-3,-oy-3,-s.floor],[ox+foot+3,oy+3,0]);
+   // Optional external feet with vertical through-holes, matching base holes,
+   // and a continuous shallow gasket groove beneath the rectangular wall.
+   // Fasteners and gasket material are external hardware, not printed seals.
+   const fasteners=[],mountR=s.mountDiameter/2+s.mountClearance;
+   const earHalf=mountR+3,earLength=2*earHalf,earH=Math.max(6,2*mountR+1);
+   if(s.vesselMounts){
+     if(earH>=h-1||ox/2<=earHalf+1)throw Error('Vessel too small for selected base bolts. Reduce diameter or disable mounts.');
+     for(const sx of [-1,1])for(const sy of [-1,1]){
+       const x=sx*ox/2,y=sy*(oy+earHalf);
+       const y0=sy<0?-oy-earLength:oy-s.wall*.5,y1=sy<0?-oy+s.wall*.5:oy+earLength;
+       const ear=block([x-earHalf,y0,0],[x+earHalf,y1,earH]);
+       const hole=cyl(x,y,-s.floor-1,earH+1,mountR);
+       let wall=sx<0?left:right;
+       if(hit(ear,wall)<.01||hit(ear,domain)>tol||hit(hole,domain)>tol||hit(hole,wall)>tol)throw Error('Base mount cannot be placed outside the silicone wall.');
+       wall=one(own(own(wall.add(ear)).subtract(hole)),'Base-mounted shell');
+       if(sx<0)left=wall;else right=wall;
+       fasteners.push({x,y,holeDiameter:2*mountR,earHeight:earH,gripLength:s.floor+earH});
+     }
+   }
+   const extra=s.vesselMounts?earLength:0;
+   let base=block([-ox-foot-3,-oy-extra-3,-s.floor],[ox+foot+3,oy+extra+3,0]);
+   for(const p of fasteners)base=own(base.subtract(cyl(p.x,p.y,-s.floor-1,1,mountR)));
+   let gasket=null;
+   if(s.vesselGasket){
+     const width=Math.min(1.5,s.wall*.45),depth=Math.min(.8,s.floor*.35);
+     if(width<.6||depth<.3)throw Error('Base or wall too thin for gasket groove.');
+     const inset=(s.wall-width)/2;
+     const a=block([-ox+inset,-oy+inset,-depth],[ox-inset,oy-inset,1]);
+     const c=block([-ox+inset+width,-oy+inset+width,-depth-1],[ox-inset-width,oy-inset-width,2]);
+     const groove=own(a.subtract(c));
+     base=one(own(base.subtract(groove)),'Grooved base');
+     gasket={width,depth,centerline:[2*(ox-s.wall/2),2*(oy-s.wall/2)],note:'Provide compatible compressible gasket or sealant separately; no leak guarantee.'};
+   }
    const displacement=own(bridge.intersect(domain)),displacementMl=displacement.volume()/1000;
-   if(hit(bridge,left)>tol||hit(bridge,right)>tol||hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol)throw Error('Vessel tooling assembly overlaps.');
+   if(hit(bridge,left)>tol||hit(bridge,right)>tol||hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol||hit(base,left)>tol||hit(base,right)>tol||hit(base,domain)>tol)throw Error('Vessel tooling assembly overlaps.');
    const extract=(name,solid,role='tool')=>{
      const positions=expandMesh(solid.getMesh());
      if(!inspect(positions).closed)throw Error(name+' failed closed-mesh export validation.');
@@ -65,6 +97,6 @@ export function vesselTooling(w,raw,input){
      }
    }
    const bb=base.boundingBox();
-   return {master,parts:output,report:{type:'Vessel silicone filler tooling (experimental)',model:q,dimensions:[bb.max[0]-bb.min[0],bb.max[1]-bb.min[1],bridgeTop+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl:masterMl,vessel:{...f,displacementMl,fillHeightMm:h,grossCapacityMl:domain.volume()/1000,referenceStatus,bridgeGap:s.bridgeGap,pinRadius:s.pinRadius,pinClearance:s.pinFit,baseGap:s.bottom},warning:'Experimental two-region silicone mold-making fixture, not a finished production mold. Fill inside and outside separately to the mouth rim, NOT above it. Keep the raised master securely fixed using separately designed supports; seal and clamp the base and split walls. Filler is removable straight upward and leaves a cylindrical recess in the inner silicone. A separately validated alignment/support strategy is required for subsequent product casting. '+(q.closed?'Solid checks performed if accepted by kernel. ':'Open STL: clearance is against observed triangles only; missing surfaces may hide collisions. No net silicone estimate. ')+referenceStatus+' Check actual cavity, print tolerances, physical extraction, sealing and material suitability.'}};
+   return {master,parts:output,report:{type:'Vessel silicone filler tooling (experimental)',model:q,dimensions:[bb.max[0]-bb.min[0],bb.max[1]-bb.min[1],bridgeTop+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl:masterMl,vessel:{...f,displacementMl,fillHeightMm:h,grossCapacityMl:domain.volume()/1000,referenceStatus,bridgeGap:s.bridgeGap,pinRadius:s.pinRadius,pinClearance:s.pinFit,baseGap:s.bottom,fasteners,gasket},warning:'Experimental two-region silicone mold-making fixture, not a finished production mold. Fill inside and outside separately to the mouth rim, NOT above it. Keep the raised master securely fixed using separately designed supports; seal and clamp the base and split walls. '+(fasteners.length?'Four matching base bolt holes are provided; supply suitable bolts, washers and nuts. ':'')+(gasket?'A continuous base gasket groove is provided; supply compatible seal material separately. ':'')+' Filler is removable straight upward and leaves a cylindrical recess in the inner silicone. A separately validated alignment/support strategy is required for subsequent product casting. '+(q.closed?'Solid checks performed if accepted by kernel. ':'Open STL: clearance is against observed triangles only; missing surfaces may hide collisions. No net silicone estimate. ')+referenceStatus+' Check actual cavity, print tolerances, physical extraction, sealing and material suitability.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }

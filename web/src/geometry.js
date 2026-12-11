@@ -1,5 +1,5 @@
 // Geometry operates on raw triangle positions (Z up, millimetres).
-export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8};
+export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25};
 export function settings(input={}){
   const s={...defaults,...input};
   for(const k of ['clearance','wall','floor','density','scale','pinRadius','pinHeight','pinFit','pourRadius']){
@@ -10,6 +10,7 @@ export function settings(input={}){
   if(!['rect','round','hull'].includes(s.shape)||!['box','open','split','core','adapted','profile','vessel'].includes(s.mode))throw Error('Unknown mold type.');
   if(!Number.isFinite(s.profileResolution)||s.profileResolution<.25||s.profileResolution>5||typeof s.profileBolts!=='boolean')throw Error('Invalid profile settings.');
   if(![s.fillerRadius,s.fillerDepth,s.fillerGap,s.fillerX,s.fillerY,s.bridgeGap].every(Number.isFinite)||s.fillerRadius<0||s.fillerDepth<0||s.fillerGap<1||s.bridgeGap<2)throw Error('Invalid vessel filler settings.');
+  if(typeof s.vesselMounts!=='boolean'||typeof s.vesselGasket!=='boolean'||!Number.isFinite(s.mountDiameter)||s.mountDiameter<2||s.mountDiameter>8||!Number.isFinite(s.mountClearance)||s.mountClearance<.1||s.mountClearance>1)throw Error('Invalid vessel mounting settings.');
   if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
   return s;
 }

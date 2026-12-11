@@ -184,3 +184,27 @@ test('vessel filler tooling produces registered bridge and separate silicone ref
  await page.locator('#sectionAxis').selectOption('y');
  await page.screenshot({path:'test-results/moldstudio-vessel-filler.png'});
 });
+
+test('workflow guidance redirects open STL and vessel base hardware exports',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/');
+ const stl='solid open\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 5\nendloop\nendfacet\nendsolid open';
+ await page.locator('#file').setInputFiles({name:'open.stl',mimeType:'model/stl',buffer:Buffer.from(stl)});
+ await expect(page.locator('#status')).toContainText('Model displayed. Try mesh repair');
+ await page.locator('#unit').selectOption('mm');
+ await page.locator('#mode').selectOption('core');
+ await expect(page.locator('#workflowGuide')).toHaveAttribute('data-level','blocked');
+ await page.locator('#workflowProfile').click();
+ await expect(page.locator('#mode')).toHaveValue('profile');
+ await page.locator('#sampleVessel').click();
+ await expect(page.locator('#mode')).toHaveValue('vessel');
+ await page.locator('#vesselMounts').check();
+ await page.locator('#vesselGasket').check();
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});
+ await expect(page.locator('#report')).toContainText('Base fasteners');
+ await expect(page.locator('#report')).toContainText('Base gasket groove');
+ await expect(page.locator('#explode')).not.toBeChecked();
+ await page.locator('#explode').check();
+ await page.screenshot({path:'test-results/moldstudio-vessel-base-hardware.png'});
+});

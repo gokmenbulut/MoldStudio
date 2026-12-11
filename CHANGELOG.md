@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.22.0-dev
+- Add optional four external vessel base through-bolts, matching plate holes and shallow continuous base gasket groove.
+- Check mount/cavity interference and assembled overlaps; report bolt diameter, grip and groove dimensions. External hardware and seal required.
+- Add topology-based workflow guidance, explicit alternative mode selection, and default assembled vessel preview.
+- Preserve old project defaults; no claim of automatic mesh repair, seam sealing or physical validation.
+
 ## 0.21.0-dev
 - Upright vessel silicone displacement tooling with automatic/explicit cylindrical filler, conservative observed-triangle clearance, raised registered bridge and split rectangular shell/base.
 - Separate silicone references and net estimates only for accepted closed masters with exactly two fill regions.
