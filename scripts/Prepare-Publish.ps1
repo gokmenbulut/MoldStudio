@@ -21,6 +21,9 @@ try {
     Write-Host "Node.js: $nodeVersion"
     $sdks = & dotnet --list-sdks
     if ($LASTEXITCODE -ne 0 -or -not ($sdks -match '^10\.')) { throw '.NET 10 SDK is required.' }
+    $selectedSdk = & dotnet --version
+    if ($LASTEXITCODE -ne 0 -or $selectedSdk -notmatch '^10\.') { throw 'The repository must resolve a .NET 10 SDK. Check global.json and dotnet --list-sdks.' }
+    Write-Host "Selected .NET SDK: $selectedSdk"
     Push-Location (Join-Path $root 'web')
     try {
         Invoke-Checked 'npm.cmd' @('install','--no-audit','--no-fund')

@@ -70,7 +70,7 @@ The Vite workspace in `web/` is the canonical browser UI. The build prepares a R
 
 ## Development
 
-Prerequisites: .NET 10 SDK and Node.js 22.x or 24.x.
+Prerequisites: .NET 10 SDK and Node.js 22.x or 24.x. The repository's `global.json` selects a .NET 10 SDK (latest installed 10.0 feature band/patch), even when .NET 11 is also installed. Browser acceptance runs sequentially to avoid competing software-rendered WebGL contexts on low-resource systems.
 
 From the repository root:
 

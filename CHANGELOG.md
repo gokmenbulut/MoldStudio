@@ -3,6 +3,8 @@
 All entries are development milestones, not stable releases.
 
 ## 0.15.0-dev
+- Pin SDK selection to .NET 10 via global.json and verify the selected SDK before publishing.
+- Serialize browser acceptance and allow a 20-second default assertion timeout to reduce Windows software-rendering contention.
 - Allow Node.js 22.x and 24.x in Windows publish tooling; add a Windows Node 24 CI job and fail-closed update/publish command.
 - Prevent MVC acceptance tests from silently reusing an existing server.
 - Local project save/open with source units, mold settings, original mesh and optional repair candidate.
