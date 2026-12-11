@@ -1,5 +1,5 @@
 // Geometry operates on raw triangle positions (Z up, millimetres).
-export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,envelope:false};
+export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,envelope:false,profileResolution:1,profileBolts:false};
 export function settings(input={}){
   const s={...defaults,...input};
   for(const k of ['clearance','wall','floor','density','scale','pinRadius','pinHeight','pinFit','pourRadius']){
@@ -7,7 +7,8 @@ export function settings(input={}){
   }
   for(const k of ['bottom','top','ventRadius'])if(!Number.isFinite(s[k])||s[k]<0)throw Error(k+' must be nonnegative.');
   for(const k of ['rx','ry','rz','pourX','pourY','ventX','ventY'])if(!Number.isFinite(s[k]))throw Error('Invalid '+k);
-  if(!['rect','round','hull'].includes(s.shape)||!['box','open','split','core','adapted'].includes(s.mode))throw Error('Unknown mold type.');
+  if(!['rect','round','hull'].includes(s.shape)||!['box','open','split','core','adapted','profile'].includes(s.mode))throw Error('Unknown mold type.');
+  if(!Number.isFinite(s.profileResolution)||s.profileResolution<.25||s.profileResolution>5||typeof s.profileBolts!=='boolean')throw Error('Invalid profile settings.');
   if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
   return s;
 }

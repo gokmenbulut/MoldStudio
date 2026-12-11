@@ -150,3 +150,21 @@ test('3D adapted tooling sample shows separate printable parts and silicone refe
  await page.locator('#fit').click();
  await page.screenshot({path:'test-results/moldstudio-adapted-silicone.png'});
 });
+
+test('open source can generate silhouette tooling without claiming silicone volume',async({page})=>{
+ await page.goto('/');
+ const stl='solid open\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 5\nendloop\nendfacet\nendsolid open';
+ await page.locator('#file').setInputFiles({name:'open.stl',mimeType:'model/stl',buffer:Buffer.from(stl)});
+ await expect(page.locator('#status')).toContainText('Model displayed. Try mesh repair');
+ await page.locator('#unit').selectOption('mm');
+ await page.locator('#mode').selectOption('profile');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:45000});
+ await expect(page.locator('#report')).toContainText('Gross cavity capacity');
+ await expect(page.locator('#report')).toContainText('Not available');
+ for(const name of ['profile-shell-left','profile-shell-right','profile-base'])await expect(page.getByRole('button',{name:'Download '+name+'.stl',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:/profile-silicone-reference/})).toHaveCount(0);
+ await page.locator('#explode').check();
+ await page.locator('#fit').click();
+ await page.screenshot({path:'test-results/moldstudio-profile.png'});
+});

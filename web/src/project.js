@@ -10,6 +10,7 @@ function validateMeta(m){
   if(!m.settings||typeof m.settings!=='object')throw Error('Missing project settings.');
   const input={};
   for(const [k,v] of Object.entries(defaults)){
+    if((k==='profileResolution'||k==='profileBolts')&&m.settings[k]===undefined){input[k]=v;continue;}
     if(typeof m.settings[k]!==typeof v)throw Error('Invalid project setting: '+k);
     input[k]=m.settings[k];
   }

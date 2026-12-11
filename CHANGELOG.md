@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.20.0-dev
+- Dense/open STL silhouette tooling: conservative nonconvex projected grid, split wall halves and separate base; no solid claim for open input.
+- Optional external through-bolt ears with attachment and cavity-clearance checks; gross cavity volume comparison and explicit reference role.
+- Separate shell parts horizontally in exploded view; preserve older project settings compatibility.
+- Synthetic open/dense/concave regression tests; not a full 3D offset or physical release validation.
+
 ## 0.19.0-dev
 - Experimental three-dimensional adapted silicone tooling via bounded faceted-ball dilation; two shell halves, separate base and silicone reference with inlet.
 - Report kernel approximation, silicone body volume and comparable rectangular-box volume; separate reference from printable tool roles.

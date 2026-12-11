@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.19.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.20.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -36,6 +36,7 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Mesh topology diagnostics and conservative repair, restore original | Available |
 | Color-coded defect edge overlay (open, non-manifold, winding) | Available; visual only |
 | Rectangular, round and convex-outline silicone casting boxes | Available |
+| Dense/open STL projected silhouette tooling, split walls, base, optional bolt ears | Experimental; XY projection, not full 3D offset |
 | 3D-adapted tooling, two shell halves, base, inlet and silicone reference | Experimental; closed flat-based masters up to 1,200 triangles |
 | Silicone material estimates for validated solid masters | Available |
 | Box-only generation for open STL, without volume estimate | Available |
@@ -147,3 +148,7 @@ Import an upright, closed, single open-mouth vessel or use the hollow vessel sam
 ### Experimental 3D-adapted tooling
 
 Uses a conservative faceted-ball Minkowski dilation, clipped at the flat master base. The shell follows the master in all three dimensions; the report gives the kernel reach bound and body-volume comparison against a rectangular box with the same nominal side/top margin. Exports two shell halves, a separate base and a clearly marked silicone reference mesh. Numerical zero-volume split artifacts (absolute volume at most 0.000001 mm³) are discarded and recorded; substantive disconnected components are rejected. The seam has no integrated closure or seal yet; manually clamp/seal and test. One vertical inlet, no automatic vent/release analysis. The current bounded algorithm rejects open or dense masters rather than silently simplifying them. The sample is synthetic, not a production-accepted mold.
+
+### Dense/open STL silhouette tooling (experimental)
+
+Conservatively rasterizes every projected triangle, fills enclosed footprint holes and offsets the nonconvex XY profile. Generates two vertically extruded wall halves and a separate base; optional through-bolt ears require successful cavity and attachment checks. Grid resolution is bounded and may be coarsened automatically. Open/invalid sources report gross cavity capacity only; a closed kernel-validated master can additionally produce net silicone and a reference mesh. This is not a full 3D offset or automatic repair. Seal the base/seams, fixture the master and validate printing, hardware and release physically. Project files from 0.19 and earlier default to 1 mm resolution and no bolt ears.
