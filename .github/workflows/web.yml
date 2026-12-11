@@ -2,7 +2,6 @@ name: MoldStudio Web CI
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'server/**', 'MoldStudio.slnx', 'scripts/**', '.github/workflows/web.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,9 +47,4 @@ jobs:
         with:
           name: MoldStudio-IIS-Publish
           path: publish/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MoldStudio-Static-Fallback
-          path: web/dist/
           if-no-files-found: error

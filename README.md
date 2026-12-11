@@ -40,7 +40,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 | Automatic core support, advanced repair, automatic vent placement | Planned |
 | Optional accounts, project persistence and database | Future; not required for local workflows |
 
-The previous Python desktop implementation is retained in the repository as a separate development prototype. Its features are not implied to be available in the browser edition.
+MoldStudio is a browser-only product.
 
 ## Architecture
 
@@ -56,7 +56,7 @@ ASP.NET Core MVC (.NET 10)
   IIS or Kestrel
 ```
 
-The Vite workspace in `web/` is the canonical browser UI. The build prepares a Razor workspace view and copies the hashed frontend assets into the MVC project's static web root. The application currently requires no database, authentication, server-side Node.js or Python. The document CSP prohibits JavaScript string evaluation; a scoped exception on the bundled geometry worker is required by Manifold's current Embind glue.
+The Vite workspace in `web/` is the canonical browser UI. The build prepares a Razor workspace view and copies the hashed frontend assets into the MVC project's static web root. The application currently requires no database, authentication, server-side Node.js. The document CSP prohibits JavaScript string evaluation; a scoped exception on the bundled geometry worker is required by Manifold's current Embind glue.
 
 ## Quick start
 
@@ -82,7 +82,7 @@ cd ..
 dotnet run --project server/MoldStudio.Web --urls http://localhost:5187
 ```
 
-On Windows, run `powershell -NoProfile -File .\scripts\Prepare-Publish.ps1` from the repository root to test and create a clean IIS publish folder. Open http://localhost:5187. Frontend-only development remains available with `npm run dev` inside `web/`. Run `npm run build:mvc` again after frontend changes before building or publishing MVC. Open `MoldStudio.slnx` in a compatible .NET IDE after preparing the frontend.
+On Windows, run `powershell -NoProfile -File .\scripts\Prepare-Publish.ps1` from the repository root to test and create a clean IIS publish folder. For interactive development, open http://localhost:5187 after starting the MVC host. Frontend-only development remains available with `npm run dev` inside `web/`. Run `npm run build:mvc` again after frontend changes before building or publishing MVC. Open `MoldStudio.slnx` in a compatible .NET IDE after preparing the frontend.
 
 ## Deployment
 
@@ -94,7 +94,7 @@ cd ..
 dotnet publish server/MoldStudio.Web -c Release -o publish --no-self-contained
 ```
 
-Deploy **only the contents of the publish directory**. IIS requires the .NET 10 ASP.NET Core Hosting Bundle and a correctly configured application pool. Do not mix the previous static website files with the MVC publish. The CI pipeline produces `MoldStudio-IIS-Publish` after geometry, browser and publish checks. A static fallback is available separately if the hosting environment does not yet support .NET 10.
+Deploy **only the contents of the publish directory**. IIS requires the .NET 10 ASP.NET Core Hosting Bundle and a correctly configured application pool. The CI pipeline produces `MoldStudio-IIS-Publish` after geometry, browser and publish checks.
 
 - [Web build and publish artifacts](https://github.com/gokmenbulut/MoldStudio/actions/workflows/web.yml)
 - [IIS / Plesk deployment guide](docs/WEB-DEPLOYMENT.md)
@@ -103,7 +103,7 @@ Deploy **only the contents of the publish directory**. IIS requires the .NET 10 
 ## Documentation
 
 - [Web deployment guide](docs/WEB-DEPLOYMENT.md)
-- [Desktop prototype user guide](docs/USER-GUIDE.md)
+- [Web user guide](docs/USER-GUIDE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Release acceptance checklist](docs/RELEASE-ACCEPTANCE.md)
 - [Changelog](CHANGELOG.md)
@@ -116,6 +116,10 @@ Use [GitHub Issues](https://github.com/gokmenbulut/MoldStudio/issues) to report 
 ## License
 
 MoldStudio is intended to remain free for everyone. Source is publicly visible, but a redistribution license has not yet been selected by the project owner. Public access alone does not grant general permission to redistribute or modify source code. Third-party dependencies retain their respective licenses.
+
+## Live deployment verification
+
+The maintainer verified `/api/status` and `/health` on the public IIS deployment of v0.14.0-dev. This verifies the host and version, not physical casting or every browser feature.
 
 ## Documentation policy
 

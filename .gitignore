@@ -1,22 +1,13 @@
-.venv/
-__pycache__/
-.pytest_cache/
-output/
-*.pyc
-
 web/node_modules/
 web/dist/
 web/test-results/
 web/playwright-report/
-
-# Generated MVC frontend and .NET outputs
 server/**/bin/
 server/**/obj/
 server/MoldStudio.Web/wwwroot/studio/
 server/MoldStudio.Web/Views/Home/Index.cshtml
 publish/
-.vs/
-*.user
-
 publish-stage-*/
 publish-backup-*/
+.vs/
+*.user

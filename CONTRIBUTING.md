@@ -1,23 +1,19 @@
 # Contributing to MoldStudio
 
-Thank you for helping improve a free tool for makers.
-
-## Report issues
-
-Use the repository's issue templates. Provide OS/version, MoldStudio commit, reproducible steps and expected/actual results. Attach only models or artwork that you have permission to share. Do not include private file paths, personal data or proprietary designs in public reports.
+Report reproducible issues with version, browser/OS, steps and expected/actual results. Share only models you have permission to publish.
 
 ## Development
+The maintainer works on main. Discuss proposed changes before submitting code. The source redistribution license is pending; public visibility alone does not grant redistribution rights.
 
-The project maintainer currently develops directly on the `main` branch. Discuss proposed changes in an issue before submitting code. The source redistribution license is pending; please do not assume public repository access grants a general license or accept third-party code without checking its terms.
-
-Run:
+Use Node.js 22 and .NET 10 SDK:
 ```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
+cd web
+npm install
+npm test
+npm run build:mvc
+cd ..
+dotnet publish server/MoldStudio.Web -c Release -o publish --no-self-contained
 ```
+For local Windows acceptance use `powershell -NoProfile -File .\scripts\Prepare-Publish.ps1 -BrowserTests`. Keep source models local, preserve original meshes, reject invalid solid computations, and label experimental outputs. Update README, changelog and relevant guides in the same commit.
 
-On Linux with Xvfb installed, run `xvfb-run -a python app.py --smoke`. Keep geometry tests separate from manual/physical acceptance. Preserve input models, reject invalid solid computations, and label approximate or experimental outputs clearly.
-
-## Conduct
-
-Keep discussion respectful, constructive and focused on reproducible problems. Do not share confidential information or copyrighted assets without permission.
+Keep discussion respectful and avoid confidential or copyrighted material without permission.
