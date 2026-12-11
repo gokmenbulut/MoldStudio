@@ -1,6 +1,7 @@
 import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
-import {inspect,settings,transform,toSolid,generateBox,negative} from './geometry.js';
+import {inspect,settings,transform,toSolid,generateBox,negative,expandMesh} from './geometry.js';
+import {supportedCore} from './supported-core.js';
 import {repairMesh} from './repair.js';
 let kernel;
 async function getKernel(){if(!kernel)kernel=Module({locateFile:()=>wasmUrl}).then(w=>{w.setup();return w;});return kernel;}
@@ -8,7 +9,12 @@ self.onmessage=async({data})=>{
   const {id,action,raw,input}=data;
   try{
     let result;
-    if(action==='inspect'){result={report:inspect(raw)};}
+    if(action==='sampleJar'){
+      const w=await getKernel(),owned=[],own=x=>(owned.push(x),x);
+      try{const outer=own(w.Manifold.cube([60,60,70],true)),hole=own(own(w.Manifold.cylinder(70,23,23,96)).translate([0,0,-29]));const jar=own(outer.subtract(hole));result={positions:expandMesh(jar.getMesh())};}
+      finally{for(const x of owned.reverse())x.delete();}
+    }
+    else if(action==='inspect'){result={report:inspect(raw)};}
     else if(action==='repair'){result=repairMesh(raw,input.tolerance);if(result.report.after.closed){let solid;try{solid=toSolid(await getKernel(),result.positions);result.report.kernelValidated=true;}catch(e){result.report.kernelValidated=false;result.report.kernelError=String(e?.message||e);}finally{solid?.delete();}}else result.report.kernelValidated=false;}
     else{
       const s=settings(input);
@@ -21,7 +27,8 @@ self.onmessage=async({data})=>{
           try{volume=solid.volume()/1000;}finally{solid.delete();}
         }
         result=generateBox(raw,s,volume);
-      }else result=negative(await getKernel(),raw,s);
+      }else if(s.mode==='core')result=supportedCore(await getKernel(),raw,s);
+      else result=negative(await getKernel(),raw,s);
     }
     const transfer=result.parts?[result.master.buffer,...result.parts.map(p=>p.positions.buffer)]:result.positions?[result.positions.buffer]:[];
     self.postMessage({id,ok:true,result},transfer);

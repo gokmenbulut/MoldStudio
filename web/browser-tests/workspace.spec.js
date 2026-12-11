@@ -94,3 +94,20 @@ test('local project round trip restores units, mold settings and repair candidat
  await expect(page.locator('#status')).toContainText('Project could not be opened');
  await expect(page.locator('#modelinfo')).toContainText('Sample master.stl');
 });
+
+test('supported hollow vessel sample generates registered outer and core bridge',async({page})=>{
+ await page.goto('/');
+ await page.locator('#sampleJar').click();
+ await expect(page.locator('#mode')).toHaveValue('core',{timeout:30000});
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:45000});
+ await expect(page.getByRole('button',{name:'Download supported-outer-negative.stl'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download supported-core-bridge.stl'})).toBeVisible();
+ await expect(page.locator('#report')).toContainText('Bridge gap');
+ await page.locator('#explode').uncheck();
+ await page.locator('#showMaster').check();
+ await page.locator('#sectionEnabled').check();
+ await page.locator('#sectionAxis').selectOption('y');
+ await page.screenshot({path:'test-results/moldstudio-supported-core.png'});
+});

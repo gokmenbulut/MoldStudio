@@ -13,7 +13,8 @@ MoldStudio is a free browser-only mold design application. The goal is reliable 
 ## Mold geometry
 - [x] Rectangular, round and convex casting boxes.
 - [x] Experimental open-face and split negatives, pins, pour and optional vent.
-- [ ] Separate supported core tooling for hollow vessels.
+- [x] Experimental supported direct negative for a single open-mouth vessel.
+- [ ] Two-stage flexible silicone tooling and physical core fixture validation.
 - [ ] Removable casting boxes and locking features.
 - [ ] Release/undercut analysis, material optimization and multiple masters.
 - [ ] Physical print and casting validation.

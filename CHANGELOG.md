@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.16.0-dev
+- Experimental supported single-cavity vessel negative: integral raised core bridge, seating feet, pins and clearance sockets.
+- Reject ambiguous cavities, inadequate stem/foot seating and assembled solid intersections.
+- Built-in hollow vessel sample, assembled section inspection and regression tests.
+
 ## 0.15.0-dev
 - Pin SDK selection to .NET 10 via global.json and verify the selected SDK before publishing.
 - Serialize browser acceptance and allow a 20-second default assertion timeout to reduce Windows software-rendering contention.

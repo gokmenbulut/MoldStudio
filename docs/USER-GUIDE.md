@@ -17,3 +17,6 @@ Download individual binary STL parts and the JSON report. Reimport the parts int
 
 ## Save and resume a project
 Use Save project to download a `.moldstudio` file containing the original source coordinates, optional repair candidate, source units and all mold settings. Open project restores those inputs, checks topology again and lets you regenerate the mold. The project does not store generated mold meshes or camera state. It contains the source geometry, so share it only if you have permission to share the model. Invalid files are rejected before replacing the current scene.
+
+## Supported vessel core (experimental)
+Orient a closed single-cavity vessel upright with the mouth at the top. Select Supported vessel core or try the hollow vessel sample. Side margin controls the rectangular stock; bridge thickness and gap control the raised crossbar; pin radius also controls the centered stem. The core/bridge and outer negative are two separate STL files in assembly coordinates. Uncheck Separate parts and use section view to check seating, wall clearance and pouring access. Geometry is a direct negative prototype, not a two-stage silicone mold system. Verify physical release, fit, strength and material compatibility before use.

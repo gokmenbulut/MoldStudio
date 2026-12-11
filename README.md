@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.15.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.16.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Why MoldStudio?
 
@@ -38,7 +38,8 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 | Binary STL export and JSON material report | Available |
 | Local `.moldstudio` project save/open, source and repair candidate | Available |
 | ASP.NET Core MVC host, status endpoint and health check | Available |
-| Automatic core support, advanced repair, automatic vent placement | Planned |
+| Supported single-cavity vessel negative with integral bridge and registration pins | Experimental |
+| Two-stage flexible silicone tooling, advanced repair, automatic vent placement | Planned |
 | Optional accounts, cloud project persistence and database | Future; not required for local workflows |
 
 MoldStudio is a browser-only product. Project files are local binary documents containing master triangle coordinates, an optional repair candidate and mold settings. Reopen and regenerate outputs; generated mold meshes are not stored.
@@ -131,3 +132,7 @@ Keep this English README, CHANGELOG.md and relevant documentation synchronized w
 ---
 
 Developed by **Vita Gratia** · Local-first · Made for the maker community
+
+### Supported vessel core (experimental)
+
+Import an upright, closed, single open-mouth vessel or use the hollow vessel sample. Generate the rectangular outer negative and the core with integral raised bridge and matching registration pins. The generator rejects ambiguous cavities, inadequate bridge seating, socket breakout and solid overlap. It produces direct negative geometry only; flexible silicone tooling, release and physical fit are not yet validated.
