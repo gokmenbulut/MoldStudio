@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.18.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.19.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -36,6 +36,7 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Mesh topology diagnostics and conservative repair, restore original | Available |
 | Color-coded defect edge overlay (open, non-manifold, winding) | Available; visual only |
 | Rectangular, round and convex-outline silicone casting boxes | Available |
+| 3D-adapted tooling, two shell halves, base, inlet and silicone reference | Experimental; closed flat-based masters up to 1,200 triangles |
 | Silicone material estimates for validated solid masters | Available |
 | Box-only generation for open STL, without volume estimate | Available |
 | Open-face negative and separate interior components | Experimental |
@@ -142,3 +143,7 @@ Developed by **Vita Gratia** · Local-first · Made for the maker community
 ### Supported vessel core (experimental)
 
 Import an upright, closed, single open-mouth vessel or use the hollow vessel sample. Generate the rectangular outer negative and the core with integral raised bridge and matching registration pins. The generator rejects ambiguous cavities, inadequate bridge seating, socket breakout and solid overlap. It produces direct negative geometry only; flexible silicone tooling, release and physical fit are not yet validated.
+
+### Experimental 3D-adapted tooling
+
+Uses a conservative faceted-ball Minkowski dilation, clipped at the flat master base. The shell follows the master in all three dimensions; the report gives the kernel reach bound and body-volume comparison against a rectangular box with the same nominal side/top margin. Exports two shell halves, a separate base and a clearly marked silicone reference mesh. The seam has no integrated closure or seal yet; manually clamp/seal and test. One vertical inlet, no automatic vent/release analysis. The current bounded algorithm rejects open or dense masters rather than silently simplifying them. The sample is synthetic, not a production-accepted mold.

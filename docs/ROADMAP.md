@@ -16,6 +16,8 @@ The next implementation target is the [adapted silicone box system](MOLD-SYSTEM-
 - [ ] Measurement tools and section contours.
 
 ## Mold geometry
+- [x] Experimental bounded 3D-adapted tooling: split shell, separate base, inlet and silicone reference.
+- [ ] Scale adapted geometry to dense models; integrated closure, seals, vents and physical acceptance.
 - [x] Rectangular, round and convex casting boxes.
 - [x] Experimental open-face and split negatives, pins, pour and optional vent.
 - [x] Experimental supported direct negative for a single open-mouth vessel.

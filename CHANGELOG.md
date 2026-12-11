@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.19.0-dev
+- Experimental three-dimensional adapted silicone tooling via bounded faceted-ball dilation; two shell halves, separate base and silicone reference with inlet.
+- Report kernel approximation, silicone body volume and comparable rectangular-box volume; separate reference from printable tool roles.
+- Add stepped master sample, geometry and browser regression; worker time budget.
+- Closed flat-based masters only, maximum 1,200 triangles. Closure, sealing, vents and physical release pending.
+
 ## 0.18.0-dev
 - Document the physical mold-system design baseline, adapted tooling priority, hollow-vessel silicone workflow and physical acceptance gates. Documentation only; no new geometry feature claimed.
 - Draw the viewport only when scene or camera state changes to reduce idle GPU/CPU load; preserve orbit damping.

@@ -1,0 +1,89 @@
+import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
+
+// A conservative 3D dilation by a circumscribed, faceted ball. Unlike a
+// silhouette extrusion, it varies in X/Y/Z. The polyhedral error is reported.
+// Deliberately bounded experimental implementation for simple closed masters.
+export const maxAdaptedTriangles=1200;
+export function adaptedSample(w){
+ const a=w.Manifold.cube([60,35,18]),b=w.Manifold.cube([24,35,36]),c=b.translate([0,0,17]),m=a.add(c);
+ try{return expandMesh(m.getMesh());}finally{[m,c,b,a].forEach(x=>x.delete());}
+}
+function ballBounds(p){
+ let inner=Infinity,outer=0;
+ for(let i=0;i<p.length;i+=9){
+   const a=p.subarray(i,i+3),b=p.subarray(i+3,i+6),c=p.subarray(i+6,i+9);
+   const u=b.map((x,k)=>x-a[k]),v=c.map((x,k)=>x-a[k]);
+   const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+   const l=Math.hypot(...n);if(l>0)inner=Math.min(inner,Math.abs(n.reduce((s,x,k)=>s+x*a[k],0))/l);
+   outer=Math.max(outer,Math.hypot(...a),Math.hypot(...b),Math.hypot(...c));
+ }
+ if(!(inner>0)||!Number.isFinite(outer))throw Error('Invalid offset kernel.');
+ return {inner,outer};
+}
+export function adaptedBox(w,raw,input){
+ const s=settings(input);
+ if(s.mode!=='adapted'||s.envelope)throw Error('Adapted tooling requires a closed master.');
+ const master=transform(raw,s),q=inspect(master),b=bounds(master);
+ if(!q.closed)throw Error('Adapted tooling requires a closed STL. Repair the master first; open-STL box-only is not an adapted mold.');
+ if(q.triangles>maxAdaptedTriangles)throw Error('Experimental adapted mode currently supports up to '+maxAdaptedTriangles+' triangles. Use a validated simplified model; original is not changed.');
+ if(s.bottom!==0)throw Error('Adapted tooling requires the master seated on the base (bottom gap 0).');
+ if(s.pourRadius>s.clearance/2)throw Error('Pour radius must be at most half the silicone margin.');
+ if(s.wall<.5||s.clearance<1||s.floor<.5)throw Error('Use margin >= 1 mm and wall/base >= 0.5 mm.');
+ // Require a genuine planar opening interface, not a single contact vertex.
+ let seatArea=0;const eps=Math.max(1e-5,b.size[2]*1e-6);
+ for(let i=0;i<master.length;i+=9)if([2,5,8].every(k=>Math.abs(master[i+k])<=eps)){
+   seatArea+=Math.abs((master[i+3]-master[i])*(master[i+7]-master[i+1])-(master[i+4]-master[i+1])*(master[i+6]-master[i]))/2;
+ }
+ if(seatArea<1)throw Error('Orient a flat master base against Z=0 (at least 1 mm² planar contact). No automatic trimming is performed.');
+ const owned=[],own=x=>(owned.push(x),x);
+ try{
+   const M=w.Manifold,m=own(toSolid(w,master));
+   const one=(solid,label)=>{const a=solid.decompose().map(own);if(a.length!==1||solid.isEmpty())throw Error(label+' must be one connected solid.');};
+   one(m,'Master');
+   const kernel=own(M.sphere(1,8)),kb=ballBounds(expandMesh(kernel.getMesh()));
+   const radiusFactor=(1+1e-6)/kb.inner,ratio=kb.outer*radiusFactor;
+   const innerBall=own(M.sphere(s.clearance*radiusFactor,8)),outerBall=own(M.sphere((s.clearance+s.wall)*radiusFactor,8));
+   if(typeof m.minkowskiSum!=='function')throw Error('The geometry kernel does not expose 3D dilation.');
+   const limit=(s.clearance+s.wall)*ratio+2;
+   const block=(a,z)=>own(own(M.cube(z.map((x,k)=>x-a[k]))).translate(a));
+   const clip=block([b.lo[0]-limit,b.lo[1]-limit,0],[b.hi[0]+limit,b.hi[1]+limit,b.hi[2]+limit]);
+   const inner=own(own(m.minkowskiSum(innerBall)).intersect(clip));
+   const outer=own(own(m.minkowskiSum(outerBall)).intersect(clip));
+   one(inner,'Silicone domain');one(outer,'Tool envelope');
+   const tol=Math.max(.001,m.volume()*1e-7);
+   const missing=own(m.subtract(inner)),uncontained=own(inner.subtract(outer));
+   if(missing.volume()>tol||uncontained.volume()>tol)throw Error('Offset containment check failed.');
+   const body=own(inner.subtract(m));one(body,'Silicone cavity');
+   const ob=outer.boundingBox(),h=b.hi[2];
+   // Auto-place inlet above highest master vertex. It starts above the master,
+   // so it does not cut the product; access is vertical and externally open.
+   let x=0,y=0;
+   for(let i=0;i<master.length;i+=3)if(master[i+2]>=h-eps){x=master[i];y=master[i+1];break;}
+   const z0=h+s.clearance*.25;
+   const gate=own(own(M.cylinder(ob.max[2]+2-z0,s.pourRadius,s.pourRadius,32)).translate([x,y,z0]));
+   const contact=own(gate.intersect(body));
+   if(contact.volume()<=.001)throw Error('Automatic pour inlet does not contact the silicone cavity.');
+   const ungated=own(outer.subtract(inner));
+   const gateVolume=own(ungated.intersect(gate));
+   if(gateVolume.volume()<=.001)throw Error('Automatic inlet does not cut the tool wall.');
+   const shell=own(ungated.subtract(gate));
+   const silicone=own(body.add(gateVolume));one(silicone,'Silicone with inlet');
+   // The straight seam is nominally gap-free. No fastening or seal is claimed.
+   const lo=ob.min.map((x,k)=>k===2?-.1:x-1),hi=ob.max.map(x=>x+1);
+   const left=own(shell.intersect(block(lo,[0,hi[1],hi[2]])));
+   const right=own(shell.intersect(block([0,lo[1],lo[2]],hi)));
+   one(left,'Left shell');one(right,'Right shell');
+   if(Math.abs(left.volume()+right.volume()-shell.volume())>Math.max(tol,shell.volume()*1e-6))throw Error('Shell split lost material.');
+   const pad=Math.max(3,s.wall);
+   const base=block([ob.min[0]-pad,ob.min[1]-pad,-s.floor],[ob.max[0]+pad,ob.max[1]+pad,0]);
+   const extract=(name,solid,role='tool')=>{
+     const positions=expandMesh(solid.getMesh()),quality=inspect(positions);
+     if(!quality.closed)throw Error(name+' failed closed-mesh export validation.');
+     return {name,positions,role,volumeMl:solid.volume()/1000};
+   };
+   const output=[extract('adapted-shell-left',left),extract('adapted-shell-right',right),extract('adapted-base',base),extract('silicone-reference',silicone,'reference')];
+   const boxMl=((b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*(b.size[2]+s.clearance)-m.volume())/1000;
+   const bodyMl=body.volume()/1000,volume=silicone.volume()/1000;
+   return {master,parts:output,report:{type:'3D-adapted silicone tooling (experimental)',model:q,dimensions:[ob.max[0]-ob.min[0]+2*pad,ob.max[1]-ob.min[1]+2*pad,ob.max[2]+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl:volume,siliconeGrams:volume*s.density,castingMl:m.volume()/1000,adapted:{kernel:'circumscribed faceted ball (8 segments)',nominalMargin:s.clearance,kernelMaxReach:s.clearance*ratio,kernelMaxExcess:s.clearance*(ratio-1),wallOffset:s.wall,baseContactMm2:seatArea,bodyMl,baselineBoxMl:boxMl,savingsPercent:(1-bodyMl/boxMl)*100,inlet:{x,y,radius:s.pourRadius},split:'X=0',printParts:3,referenceParts:1},warning:'Experimental 3D offset tooling, NOT a validated production mold. Nominal offset excludes the flat opening; faceted kernel may add material. Three printable parts plus a separate silicone reference (do not print as tooling). Seam has no integrated fasteners, seal or clearance; clamp and seal manually and test for leaks. Single inlet only; vents, release, undercuts, physical fit and material compatibility not validated. Actual silicone waste excluded.'}};
+ }finally{for(const x of owned.reverse())x.delete();}
+}

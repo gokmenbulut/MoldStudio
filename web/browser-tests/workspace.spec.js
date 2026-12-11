@@ -128,3 +128,25 @@ test('open STL defect overlay displays boundaries and is reset on import',async(
  await expect(page.locator('#status')).toContainText('Model loaded');
  await expect(page.locator('#showDefects')).toHaveText('Show mesh defects');
 });
+
+test('3D adapted tooling sample shows separate printable parts and silicone reference',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/');
+ await page.locator('#sampleAdapted').click();
+ await expect(page.locator('#mode')).toHaveValue('adapted',{timeout:30000});
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#clearance').fill('5');
+ await page.locator('#wall').fill('2');
+ await page.locator('#pourRadius').fill('2');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ for(const name of ['adapted-shell-left','adapted-shell-right','adapted-base'])await expect(page.getByRole('button',{name:'Download '+name+'.stl',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download silicone-reference.stl (reference only)'})).toBeVisible();
+ await expect(page.locator('#report')).toContainText('Body volume saving');
+ await page.screenshot({path:'test-results/moldstudio-adapted-assembly.png'});
+ await page.locator('#partSelect').selectOption('3');
+ await page.locator('#showMaster').uncheck();
+ await page.locator('#transparent').uncheck();
+ await page.locator('#fit').click();
+ await page.screenshot({path:'test-results/moldstudio-adapted-silicone.png'});
+});

@@ -7,7 +7,7 @@ export function settings(input={}){
   }
   for(const k of ['bottom','top','ventRadius'])if(!Number.isFinite(s[k])||s[k]<0)throw Error(k+' must be nonnegative.');
   for(const k of ['rx','ry','rz','pourX','pourY','ventX','ventY'])if(!Number.isFinite(s[k]))throw Error('Invalid '+k);
-  if(!['rect','round','hull'].includes(s.shape)||!['box','open','split','core'].includes(s.mode))throw Error('Unknown mold type.');
+  if(!['rect','round','hull'].includes(s.shape)||!['box','open','split','core','adapted'].includes(s.mode))throw Error('Unknown mold type.');
   if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
   return s;
 }

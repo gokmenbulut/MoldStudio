@@ -1,6 +1,7 @@
 import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import {inspect,settings,transform,toSolid,generateBox,negative,expandMesh} from './geometry.js';
+import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
 import {repairMesh} from './repair.js';
@@ -10,7 +11,8 @@ self.onmessage=async({data})=>{
   const {id,action,raw,input}=data;
   try{
     let result;
-    if(action==='sampleJar'){
+    if(action==='sampleAdapted'){result={positions:adaptedSample(await getKernel())};}
+    else if(action==='sampleJar'){
       const w=await getKernel(),owned=[],own=x=>(owned.push(x),x);
       try{const outer=own(w.Manifold.cube([60,60,70],true)),hole=own(own(w.Manifold.cylinder(70,23,23,96)).translate([0,0,-29]));const jar=own(outer.subtract(hole));result={positions:expandMesh(jar.getMesh())};}
       finally{for(const x of owned.reverse())x.delete();}
@@ -30,6 +32,7 @@ self.onmessage=async({data})=>{
         }
         result=generateBox(raw,s,volume);
       }else if(s.mode==='core')result=supportedCore(await getKernel(),raw,s);
+      else if(s.mode==='adapted')result=adaptedBox(await getKernel(),raw,s);
       else result=negative(await getKernel(),raw,s);
     }
     const transfer=result.parts?[result.master.buffer,...result.parts.map(p=>p.positions.buffer)]:result.positions?[result.positions.buffer]:result.lines?Object.values(result.lines).map(p=>p.buffer):[];
