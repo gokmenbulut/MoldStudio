@@ -6,3 +6,5 @@
 .workspace{grid-template-rows:auto auto minmax(400px,1fr) auto auto}.inspection-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:8px 12px;background:#f8fafb;font-size:12px}.inspection-tools label{display:flex;align-items:center;gap:5px}.inspection-tools select{border:1px solid #cddbe1;background:#fff;border-radius:4px;padding:4px;color:#243746}.inspection-tools input[type=range]{width:105px;accent-color:var(--teal)}.inspection-tools output{min-width:82px;font-variant-numeric:tabular-nums}.inspection-note{color:#71838d;margin-left:auto;font-size:11px}@media(max-width:850px){.workspace{grid-template-rows:auto auto 400px auto auto}.inspection-note{margin-left:0}}
 
 .project-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.project-actions button{font-size:12px;padding:8px 5px}
+
+.unit-panel{border:1px solid #d5e0e5;border-radius:8px;padding:8px 10px;margin:12px 0;background:#f6fafb}.unit-panel.unit-pending{border-color:#e1b45e;background:#fff9ed}.unit-panel #sizeinfo{font-weight:650;font-size:12px;color:#294a55}.unit-panel.unit-pending #sizeinfo{color:#87550e}.unit-panel p{margin:4px 0}

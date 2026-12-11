@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.18.0-dev
+- Require explicit source units for newly imported STL files; prevent silent millimetre assumptions during generation and project saving.
+- Remember confirmed units locally by SHA-256 of exact file contents; no source mesh or filename stored for this preference.
+- Place physical dimensions and source unit next to generation controls.
+- Regression tests reproduce the 7.5 × 7.5 × 7 source-unit case as a 101 × 101 × 83 mm box when confirmed as centimetres.
+
 ## 0.17.0-dev
 - Color-coded visual diagnostics for boundary, non-manifold and winding edges on the displayed master.
 - Full defect counts with a bounded 50,000-edge overlay per category; no alteration to geometry.

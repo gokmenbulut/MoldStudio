@@ -23,3 +23,6 @@ Orient a closed single-cavity vessel upright with the mouth at the top. Select S
 
 ## Locate STL defects
 Select Show mesh defects in Mesh health & repair. Red lines mark open edges, orange marks non-manifold edges, purple marks inconsistent winding. The overlay displays up to 50,000 edges per category while reporting full counts. Lines remain visible through the model to aid diagnosis and follow the section plane. This is diagnostic only; it does not fill holes or fix topology. Hide the overlay or import a new model to clear it.
+
+## Source unit confirmation
+An imported STL is unconfirmed until you select its source unit. The raw preview assumes millimetres for visualization only. The physical-size panel beside Generate mold displays the converted dimensions. For a 7.5 × 7.5 × 7 source intended as centimetres, choose cm to get 75 × 75 × 70 mm. With default 10 mm side clearance, 3 mm wall and floor, and 10 mm top gap, the rectangular box is 101 × 101 × 83 mm. On supported secure origins, confirmed units are remembered in local browser storage keyed by a SHA-256 fingerprint of the exact file; no STL contents or filename are stored for that preference. Different content requires a new confirmation. Built-in samples and saved projects have explicit units already.

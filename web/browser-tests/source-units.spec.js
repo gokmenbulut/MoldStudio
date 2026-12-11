@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test';
+import * as THREE from 'three';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+const fixture=x=>{
+ const g=new THREE.BoxGeometry(x,7.5,7),m=new THREE.Mesh(g),data=new STLExporter().parse(m,{binary:true});
+ g.dispose();m.material.dispose();return Buffer.from(data.buffer,data.byteOffset,data.byteLength);
+};
+test('imported STL requires explicit units and remembers exact file after reload',async({page})=>{
+ await page.goto('/');
+ const input=()=>page.locator('#file');
+ const bytes=fixture(7.5),upload=buffer=>input().setInputFiles({name:'fixture.stl',mimeType:'model/stl',buffer});
+ await upload(bytes);
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await expect(page.locator('#unit')).toHaveValue('');
+ await expect(page.locator('#generate')).toBeDisabled();
+ await expect(page.locator('#saveProject')).toBeDisabled();
+ await expect(page.locator('#sizeinfo')).toContainText('Unconfirmed preview');
+ await page.locator('#unit').selectOption('cm');
+ await expect(page.locator('#sizeinfo')).toContainText('75.00 × 75.00 × 70.00 mm');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:45000});
+ await expect(page.locator('#report')).toContainText('101.00 × 101.00 × 83.00 mm');
+ await page.reload();await upload(bytes);
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await expect(page.locator('#unit')).toHaveValue('cm');
+ await expect(page.locator('#generate')).toBeEnabled();
+ await upload(fixture(8));
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await expect(page.locator('#unit')).toHaveValue('');
+ await expect(page.locator('#generate')).toBeDisabled();
+});

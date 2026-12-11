@@ -5,7 +5,7 @@ MoldStudio is a free browser-only mold design application. The goal is reliable 
 ## Platform and import
 - [x] ASP.NET Core MVC, Three.js and Manifold WASM.
 - [x] IIS publish pipeline; live status and health verified for v0.14.0-dev.
-- [x] ASCII/binary STL, explicit units and basic mesh repair.
+- [x] ASCII/binary STL, explicit unit confirmation with local per-file preference and basic mesh repair.
 - [x] GPU viewport, visual section clipping and generated-part isolation.
 - [x] Color-coded mesh defect edge visualization.
 - [ ] Advanced repair, source-component isolation and real-world STL regression fixtures.

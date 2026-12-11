@@ -4,12 +4,16 @@ import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {STLExporter} from 'three/addons/exporters/STLExporter.js';
 import {defaults,bounds,settings,transform} from './geometry.js';
 import {unitFactor} from './repair.js';
+import {fileUnitKey,readUnit,saveUnit,requireUnit,sourceUnits} from './source-units.js';
 import {sectionPlane} from './section.js';
 import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
 import './style.css';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
 let defectOverlay=[];
+let currentUnitKey=null;
+const unitStorage=()=>{try{return window.localStorage;}catch{return null;}};
+const unitConfirmed=()=>sourceUnits.includes($('unit').value);
 let original=null,quality=null,originalQuality=null,repairReport=null;
 let raw=null,sourceName='',generated=null,request=0,worker=null,master=null,molds=[],busy=false;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf0f3);
@@ -31,9 +35,9 @@ const field=(parent,key,label,step='1')=>{const l=document.createElement('label'
 for(const [k,l,t] of [['clearance','Silicone / side margin','0.5'],['wall','Printed wall','0.5'],['floor','Base thickness','0.5'],['bottom','Bottom gap','0.5'],['top','Top gap','0.5'],['density','Silicone density (g/ml)','0.05']])field('fields',k,l,t);
 for(const [k,l,t] of [['scale','Scale multiplier','0.1'],['rx','Rotate X (°)','5'],['ry','Rotate Y (°)','5'],['rz','Rotate Z (°)','5']])field('transforms',k,l,t);
 for(const [k,l,t] of [['split','Split height (0–1)','0.05'],['pinRadius','Pin radius','0.5'],['pinHeight','Pin height','0.5'],['pinFit','Pin clearance','0.1'],['pourRadius','Pour radius','0.5'],['pourX','Pour X','1'],['pourY','Pour Y','1'],['ventRadius','Vent radius (0 = off)','0.5'],['ventX','Vent X','1'],['ventY','Vent Y','1']])field('splitfields',k,l,t);
-function values(effective=true){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}if(effective)s.scale=unitFactor($('unit').value,s.scale);if(s.mode!=='box'){s.envelope=false;s.shape='rect';}return settings(s);}
+function values(effective=true,preview=false){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}const unit=preview?($('unit').value||'mm'):requireUnit($('unit').value);if(effective)s.scale=unitFactor(unit,s.scale);if(s.mode!=='box'){s.envelope=false;s.shape='rect';}return settings(s);}
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
-function lock(on){busy=on;$('generate').disabled=on||!raw;$('apply').disabled=on||!raw;$('sample').disabled=on;$('sampleJar').disabled=on;$('showDefects').disabled=on||!raw;$('saveProject').disabled=on||!raw;$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; for(const id of ['repair','restore','downloadRepair'])$(id).disabled=on||!raw;if(!on)modeUI();}
+function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('showDefects').disabled=on||!raw;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();}
 function clearDefects(){for(const line of defectOverlay)remove(line);defectOverlay=[];$('defectInfo').textContent='';$('showDefects').textContent='Show mesh defects';}
 function remove(mesh){if(!mesh)return;scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
 function clearMolds(){for(const mesh of molds)remove(mesh);molds=[];generated=null;resetPartSelector();updateSection();$('exports').replaceChildren();$('report').textContent='Generate a mold to inspect dimensions and material estimates.';}
@@ -82,24 +86,27 @@ function showQuality(){
 function showSize(){
   if(!raw)return;
   try{
-    const p=transform(raw,{...values(),mode:'open'});
-    $('sizeinfo').textContent='Physical size: '+mm(bounds(p).size)+'. Confirm source unit before generating.';
+    const p=transform(raw,{...values(true,true),mode:'open'});
+    $('sizeinfo').textContent=unitConfirmed()?'Physical size: '+mm(bounds(p).size)+' · Source unit: '+$('unit').value:'Unconfirmed preview: '+mm(bounds(p).size)+' if source is mm. Choose the actual STL unit.';
+    $('unitPanel').classList.toggle('unit-pending',!unitConfirmed());
   }catch(e){$('sizeinfo').textContent=e.message;}
 }
 function refreshModel(){
-  clearMolds();$('showMaster').checked=true;showModel(transform(raw,{...values(),mode:'open'}));fit();showQuality();
+  clearMolds();$('showMaster').checked=true;showModel(transform(raw,{...values(true,true),mode:'open'}));fit();showQuality();
 }
-async function openBuffer(buffer,name){
-  lock(true);message('Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;
+async function openBuffer(buffer,name,knownUnit=''){
+  lock(true);message('Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;currentUnitKey=null;
   clearDefects();remove(master);master=null;updateSection();$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
-  $('unit').value='mm';$('scale').value='1';for(const k of ['rx','ry','rz'])$(k).value='0';$('envelope').checked=false;
+  $('unit').value='';$('sizeinfo').textContent='Choose source unit after importing.';$('unitPanel').classList.add('unit-pending');$('scale').value='1';for(const k of ['rx','ry','rz'])$(k).value='0';$('envelope').checked=false;
   try{
     if(buffer.byteLength>100_000_000)throw Error('STL exceeds 100 MB.');
     const g=loader.parse(buffer);const p=new Float32Array(g.attributes.position.array);g.dispose();bounds(p);
-    raw=p;original=p;sourceName=name;$('showMaster').checked=true;showModel(transform(raw,{...defaults,mode:'open'}));fit();
+    currentUnitKey=knownUnit?null:await fileUnitKey(buffer);
+    $('unit').value=knownUnit||readUnit(currentUnitKey,unitStorage());
+    raw=p;original=p;sourceName=name;$('showMaster').checked=true;showModel(transform(raw,{...defaults,scale:unitFactor($('unit').value||'mm'),mode:'open'}));fit();
     message('Model displayed. Checking topology locally…');
     const {report:r}=await task('inspect',raw);quality=r;originalQuality=r;showQuality();
-    message(r.closed?'Model loaded. Confirm the STL source unit, then configure a mold.':'Model displayed. Try mesh repair, or use box-only for a container without a silicone estimate.');
+    message((r.closed?'Model loaded.':'Model displayed. Try mesh repair, or use box-only for a container without a silicone estimate.')+(unitConfirmed()?' Check physical size before generation.':' Select the STL source unit before generation or repair.'));
   }catch(e){message(e.message,true);raw=null;original=null;quality=null;remove(master);master=null;$('empty').hidden=false;$('modelinfo').textContent='No valid model loaded.';$('repairPanel').hidden=true;}
   finally{lock(false);}
 }
@@ -121,7 +128,7 @@ $('showDefects').addEventListener('click',async()=>{
    message('Mesh defect overlay ready. Red/open, orange/non-manifold, purple/winding.');
  }catch(e){clearDefects();message(e.message,true);}finally{lock(false);}
 });
-$('unit').addEventListener('change',()=>{if(!raw)return;try{refreshModel();message('Source unit changed. Confirm physical size; generate again.');}catch(e){message(e.message,true);}});
+$('unit').addEventListener('change',()=>{if(!raw)return;try{refreshModel();saveUnit(currentUnitKey,$('unit').value,unitStorage());message(unitConfirmed()?'Source unit confirmed. Check physical size; generate again.':'Source unit not confirmed. Select a unit before generating.');}catch(e){message(e.message,true);}finally{lock(false);}});
 $('repair').addEventListener('click',async()=>{
   if(!original||busy)return;
   try{
@@ -162,7 +169,7 @@ $('projectFile').addEventListener('change',async e=>{
     const next=project.candidate||project.original;
     const positioned=transform(next,{...project.effective,mode:'open'});
     clearMolds();
-    original=project.original;raw=next;originalQuality=oq;quality=q;sourceName=project.source;
+    original=project.original;raw=next;originalQuality=oq;quality=q;sourceName=project.source;currentUnitKey=null;
     repairReport=project.candidate?{restored:true}:null;
     $('unit').value=project.unit;
     for(const [key,val] of Object.entries(project.settings)){
@@ -178,7 +185,7 @@ $('projectFile').addEventListener('change',async e=>{
 async function fileOpen(file){if(!file||busy)return;if(!file.name.toLowerCase().endsWith('.stl')){message('Choose an STL file.',true);return;}if(file.size>100_000_000){message('STL exceeds 100 MB.',true);return;}try{await openBuffer(await file.arrayBuffer(),file.name);}catch(e){message(e.message,true);}}
 $('file').addEventListener('change',e=>{fileOpen(e.target.files[0]);e.target.value='';});
 const drop=$('drop');drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});for(const n of ['dragenter','dragover'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('drag');});for(const n of ['dragleave','drop'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('drag');});drop.addEventListener('drop',e=>fileOpen(e.dataTransfer.files[0]));
-$('sample').addEventListener('click',async()=>{if(busy)return;const g=new THREE.BoxGeometry(50,40,65),m=new THREE.Mesh(g);const data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample master.stl');});
+$('sample').addEventListener('click',async()=>{if(busy)return;const g=new THREE.BoxGeometry(50,40,65),m=new THREE.Mesh(g);const data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample master.stl','mm');});
 $('sampleJar').addEventListener('click',async()=>{
  if(busy)return;
  lock(true);message('Creating hollow vessel sample…');
@@ -186,12 +193,12 @@ $('sampleJar').addEventListener('click',async()=>{
    const result=await task('sampleJar',null,{});
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(result.positions,3));
    g.computeVertexNormals();const m=new THREE.Mesh(g),data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();
-   await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample hollow vessel.stl');
+   await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample hollow vessel.stl','mm');
    $('mode').value='core';modeUI();
  }catch(e){message(e.message,true);}finally{lock(false);}
 });
 $('apply').addEventListener('click',()=>{try{clearMolds();showModel(transform(raw,{...values(),mode:'open'}));fit();showQuality();message('Orientation applied. Generate the mold.');}catch(e){message(e.message,true);}});
-$('generate').addEventListener('click',async()=>{if(!raw||busy)return;try{const input=values();lock(true);clearMolds();message('Generating mold locally…');generated=await task('generate',raw,input);showModel(generated.master);for(const [i,p] of generated.parts.entries()){const m=meshOf(p.positions,i===0?0x2a9fa6:0x9c9ad0);molds.push(m);scene.add(m);}resetPartSelector();if(input.mode!=='box'){$('showMaster').checked=false;$('transparent').checked=false;}else{$('showMaster').checked=true;$('transparent').checked=true;}$('explode').checked=input.mode!=='box'&&generated.parts.length>1;$('showMold').checked=true;updateVisibility();fit();renderReport(generated.report);for(const p of generated.parts)outputButton('Download '+p.name+'.stl',()=>exportPart(p));outputButton('Download report.json',()=>download('mold-report.json',JSON.stringify({source:sourceName,sourceUnit:$('unit').value,repairCandidate:!!repairReport,settings:input,...generated.report},null,2),'application/json'));message('Mold generated. Inspect and export the STL parts.');}catch(e){message(e.message,true);}finally{lock(false);}});
+$('generate').addEventListener('click',async()=>{if(!raw||busy||!unitConfirmed())return;try{const input=values();lock(true);clearMolds();message('Generating mold locally…');generated=await task('generate',raw,input);showModel(generated.master);for(const [i,p] of generated.parts.entries()){const m=meshOf(p.positions,i===0?0x2a9fa6:0x9c9ad0);molds.push(m);scene.add(m);}resetPartSelector();if(input.mode!=='box'){$('showMaster').checked=false;$('transparent').checked=false;}else{$('showMaster').checked=true;$('transparent').checked=true;}$('explode').checked=input.mode!=='box'&&generated.parts.length>1;$('showMold').checked=true;updateVisibility();fit();renderReport(generated.report);for(const p of generated.parts)outputButton('Download '+p.name+'.stl',()=>exportPart(p));outputButton('Download report.json',()=>download('mold-report.json',JSON.stringify({source:sourceName,sourceUnit:$('unit').value,repairCandidate:!!repairReport,settings:input,...generated.report},null,2),'application/json'));message('Mold generated. Inspect and export the STL parts.');}catch(e){message(e.message,true);}finally{lock(false);}});
 for(const n of ['showMaster','showMold','transparent','explode','partSelect'])$(n).addEventListener('change',updateVisibility);
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>fit(b.dataset.view));$('fit').addEventListener('click',()=>fit());
 $('mode').addEventListener('change',()=>{clearMolds();modeUI();});
