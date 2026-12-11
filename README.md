@@ -202,4 +202,4 @@ Choose Detailed under Morph surface to retain concave projected outlines at succ
 
 The synthetic cross regression measures both envelope volumes and directly probes a concave recess. A 10% minimum improvement is required for that fixture only; the initial 20% test target was not met. No universal savings percentage is promised.
 
-Detailed slab transitions use up to 0.01 mm overlap, recorded as `bandOverlapMm` in the report, to avoid relying on exactly coincident floating-point faces. The overall height is unchanged.
+Detailed slab transitions prefer exact contact. Only if the connected-solid check fails, both envelopes are rebuilt with up to 0.01 mm overlap, recorded as `bandOverlapMm` in the report. All later export checks remain mandatory. The overall height is unchanged.

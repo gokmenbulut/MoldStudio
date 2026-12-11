@@ -3,7 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.27.0-dev
-- Use up to 0.01 mm explicit overlap at detailed slab transitions, report it, and test fractional heights; avoid disconnected floating-point face contacts. Reject invalid outputs.
+- Prefer exact slab contacts; retry with up to 0.01 mm explicit transition overlap only if a connected-solid check fails. Report the actual overlap and test fractional heights. Reject invalid outputs.
 - Add optional concave stepped Morph surface from clipped triangle projections at successive heights, with conservative XY offset and neighboring-band outer allowance.
 - Keep smooth convex mode and previous project defaults; report actual grid and algorithm; reject disconnected cavities and budget excess.
 - Reuse separate base, split shells, optional sliding clips and ZIP workflow. Add concavity, open-source, varying-height and browser regressions.
