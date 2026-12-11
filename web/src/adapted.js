@@ -73,8 +73,22 @@ export function adaptedBox(w,raw,input){
    const shell=own(ungated.subtract(gate));
    const silicone=own(body.add(gateVolume));one(silicone,'Silicone with inlet');
    // The straight seam is nominally gap-free. No fastening or seal is claimed.
-   const [right,left]=shell.splitByPlane([1,0,0],0).map(own);
-   one(left,'Left shell');one(right,'Right shell');
+   const [rightRaw,leftRaw]=shell.splitByPlane([1,0,0],0).map(own);
+   // Exact plane contact can leave a zero-volume numerical fragment.
+   // Remove only negligible-volume split artifacts, never master triangles
+   // or substantive disconnected tool components. Account for all removals.
+   const discarded=[];
+   const splitSolid=(solid,label)=>{
+     const groups=solid.decompose().map(own),real=[];
+     for(const g of groups){
+       const v=g.volume();
+       if(Math.abs(v)<=1e-6){discarded.push({part:label,volumeMm3:v});}
+       else real.push(g);
+     }
+     if(real.length!==1)throw Error(label+' has disconnected nonzero-volume components.');
+     return real[0];
+   };
+   const left=splitSolid(leftRaw,'Left shell'),right=splitSolid(rightRaw,'Right shell');
    if(Math.abs(left.volume()+right.volume()-shell.volume())>Math.max(tol,shell.volume()*1e-6))throw Error('Shell split lost material.');
    const pad=Math.max(3,s.wall);
    const base=block([ob.min[0]-pad,ob.min[1]-pad,-s.floor],[ob.max[0]+pad,ob.max[1]+pad,0]);
@@ -86,6 +100,6 @@ export function adaptedBox(w,raw,input){
    const output=[extract('adapted-shell-left',left),extract('adapted-shell-right',right),extract('adapted-base',base),extract('silicone-reference',silicone,'reference')];
    const boxMl=((b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*(b.size[2]+s.clearance)-m.volume())/1000;
    const bodyMl=body.volume()/1000,volume=silicone.volume()/1000;
-   return {master,parts:output,report:{type:'3D-adapted silicone tooling (experimental)',model:q,dimensions:[ob.max[0]-ob.min[0]+2*pad,ob.max[1]-ob.min[1]+2*pad,ob.max[2]+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl:volume,siliconeGrams:volume*s.density,castingMl:m.volume()/1000,adapted:{kernel:'circumscribed faceted ball (8 segments)',nominalMargin:s.clearance,kernelMaxReach:s.clearance*ratio,kernelMaxExcess:s.clearance*(ratio-1),wallOffset:s.wall,baseContactMm2:seatArea,bodyMl,baselineBoxMl:boxMl,savingsPercent:(1-bodyMl/boxMl)*100,inlet:{x,y,radius:s.pourRadius},split:'X=0',printParts:3,referenceParts:1},warning:'Experimental 3D offset tooling, NOT a validated production mold. Nominal offset excludes the flat opening; faceted kernel may add material. Three printable parts plus a separate silicone reference (do not print as tooling). Seam has no integrated fasteners, seal or clearance; clamp and seal manually and test for leaks. Single inlet only; vents, release, undercuts, physical fit and material compatibility not validated. Actual silicone waste excluded.'}};
+   return {master,parts:output,report:{type:'3D-adapted silicone tooling (experimental)',model:q,dimensions:[ob.max[0]-ob.min[0]+2*pad,ob.max[1]-ob.min[1]+2*pad,ob.max[2]+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl:volume,siliconeGrams:volume*s.density,castingMl:m.volume()/1000,adapted:{kernel:'circumscribed faceted ball (8 segments)',nominalMargin:s.clearance,kernelMaxReach:s.clearance*ratio,kernelMaxExcess:s.clearance*(ratio-1),wallOffset:s.wall,baseContactMm2:seatArea,bodyMl,baselineBoxMl:boxMl,savingsPercent:(1-bodyMl/boxMl)*100,inlet:{x,y,radius:s.pourRadius},split:'X=0',discardedSplitArtifacts:discarded,printParts:3,referenceParts:1},warning:'Experimental 3D offset tooling, NOT a validated production mold. Nominal offset excludes the flat opening; faceted kernel may add material. Three printable parts plus a separate silicone reference (do not print as tooling). Seam has no integrated fasteners, seal or clearance; clamp and seal manually and test for leaks. Single inlet only; vents, release, undercuts, physical fit and material compatibility not validated. Actual silicone waste excluded.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }
