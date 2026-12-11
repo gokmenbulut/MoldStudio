@@ -227,3 +227,27 @@ test('small hole repair is opt-in and original can be restored',async({page})=>{
  await page.locator('#restore').click();
  await expect(page.locator('#modelinfo')).toContainText('3 boundary');
 });
+
+test('vessel seam hardware toggles invalidate stale exports and persist in a project',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/');
+ await page.locator('#sampleVessel').click();
+ await expect(page.locator('#mode')).toHaveValue('vessel');
+ await page.locator('#vesselMounts').check();await page.locator('#vesselGasket').check();
+ await page.locator('#vesselSeamBolts').check();await page.locator('#vesselSeamGasket').check();
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});
+ await expect(page.locator('#report')).toContainText('Seam fasteners');
+ await expect(page.locator('#report')).toContainText('Vertical gasket grooves');
+ await page.locator('#transparent').uncheck();
+ await page.locator('#showMaster').uncheck();
+ await page.screenshot({path:'test-results/moldstudio-vessel-seam.png'});
+ await page.locator('#vesselSeamBolts').uncheck();
+ await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#vesselSeamBolts').check();
+ const pending=page.waitForEvent('download');await page.locator('#saveProject').click();const saved=await pending;
+ await page.reload();await page.locator('#projectFile').setInputFiles(await saved.path());
+ await expect(page.locator('#status')).toContainText('Project opened');
+ await expect(page.locator('#vesselSeamBolts')).toBeChecked();
+ await expect(page.locator('#vesselSeamGasket')).toBeChecked();
+});

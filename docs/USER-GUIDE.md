@@ -41,3 +41,6 @@ The workflow panel explains when an open or dense master is incompatible with a 
 
 ## Small-hole patch candidate
 After confirming units, enable Patch small convex holes and choose a maximum diameter from 0.05–2 mm. Try mesh repair starts from the original, performs conservative cleanup, then adds faces only across isolated consistently directed, convex near-planar loops of at most 64 vertices. Ambiguous, large and branching openings remain. The original is retained; inspect detail and the topology report, and restore if necessary. Kernel acceptance is not a global self-intersection or physical casting guarantee.
+
+## Vessel seam assembly
+Enable Four transverse seam bolts and Two vertical seam gasket grooves in vessel mode. Both shell halves receive matching X-axis through-bores in external flanges, two heights at each seam end. The left mating face receives two shallow vertical grooves. Use the existing nominal bolt diameter and radial clearance controls. The base footprint accommodates the flanges; incompatible base/seam mounting layouts are rejected. Supply appropriate bolts, washers, nuts and compatible gasket. Inspect the grooves at the base junction; seal and test for leaks before casting. These options do not secure the master, provide a final casting fixture, or establish strength or pressure limits.

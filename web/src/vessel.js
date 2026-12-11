@@ -1,5 +1,6 @@
 import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
 import {scanCavity} from './cavity.js';
+import {vesselSeam} from './vessel-seam.js';
 
 // Upright jar mold-making fixture. Silicone is filled to the rim in two
 // separate regions: outside and inside. The filler is NOT the final negative.
@@ -59,7 +60,9 @@ export function vesselTooling(w,raw,input){
        fasteners.push({x,y,holeDiameter:2*mountR,earHeight:earH,gripLength:s.floor+earH});
      }
    }
-   const extra=s.vesselMounts?earLength:0;
+   const seam=vesselSeam({M,s,left,right,domain,ix,iy,ox,oy,h,own,block,hit,one});
+   left=seam.left;right=seam.right;
+   const extra=Math.max(s.vesselMounts?earLength:0,seam.extra);
    let base=block([-ox-foot-3,-oy-extra-3,-s.floor],[ox+foot+3,oy+extra+3,0]);
    for(const p of fasteners)base=own(base.subtract(cyl(p.x,p.y,-s.floor-1,1,mountR)));
    let gasket=null;
@@ -97,6 +100,6 @@ export function vesselTooling(w,raw,input){
      }
    }
    const bb=base.boundingBox();
-   return {master,parts:output,report:{type:'Vessel silicone filler tooling (experimental)',model:q,dimensions:[bb.max[0]-bb.min[0],bb.max[1]-bb.min[1],bridgeTop+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl:masterMl,vessel:{...f,displacementMl,fillHeightMm:h,grossCapacityMl:domain.volume()/1000,referenceStatus,bridgeGap:s.bridgeGap,pinRadius:s.pinRadius,pinClearance:s.pinFit,baseGap:s.bottom,fasteners,gasket},warning:'Experimental two-region silicone mold-making fixture, not a finished production mold. Fill inside and outside separately to the mouth rim, NOT above it. Keep the raised master securely fixed using separately designed supports; seal and clamp the base and split walls. '+(fasteners.length?'Four matching base bolt holes are provided; supply suitable bolts, washers and nuts. ':'')+(gasket?'A continuous base gasket groove is provided; supply compatible seal material separately. ':'')+' Filler is removable straight upward and leaves a cylindrical recess in the inner silicone. A separately validated alignment/support strategy is required for subsequent product casting. '+(q.closed?'Solid checks performed if accepted by kernel. ':'Open STL: clearance is against observed triangles only; missing surfaces may hide collisions. No net silicone estimate. ')+referenceStatus+' Check actual cavity, print tolerances, physical extraction, sealing and material suitability.'}};
+   return {master,parts:output,report:{type:'Vessel silicone filler tooling (experimental)',model:q,dimensions:[bb.max[0]-bb.min[0],bb.max[1]-bb.min[1],bridgeTop+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl:masterMl,vessel:{...f,displacementMl,fillHeightMm:h,grossCapacityMl:domain.volume()/1000,referenceStatus,bridgeGap:s.bridgeGap,pinRadius:s.pinRadius,pinClearance:s.pinFit,baseGap:s.bottom,fasteners,gasket,seamFasteners:seam.fasteners,seamGrooves:seam.grooves},warning:'Experimental two-region silicone mold-making fixture, not a finished production mold. Fill inside and outside separately to the mouth rim, NOT above it. Keep the raised master securely fixed using separately designed supports; seal and clamp the base and split walls. '+(fasteners.length?'Four matching base bolt holes are provided; supply suitable bolts, washers and nuts. ':'')+(gasket?'A continuous base gasket groove is provided; supply compatible seal material separately. ':'')+(seam.fasteners.length?'Four transverse seam bolt holes join the wall halves; use matching external hardware. ':'')+(seam.grooves.length?'Two vertical seam grooves accept external gasket material; independently seal the junctions with the base and test leakage. ':'')+' Filler is removable straight upward and leaves a cylindrical recess in the inner silicone. A separately validated alignment/support strategy is required for subsequent product casting. '+(q.closed?'Solid checks performed if accepted by kernel. ':'Open STL: clearance is against observed triangles only; missing surfaces may hide collisions. No net silicone estimate. ')+referenceStatus+' Check actual cavity, print tolerances, physical extraction, sealing and material suitability.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }

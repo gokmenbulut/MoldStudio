@@ -2,6 +2,12 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.23.0-dev
+- Optional external vessel seam flanges with four transverse bolt positions and unobstructed bores.
+- Optional two vertical gasket grooves on the left mating face; check cavity containment and groove volume.
+- Integrate with base mounting, report hardware dimensions and reject bolt-foot conflicts. Preserve project compatibility and invalidate stale exports.
+- Automated assembled interference tests; external seals/hardware and physical validation remain required.
+
 ## 0.22.0-dev
 - Opt-in small convex near-planar boundary-loop patching after conservative mesh cleanup, with size and topology limits, patch counts and original restore.
 - Add optional four external vessel base through-bolts, matching plate holes and shallow continuous base gasket groove.

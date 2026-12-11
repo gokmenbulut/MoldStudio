@@ -50,3 +50,34 @@ test('vessel base mounts and gasket are closed with matching unobstructed bores'
  }finally{solids.forEach(x=>x.delete());}
  assert.throws(()=>vesselTooling(w,jar(),{...opts,mountDiameter:12,vesselMounts:true}),/mounting/);
 });
+
+test('vessel seam flanges and grooves coexist with base hardware',()=>{
+ const r=vesselTooling(w,jar(),{...opts,vesselMounts:true,vesselGasket:true,vesselSeamBolts:true,vesselSeamGasket:true});
+ const v=r.report.vessel;
+ assert.equal(v.fasteners.length,4);assert.equal(v.seamFasteners.length,4);assert.equal(v.seamGrooves.length,2);
+ assert.equal(v.seamFasteners[0].holeDiameter,4.5);
+ assert.equal(v.seamGrooves[0].length,75);
+ assert.equal(r.parts.length,6);
+ for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+ const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
+ try{
+   for(let i=0;i<solids.length;i++)for(const b of [...solids.slice(i+1),master]){
+     const o=solids[i].intersect(b);try{assert.ok(o.volume()<.001);}finally{o.delete();}
+   }
+   for(const p of v.seamFasteners){
+     const c=w.Manifold.cylinder(p.gripLength+2,p.holeDiameter/2-.05,p.holeDiameter/2-.05,64),
+       rotated=c.rotate([0,90,0]),probe=rotated.translate([-p.gripLength/2-1,p.y,p.z]);
+     try{for(const solid of solids){const o=solid.intersect(probe);try{assert.ok(o.volume()<.001);}finally{o.delete();}}}finally{[probe,rotated,c].forEach(x=>x.delete());}
+   }
+   for(const g of v.seamGrooves){
+     const c=w.Manifold.cube([g.depth*.8,g.width*.8,g.length-.2]),probe=c.translate([-g.depth*.9,g.y-g.width*.4,.1]);
+     try{for(const solid of solids){const o=solid.intersect(probe);try{assert.ok(o.volume()<.001);}finally{o.delete();}}}finally{probe.delete();c.delete();}
+   }
+ }finally{[...solids,master].forEach(x=>x.delete());}
+});
+test('seam-only mounting needs no base hardware and remains watertight geometry',()=>{
+ const r=vesselTooling(w,jar(),{...opts,vesselSeamBolts:true,vesselSeamGasket:true});
+ assert.equal(r.report.vessel.fasteners.length,0);assert.equal(r.report.vessel.seamFasteners.length,4);
+ for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+ assert.throws(()=>vesselTooling(w,jar(),{...opts,scale:.4,vesselMounts:true,vesselSeamBolts:true,mountDiameter:8}),/too small|conflict|wide|clearance|cannot/i);
+});

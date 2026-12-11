@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.22.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.23.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -49,6 +49,7 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | ASP.NET Core MVC host, status endpoint and health check | Available |
 | Supported single-cavity vessel negative with integral bridge and registration pins | Experimental |
 | Workflow suitability hints and explicit alternative mode selection | Available |
+| Vessel transverse seam bolts and vertical gasket grooves | Experimental; external hardware/seal required |
 | Vessel base through-bolts and shallow continuous base gasket groove | Experimental; external hardware/seal required |
 | Upright vessel silicone displacement filler, registered bridge and split box | Experimental; observed-surface clearance for open STL |
 | Final casting alignment, advanced repair, automatic vent placement | Planned |
@@ -168,3 +169,7 @@ Optional four external through-bolts attach the split vessel walls to the separa
 ### Limited hole patching
 
 Opt-in patches isolated consistently directed convex near-planar boundary loops of at most 64 vertices and within a user-selected 0.05–2 mm diameter bound (also at most 10% of the model size). Adds a center fan without moving existing candidate vertices. Branched, non-manifold, concave, large and ambiguous holes are skipped; topology is checked again. This is not global self-intersection repair, nor a guarantee that real source files become solid. Restore the original to compare detail.
+
+### Vessel seam assembly (experimental)
+
+Enable four transverse seam bolts to add two external full-height flanges with two matching horizontal through-bores each. Enable two vertical seam gasket grooves to cut shallow channels into the left mating face. These options work with the existing base bolts and base groove; conflict and cavity checks reject incompatible dimensions. The report lists bore axes, positions, diameter, grip length and groove dimensions. Separate bolts, washers, nuts and compatible gasket are required. The base-to-vertical groove junction and gasket compression must be validated physically. No pressure or leak rating. Previous project documents default these options to off.
