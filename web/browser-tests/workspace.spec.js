@@ -168,3 +168,19 @@ test('open source can generate silhouette tooling without claiming silicone volu
  await page.locator('#fit').click();
  await page.screenshot({path:'test-results/moldstudio-profile.png'});
 });
+
+test('vessel filler tooling produces registered bridge and separate silicone references',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/');
+ await page.locator('#sampleVessel').click();
+ await expect(page.locator('#mode')).toHaveValue('vessel',{timeout:30000});
+ await expect(page.locator('#bottom')).toHaveValue('5');
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});
+ await expect(page.getByRole('button',{name:'Download vessel-filler-bridge.stl'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download vessel-silicone-inner-reference.stl (reference only)'})).toBeVisible();
+ await expect(page.locator('#report')).toContainText('Displaced cavity volume');
+ await page.locator('#sectionEnabled').check();
+ await page.locator('#sectionAxis').selectOption('y');
+ await page.screenshot({path:'test-results/moldstudio-vessel-filler.png'});
+});

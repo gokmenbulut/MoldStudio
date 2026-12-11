@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.20.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.21.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -47,7 +47,8 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Local `.moldstudio` project save/open, source and repair candidate | Available |
 | ASP.NET Core MVC host, status endpoint and health check | Available |
 | Supported single-cavity vessel negative with integral bridge and registration pins | Experimental |
-| Two-stage flexible silicone tooling, advanced repair, automatic vent placement | Planned |
+| Upright vessel silicone displacement filler, registered bridge and split box | Experimental; observed-surface clearance for open STL |
+| Final casting alignment, advanced repair, automatic vent placement | Planned |
 | Optional accounts, cloud project persistence and database | Future; not required for local workflows |
 
 MoldStudio is a browser-only product. Project files are local binary documents containing master triangle coordinates, an optional repair candidate and mold settings. Reopen and regenerate outputs; generated mold meshes are not stored.
@@ -152,3 +153,7 @@ Uses a conservative faceted-ball Minkowski dilation, clipped at the flat master 
 ### Dense/open STL silhouette tooling (experimental)
 
 Conservatively rasterizes every projected triangle, fills enclosed footprint holes and offsets the nonconvex XY profile. Generates two vertically extruded wall halves and a separate base; optional through-bolt ears require successful cavity and attachment checks. Grid resolution is bounded and may be coarsened automatically. Open/invalid sources report gross cavity capacity only; a closed kernel-validated master can additionally produce net silicone and a reference mesh. This is not a full 3D offset or automatic repair. Seal the base/seams, fixture the master and validate printing, hardware and release physically. Project files from 0.19 and earlier default to 1 mm resolution and no bolt ears.
+
+### Upright vessel silicone filler tooling (experimental)
+
+Creates two rectangular shell halves, separate base and removable cylindrical displacement filler with integral bridge, exterior registration bosses and pins. Automatic radius/depth use the observed cavity floor and conservative clipped-triangle clearance; no automatic repair or interior-solid inference. Fill two silicone regions separately to the rim, not above it. A closed kernel-validated flat-rim master can produce separate outer/inner silicone references if decomposition confirms exactly two regions. Open STL gets no net silicone estimate; displacement is geometry only, not guaranteed actual savings. The master must be independently supported above the base. Sealing, clamping, subsequent casting alignment, and physical release are not complete. This is not a full production mold system.

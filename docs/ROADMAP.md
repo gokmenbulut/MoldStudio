@@ -16,6 +16,8 @@ The next implementation target is the [adapted silicone box system](MOLD-SYSTEM-
 - [ ] Measurement tools and section contours.
 
 ## Mold geometry
+- [x] Experimental upright vessel silicone displacement filler with registered bridge and split rectangular tooling.
+- [ ] Master seating fixtures, final two-region silicone casting alignment, seals and physical acceptance.
 - [x] Experimental bounded 3D-adapted tooling: split shell, separate base, inlet and silicone reference.
 - [x] Experimental dense/open STL projected silhouette tooling with split walls, base and optional bolt ears.
 - [ ] Scale true 3D adapted geometry to dense models; integrated base closure, seals, vents and physical acceptance.

@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.20.0-dev</Version>
+    <Version>0.21.0-dev</Version>
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
   </PropertyGroup>
   <Target Name="RequireFrontend" BeforeTargets="PrepareForBuild">

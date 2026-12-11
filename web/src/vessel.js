@@ -1,0 +1,70 @@
+import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
+import {scanCavity} from './cavity.js';
+
+// Upright jar mold-making fixture. Silicone is filled to the rim in two
+// separate regions: outside and inside. The filler is NOT the final negative.
+// The user must independently fixture the raised master and seal the base.
+export function vesselTooling(w,raw,input){
+ const s=settings(input);
+ if(s.mode!=='vessel')throw Error('Invalid vessel tooling mode.');
+ if(s.clearance<2||s.wall<2||s.floor<1||s.bottom<2)throw Error('Vessel tooling requires side/base silicone gaps >= 2 mm, wall >= 2 mm and base >= 1 mm.');
+ const master=transform(raw,{...s,mode:'open'});
+ for(let i=2;i<master.length;i+=3)master[i]+=s.bottom;
+ const q=inspect(master),b=bounds(master),h=b.hi[2],f=scanCavity(master,{x:s.fillerX,y:s.fillerY,gap:s.fillerGap,radius:s.fillerRadius,depth:s.fillerDepth});
+ const owned=[],own=x=>(owned.push(x),x);
+ try{
+   const M=w.Manifold,block=(a,z)=>own(own(M.cube(z.map((x,k)=>x-a[k]))).translate(a));
+   const cyl=(x,y,z0,z1,r)=>own(own(M.cylinder(z1-z0,r,r,96)).translate([x,y,z0]));
+   const hit=(a,b)=>own(a.intersect(b)).volume(),tol=.001;
+   const one=(solid,label)=>{const a=solid.decompose().map(own).filter(p=>Math.abs(p.volume())>1e-6);if(a.length!==1||solid.isEmpty())throw Error(label+' must be one connected solid.');return a[0];};
+   const ix=b.hi[0]+s.clearance,iy=b.hi[1]+s.clearance,ox=ix+s.wall,oy=iy+s.wall;
+   const domain=block([-ix,-iy,0],[ix,iy,h]),stock=block([-ox,-oy,0],[ox,oy,h]);
+   const shell=own(stock.subtract(domain)),[rr,ll]=shell.splitByPlane([1,0,0],0).map(own);
+   let left=one(ll,'Left vessel shell'),right=one(rr,'Right vessel shell');
+   // The two exterior bosses and corresponding bridge pins are outside the
+   // fill domain. The bridge rests on the bosses with the fill opening exposed.
+   const socket=s.pinRadius+s.pinFit,half=socket+2,foot=2*half;
+   if(s.pinHeight+s.pinFit>=h-1||Math.abs(f.y)+half>=oy)throw Error('Bridge pin is too deep or too close to the box edge.');
+   const bridgeZ=h+s.bridgeGap,bridgeTop=bridgeZ+s.wall;
+   const shaftR=Math.min(f.radius,5);
+   let bridge=own(cyl(f.x,f.y,f.bottom,h+.5,f.radius).add(cyl(f.x,f.y,h,bridgeTop,shaftR)));
+   bridge=own(bridge.add(block([-ox-foot,f.y-half,bridgeZ],[ox+foot,f.y+half,bridgeTop])));
+   for(const sign of [-1,1]){
+     const cx=sign*(ox+half),x0=sign<0?-ox-foot:ox-s.wall*.5,x1=sign<0?-ox+s.wall*.5:ox+foot;
+     const boss=block([x0,f.y-half,0],[x1,f.y+half,h]);
+     const bore=cyl(cx,f.y,h-s.pinHeight-s.pinFit,h+1,socket);
+     if(hit(boss,domain)>tol||hit(bore,domain)>tol)throw Error('Registration boss or bore overlaps silicone cavity.');
+     if(sign<0)left=one(own(own(left.add(boss)).subtract(bore)),'Left registered shell');
+     else right=one(own(own(right.add(boss)).subtract(bore)),'Right registered shell');
+     bridge=own(bridge.add(block([cx-half,f.y-half,h],[cx+half,f.y+half,bridgeTop])));
+     bridge=own(bridge.add(cyl(cx,f.y,h-s.pinHeight,h+.5,s.pinRadius)));
+   }
+   bridge=one(bridge,'Filler and registration bridge');
+   const base=block([-ox-foot-3,-oy-3,-s.floor],[ox+foot+3,oy+3,0]);
+   const displacement=own(bridge.intersect(domain)),displacementMl=displacement.volume()/1000;
+   if(hit(bridge,left)>tol||hit(bridge,right)>tol||hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol)throw Error('Vessel tooling assembly overlaps.');
+   const extract=(name,solid,role='tool')=>{
+     const positions=expandMesh(solid.getMesh());
+     if(!inspect(positions).closed)throw Error(name+' failed closed-mesh export validation.');
+     return {name,positions,role,volumeMl:solid.volume()/1000};
+   };
+   const output=[extract('vessel-shell-left',left),extract('vessel-shell-right',right),extract('vessel-base',base),extract('vessel-filler-bridge',bridge)];
+   let siliconeMl=null,masterMl=null,referenceStatus='Not available: source is not a validated solid.';
+   if(q.closed){
+     let m;try{m=own(toSolid(w,master));}catch(e){referenceStatus='Solid kernel rejected master.';}
+     if(m){
+       if(hit(bridge,m)>tol||own(m.subtract(domain)).volume()>Math.max(tol,m.volume()*1e-7))throw Error('Filler overlaps master or master is outside fill domain.');
+       const silicone=own(own(domain.subtract(m)).subtract(displacement)),parts=silicone.decompose().map(own).filter(p=>p.volume()>1e-6);
+       // The flat mouth rim must split the inner and outer silicone regions.
+       // Do not invent a two-part reference when the mouth is irregular.
+       const exterior=parts.filter(p=>{const box=p.boundingBox();return Math.abs(box.min[0]+ix)<1e-4&&Math.abs(box.max[0]-ix)<1e-4&&Math.abs(box.min[1]+iy)<1e-4&&Math.abs(box.max[1]-iy)<1e-4;});
+       if(parts.length===2&&exterior.length===1){
+         output.push(extract('vessel-silicone-outer-reference',exterior[0],'reference'),extract('vessel-silicone-inner-reference',parts.find(p=>p!==exterior[0]),'reference'));
+         siliconeMl=silicone.volume()/1000;masterMl=m.volume()/1000;referenceStatus='Two separate silicone regions, flat-rim assumption checked by solid decomposition.';
+       }else referenceStatus='Fill does not split into exactly two silicone regions. Check flat rim and orientation; no net estimate.';
+     }
+   }
+   const bb=base.boundingBox();
+   return {master,parts:output,report:{type:'Vessel silicone filler tooling (experimental)',model:q,dimensions:[bb.max[0]-bb.min[0],bb.max[1]-bb.min[1],bridgeTop+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl:masterMl,vessel:{...f,displacementMl,fillHeightMm:h,grossCapacityMl:domain.volume()/1000,referenceStatus,bridgeGap:s.bridgeGap,pinRadius:s.pinRadius,pinClearance:s.pinFit,baseGap:s.bottom},warning:'Experimental two-region silicone mold-making fixture, not a finished production mold. Fill inside and outside separately to the mouth rim, NOT above it. Keep the raised master securely fixed using separately designed supports; seal and clamp the base and split walls. Filler is removable straight upward and leaves a cylindrical recess in the inner silicone. A separately validated alignment/support strategy is required for subsequent product casting. '+(q.closed?'Solid checks performed if accepted by kernel. ':'Open STL: clearance is against observed triangles only; missing surfaces may hide collisions. No net silicone estimate. ')+referenceStatus+' Check actual cavity, print tolerances, physical extraction, sealing and material suitability.'}};
+ }finally{for(const x of owned.reverse())x.delete();}
+}
