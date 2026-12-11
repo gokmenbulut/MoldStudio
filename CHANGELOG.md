@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.18.0-dev
+- Document the physical mold-system design baseline, adapted tooling priority, hollow-vessel silicone workflow and physical acceptance gates. Documentation only; no new geometry feature claimed.
 - Draw the viewport only when scene or camera state changes to reduce idle GPU/CPU load; preserve orbit damping.
 - Allow additional time for the supported-core browser acceptance case on software-rendered Windows runners.
 - Require explicit source units for newly imported STL files; prevent silent millimetre assumptions during generation and project saving.

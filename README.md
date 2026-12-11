@@ -14,6 +14,10 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 > **Web 0.18.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
+## Product direction
+
+MoldStudio is evolving from basic geometry utilities into complete silicone mold-making systems: model-following removable tooling, controlled silicone thickness, alignment, sealing, fill and release planning. The current casting box and direct-negative modes are not equivalent to this target. See the [mold-system engineering specification](docs/MOLD-SYSTEM-DESIGN.md) for workflow requirements and physical acceptance criteria.
+
 ## Why MoldStudio?
 
 - Free for everyone: no subscription, mandatory account or paid API.

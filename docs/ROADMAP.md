@@ -2,6 +2,10 @@
 
 MoldStudio is a free browser-only mold design application. The goal is reliable practical casting workflows.
 
+## Engineering priority
+
+The next implementation target is the [adapted silicone box system](MOLD-SYSTEM-DESIGN.md): distinguish printed tooling, cured silicone and final casting; validate model-following clearance, removable shell/base, closure and fill. Then implement hollow-vessel silicone tooling and complex multipart silicone workflows. Existing direct-negative and basic box modes are experimental/basic utilities, not substitutes for these targets.
+
 ## Platform and import
 - [x] ASP.NET Core MVC, Three.js and Manifold WASM.
 - [x] IIS publish pipeline; live status and health verified for v0.14.0-dev.
