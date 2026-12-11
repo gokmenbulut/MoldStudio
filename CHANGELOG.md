@@ -3,6 +3,8 @@
 All entries are development milestones, not stable releases.
 
 ## 0.18.0-dev
+- Draw the viewport only when scene or camera state changes to reduce idle GPU/CPU load; preserve orbit damping.
+- Allow additional time for the supported-core browser acceptance case on software-rendered Windows runners.
 - Require explicit source units for newly imported STL files; prevent silent millimetre assumptions during generation and project saving.
 - Remember confirmed units locally by SHA-256 of exact file contents; no source mesh or filename stored for this preference.
 - Place physical dimensions and source unit next to generation controls.

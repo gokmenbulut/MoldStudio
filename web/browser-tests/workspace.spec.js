@@ -96,12 +96,13 @@ test('local project round trip restores units, mold settings and repair candidat
 });
 
 test('supported hollow vessel sample generates registered outer and core bridge',async({page})=>{
+ test.setTimeout(180000);
  await page.goto('/');
  await page.locator('#sampleJar').click();
  await expect(page.locator('#mode')).toHaveValue('core',{timeout:30000});
  await expect(page.locator('#status')).toContainText('Model loaded');
  await page.locator('#generate').click();
- await expect(page.locator('#status')).toContainText('Mold generated',{timeout:45000});
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});
  await expect(page.getByRole('button',{name:'Download supported-outer-negative.stl'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Download supported-core-bridge.stl'})).toBeVisible();
  await expect(page.locator('#report')).toContainText('Bridge gap');

@@ -29,8 +29,11 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x8294a0,2.4));
 for(const [x,y,z,i] of [[100,-150,180,2.6],[-120,70,100,1.3]]){const l=new THREE.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l);}
 const grid=new THREE.GridHelper(500,50,0x9bafb9,0xc3d0d6);grid.rotation.x=Math.PI/2;grid.position.z=-.1;scene.add(grid);
 const axes=new THREE.AxesHelper(30);scene.add(axes);
-new ResizeObserver(()=>{const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}).observe(viewport);
-renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
+let needsRender=true;
+const invalidate=()=>{needsRender=true;};
+controls.addEventListener('change',invalidate);
+new ResizeObserver(()=>{const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();invalidate();}).observe(viewport);
+renderer.setAnimationLoop(()=>{controls.update();if(needsRender){needsRender=false;renderer.render(scene,camera);}});
 const field=(parent,key,label,step='1')=>{const l=document.createElement('label');l.className='field';l.textContent=label;const n=document.createElement('input');n.id=key;n.type='number';n.step=step;n.value=defaults[key];l.append(n);$(parent).append(l);};
 for(const [k,l,t] of [['clearance','Silicone / side margin','0.5'],['wall','Printed wall','0.5'],['floor','Base thickness','0.5'],['bottom','Bottom gap','0.5'],['top','Top gap','0.5'],['density','Silicone density (g/ml)','0.05']])field('fields',k,l,t);
 for(const [k,l,t] of [['scale','Scale multiplier','0.1'],['rx','Rotate X (°)','5'],['ry','Rotate Y (°)','5'],['rz','Rotate Z (°)','5']])field('transforms',k,l,t);
@@ -39,11 +42,11 @@ function values(effective=true,preview=false){const s={};for(const k of Object.k
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
 function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('showDefects').disabled=on||!raw;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();}
 function clearDefects(){for(const line of defectOverlay)remove(line);defectOverlay=[];$('defectInfo').textContent='';$('showDefects').textContent='Show mesh defects';}
-function remove(mesh){if(!mesh)return;scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
+function remove(mesh){if(!mesh)return;invalidate();scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
 function clearMolds(){for(const mesh of molds)remove(mesh);molds=[];generated=null;resetPartSelector();updateSection();$('exports').replaceChildren();$('report').textContent='Generate a mold to inspect dimensions and material estimates.';}
 function meshOf(p,color){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();const mat=new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.03,side:THREE.DoubleSide});return new THREE.Mesh(g,mat);}
 function showModel(p){clearDefects();remove(master);master=meshOf(p,0x577f89);scene.add(master);master.visible=$('showMaster').checked;$('empty').hidden=true;updateSection();}
-function fit(direction='iso'){const list=[master,...molds].filter(m=>m&&m.visible);if(!list.length)return;const b=new THREE.Box3();for(const m of list)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());const r=Math.max(size.length()/2,.01);const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.02/Math.min(1,camera.aspect);grid.scale.setScalar(Math.max(...size.toArray())*4/500);axes.scale.setScalar(Math.max(...size.toArray())*.24/30);const dirs={iso:[1,-1,.85],top:[0,0,1],front:[0,-1,0],right:[1,0,0]};const v=new THREE.Vector3(...dirs[direction]).normalize();if(direction==='top')v.y=-.0001;camera.position.copy(c).addScaledVector(v,d);camera.near=Math.max(.001,d/10000);camera.far=d*100+100;camera.updateProjectionMatrix();controls.target.copy(c);controls.update();}
+function fit(direction='iso'){const list=[master,...molds].filter(m=>m&&m.visible);if(!list.length)return;const b=new THREE.Box3();for(const m of list)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());const r=Math.max(size.length()/2,.01);const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.02/Math.min(1,camera.aspect);grid.scale.setScalar(Math.max(...size.toArray())*4/500);axes.scale.setScalar(Math.max(...size.toArray())*.24/30);const dirs={iso:[1,-1,.85],top:[0,0,1],front:[0,-1,0],right:[1,0,0]};const v=new THREE.Vector3(...dirs[direction]).normalize();if(direction==='top')v.y=-.0001;camera.position.copy(c).addScaledVector(v,d);camera.near=Math.max(.001,d/10000);camera.far=d*100+100;camera.updateProjectionMatrix();controls.target.copy(c);controls.update();invalidate();}
 function updateVisibility(){if(master)master.visible=$('showMaster').checked;for(const line of defectOverlay)line.visible=$('showMaster').checked;for(const [i,m] of molds.entries()){m.visible=$('showMold').checked&&($('partSelect').value==='all'||$('partSelect').value===String(i));const xray=$('transparent').checked;m.material.transparent=xray;m.material.opacity=xray?.32:1;m.material.depthWrite=!xray;m.renderOrder=xray?2:0;m.position.z=$('explode').checked&&i>0?Math.max(10,generated.report.dimensions[2]*.35)*i:0;}updateSection();}
 function resetPartSelector(){
   const s=$('partSelect');s.replaceChildren(new Option('All parts','all'));
@@ -51,6 +54,7 @@ function resetPartSelector(){
   s.disabled=!molds.length;
 }
 function updateSection(){
+  invalidate();
   const meshes=[master,...molds].filter(Boolean),active=meshes.filter(m=>m.visible);
   const enabled=$('sectionEnabled').checked&&active.length>0;
   if(enabled){
@@ -145,7 +149,7 @@ $('repair').addEventListener('click',async()=>{
 });
 $('restore').addEventListener('click',()=>{if(!original||busy)return;raw=original;quality=originalQuality;repairReport=null;$('repairInfo').textContent='';$('envelope').checked=false;try{refreshModel();message('Original STL restored.');}catch(e){message(e.message,true);}});
 $('downloadRepair').addEventListener('click',()=>{if(!repairReport)return;try{exportPart({name:'repair-candidate-mm',positions:transform(raw,{...values(),mode:'open'})});}catch(e){message(e.message,true);}});
-$('gridVisible').addEventListener('change',()=>{grid.visible=$('gridVisible').checked;axes.visible=$('gridVisible').checked;});
+$('gridVisible').addEventListener('change',()=>{grid.visible=$('gridVisible').checked;axes.visible=$('gridVisible').checked;invalidate();});
 $('saveProject').addEventListener('click',()=>{
   if(!raw||busy)return;
   try{

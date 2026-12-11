@@ -26,7 +26,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 | Feature | Web availability |
 | --- | --- |
 | ASCII / binary STL import, drag and drop | Available |
-| GPU-accelerated 3D viewport, orbit, pan, zoom and view presets | Available |
+| GPU-accelerated 3D viewport, on-demand redraw, orbit, pan, zoom and view presets | Available |
 | Explicit source unit confirmation, physical dimensions, rotation and scale | Available |
 | Remember confirmed units for identical STL contents in local browser storage | Available on supported secure origins |
 | Mesh topology diagnostics and conservative repair, restore original | Available |
