@@ -1,4 +1,5 @@
 import {bounds,area} from './geometry.js';
+import {roundedMorph} from './morph-rounded.js';
 import {projectedRows} from './projection.js';
 
 // Height-dependent, nonconvex observed-surface envelope. Each slab projects
@@ -83,5 +84,6 @@ export function detailedMorph(w,master,s,own,one){
    overlap=Math.min(.01,dz*.01);
    domain=assemble(inner,'Detailed cavity');outside=assemble(outer,'Detailed envelope');
  }
- return {domain,outside,baseSection:outer[0],bands:n,step:dz,grid:step,overlapMm:overlap,work,algorithm:'concave-slabs'};
+ const rounded=s.morphDetail==='rounded'?roundedMorph(w,domain,inner,s,h,own,one):null;
+ return {domain,outside,baseSection:outer[0],bands:n,step:dz,grid:step,overlapMm:overlap,work,algorithm:'concave-slabs',...rounded,...(rounded?{algorithm:'rounded-field',projectionGrid:step}: {})};
 }

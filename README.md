@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.27.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.28.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -39,6 +39,7 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Rectangular, round and convex-outline silicone casting boxes | Available |
 | Dense/open STL projected silhouette tooling, split walls, base, optional bolt ears | Experimental; XY projection, not full 3D offset |
 | Morph sliding T-slot clips with short local rails and bottom stops | Experimental; geometric fit/insertion only |
+| Rounded Morph level-set reconstruction | Experimental; conservative padding, bounded grid |
 | Detailed Morph with concave stepped envelopes | Experimental; bounded raster slabs, not exact smooth offset |
 | Open-top morph tooling with height-following convex lofts | Experimental; dense/open STL, not exact concave offset |
 | Preview object translation gizmo, numeric XYZ offsets and reset | Available; exports unchanged |
@@ -203,3 +204,7 @@ Choose Detailed under Morph surface to retain concave projected outlines at succ
 The synthetic cross regression measures both envelope volumes and directly probes a concave recess. A 10% minimum improvement is required for that fixture only; the initial 20% test target was not met. No universal savings percentage is promised.
 
 Detailed slab transitions prefer exact contact. Only if the connected-solid check fails, both envelopes are rebuilt with up to 0.01 mm overlap, recorded as `bandOverlapMm` in the report. All later export checks remain mandatory. The overall height is unchanged.
+
+### Rounded Morph (experimental)
+
+The third Morph surface option reconstructs rounded envelopes using Manifold's level-set extraction of a positive-inside field over the union of conservative stepped cavity prisms. A padding allowance of 1.5 grid cells expands the cavity; the outer envelope adds the nominal wall. Both are clipped to the intended height. The Boolean containment check must retain the previous stepped reference (within 0.002 mm³ numerical tolerance), and all existing connectedness, export and clip checks remain required. This is not a source-mesh SDF, exact constant-distance wall, guaranteed volume saving, or physical release proof. The grid must be at most half the wall thickness; bounded cell/evaluation budgets reject overly expensive models. Report includes actual projection/field grid, added allowance and reference volume. Original geometry is unchanged.

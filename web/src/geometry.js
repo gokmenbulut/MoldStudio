@@ -13,7 +13,7 @@ export function settings(input={}){
   if(typeof s.vesselSeamBolts!=='boolean'||typeof s.vesselSeamGasket!=='boolean'||typeof s.vesselMounts!=='boolean'||typeof s.vesselGasket!=='boolean'||!Number.isFinite(s.mountDiameter)||s.mountDiameter<2||s.mountDiameter>8||!Number.isFinite(s.mountClearance)||s.mountClearance<.1||s.mountClearance>1)throw Error('Invalid vessel mounting settings.');
   if(!Number.isFinite(s.morphStep)||s.morphStep<1||s.morphStep>15)throw Error('Morph slice spacing must be 1–15 mm.');
   if(typeof s.morphClips!=='boolean'||!Number.isFinite(s.morphClipFit)||s.morphClipFit<.15||s.morphClipFit>.8||!Number.isFinite(s.morphClipSpacing)||s.morphClipSpacing<20||s.morphClipSpacing>80)throw Error('Invalid morph clip settings.');
-  if(!['convex','concave'].includes(s.morphDetail)||!Number.isFinite(s.morphGrid)||s.morphGrid<.25||s.morphGrid>5)throw Error('Invalid detailed morph settings.');
+  if(!['convex','concave','rounded'].includes(s.morphDetail)||!Number.isFinite(s.morphGrid)||s.morphGrid<.25||s.morphGrid>5)throw Error('Invalid detailed morph settings.');
   if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
   return s;
 }

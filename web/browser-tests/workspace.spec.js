@@ -347,3 +347,21 @@ test('detailed morph selection creates current exports and reports actual grid',
  await expect(page.locator('#exports')).toBeEmpty();
  await expect(page.locator('#morphGrid')).toBeHidden();
 });
+
+test('rounded Morph surface produces explicit rounded report and downloadable tools',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/');
+ await page.locator('#sampleAdapted').click();
+ await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');
+ await page.locator('#morphDetail').selectOption('rounded');
+ await expect(page.locator('#morphGrid')).toBeVisible();
+ await page.locator('#clearance').fill('4');await page.locator('#wall').fill('3');
+ await page.locator('#top').fill('4');await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ await expect(page.locator('#report')).toContainText('Rounded level-set');
+ await expect(page.locator('#report')).toContainText('Rounding allowance');
+ await expect(page.getByRole('button',{name:'Download assembly ZIP'})).toBeVisible();
+ await page.locator('#transparent').uncheck();await page.locator('#showMaster').uncheck();
+ await page.screenshot({path:'test-results/moldstudio-morph-rounded.png'});
+});

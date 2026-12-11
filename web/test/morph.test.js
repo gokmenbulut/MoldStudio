@@ -105,3 +105,20 @@ test('fractional-height detailed morph joins adjacent slabs without exceeding ov
  assert.ok(r.report.morph.bandOverlapMm<=.01);
  for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
 });
+
+test('rounded morph contains the stepped reference, preserves concavity and exports closed tools',()=>{
+ const p=concaveFixture(),opts={mode:'morph',clearance:4,wall:3,top:4,morphStep:5,morphGrid:1};
+ const r=morphBox(w,p,{...opts,morphDetail:'rounded'});
+ assert.equal(r.report.morph.algorithm,'rounded-field');
+ assert.ok(r.report.morph.roundedMissingMm3<=.002);
+ assert.ok(r.report.morph.roundedPaddingMm===1.5);
+ assert.equal(r.parts.length,4);assert.ok(r.report.siliconeMl>0);
+ const ref=toSolid(w,r.parts.find(p=>p.role==='reference').positions),c=w.Manifold.cube([1,1,1]),probe=c.translate([25,22,10]);
+ try{const o=ref.intersect(probe);try{assert.ok(o.volume()<.001);}finally{o.delete();}}finally{[ref,c,probe].forEach(x=>x.delete());}
+ for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+});
+test('rounded morph open source has no net silicone estimate and validates grid',()=>{
+ const p=adaptedSample(w).slice(0,-9),r=morphBox(w,p,{mode:'morph',morphDetail:'rounded',clearance:4,wall:3,top:4,morphGrid:1});
+ assert.equal(r.parts.length,3);assert.equal(r.report.siliconeMl,null);
+ assert.throws(()=>morphBox(w,p,{mode:'morph',morphDetail:'rounded',wall:2,morphGrid:2}),/half the printed wall/);
+});

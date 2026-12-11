@@ -56,3 +56,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 
 - [x] Experimental concave height-dependent raster slabs with checked connected cavities and optional clip assembly.
 - [ ] Smooth concave surface reconstruction with quantified 3D clearance and wall thickness; physical release and leakage tests.
+
+- [x] Experimental rounded level-set reconstruction of conservative stepped cavity envelopes; explicit containment and resource bounds.
+- [ ] Exact source surface offsets, certified minimum thickness, broad real-model acceptance and multipart silicone stages.

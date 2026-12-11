@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.28.0-dev
+- Add experimental Rounded Morph level-set surface using conservative stepped cavity prism fields, explicit padding, planar clipping, and reference containment checks.
+- Preserve smooth and detailed modes, project compatibility, and optional clips subject to geometric validation. Report allowance and reference capacity; reject invalid or over-budget geometry.
+- Add unit/browser regressions. No exact source offset, wall thickness certification or physical mold acceptance.
+
 ## 0.27.0-dev
 - Prefer exact slab contacts; retry with up to 0.01 mm explicit transition overlap only if a connected-solid check fails. Report the actual overlap and test fractional heights. Reject invalid outputs.
 - Add optional concave stepped Morph surface from clipped triangle projections at successive heights, with conservative XY offset and neighboring-band outer allowance.
