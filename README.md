@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.32.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.33.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -232,3 +232,7 @@ Mount placement also checks the candidate's actual float32 triangle export befor
 Optional T-junction stitching finds unambiguous opposite boundary chains matching a longer edge, splits the affected original triangle into a fan and preserves existing vertices. The deviation limit is 0.0001–0.01 mm (also at most 0.1% of model size), with bounded chain search and conflict rejection. Reports stitched seams, maximum deviation and whether the candidate passed topology checks; rejected stitch candidates retain the previous cleanup. Optional concave hole patching adds ear-clipped triangles to small, simple near-planar loops, rejecting self-crossing or ambiguous polygons. It is not global remeshing, watertight reconstruction, self-intersection repair or detail certification. Original STL remains recoverable and the solid kernel must accept the candidate before solid-only workflows.
 
 Each candidate hole patch is checked before insertion: boundary edges must close with opposite winding; internal diagonals must not already exist in the source; new vertices may not coincide with unrelated vertices. Rejected loops are counted separately while valid patches remain. A final whole-mesh topology check is still mandatory. This does not test all geometric surface intersections.
+
+### Defect regions and repair assistant
+
+Mesh diagnostics now group defective edges by shared vertices, report the full region count and list the 50 largest edge-connected regions, independently of the overlay display cap. Focus a region to inspect its bounds with the camera; Fit restores the full view. The optional repair assistant compares cleanup-only, precision (up to 0.005 mm weld, 0.001 mm seam, 0.5 mm hole) and balanced (up to 0.01 mm weld/seam, 1 mm hole) profiles, with model-size limits and a 300,000-triangle cap. It rejects candidates that worsen any tracked topology metric versus the current or original mesh or exceed the weld allowance for bounds drift. It prioritizes kernel-accepted solids, then lower total defect count; ties favor the earlier smaller profile. Nothing is applied automatically. Suggestions are discarded when model coordinates change; original remains recoverable. This is topology ranking, not full surface reconstruction or a guarantee of preserved fine detail.

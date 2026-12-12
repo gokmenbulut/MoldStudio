@@ -14,10 +14,24 @@ export function defectEdges(p,limit=50000){
     }
   }
   const counts={boundary:0,nonmanifold:0,winding:0},lines={boundary:[],nonmanifold:[],winding:[]};
+  // Edge-connected groups of defects, not spatially clustered surfaces.
+  const parent=new Int32Array(vertices.length/3).fill(-1),rank=new Uint8Array(parent.length),bad=[];
+  function root(i){if(parent[i]===-1)parent[i]=i;while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;}
+  function join(a,b){a=root(a);b=root(b);if(a===b)return;if(rank[a]<rank[b])[a,b]=[b,a];parent[b]=a;if(rank[a]===rank[b])rank[a]++;}
+
   for(const e of edges.values()){
     const k=e.count===1?'boundary':e.count!==2?'nonmanifold':e.dir!==0?'winding':null;
-    if(!k)continue;counts[k]++;
+    if(!k)continue;counts[k]++;join(e.lo,e.hi);bad.push([e,k]);
     if(lines[k].length/6<limit)lines[k].push(...vertices.subarray(3*e.lo,3*e.lo+3),...vertices.subarray(3*e.hi,3*e.hi+3));
   }
-  return {counts,lines:Object.fromEntries(Object.entries(lines).map(([k,v])=>[k,new Float32Array(v)])),truncated:Object.values(counts).some(n=>n>limit)};
+  const groups=new Map();
+  for(const [e,k] of bad){
+    const id=root(e.lo);
+    let g=groups.get(id);
+    if(!g){g={counts:{boundary:0,nonmanifold:0,winding:0},edges:0,lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]};groups.set(id,g);}
+    g.counts[k]++;g.edges++;
+    for(const v of [e.lo,e.hi])for(let j=0;j<3;j++){const x=vertices[3*v+j];g.lo[j]=Math.min(g.lo[j],x);g.hi[j]=Math.max(g.hi[j],x);}
+  }
+  const regions=[...groups.values()].sort((a,b)=>b.edges-a.edges).slice(0,50).map((g,i)=>({...g,id:i+1}));
+  return {counts,regionCount:groups.size,regions,regionsTruncated:groups.size>50,lines:Object.fromEntries(Object.entries(lines).map(([k,v])=>[k,new Float32Array(v)])),truncated:Object.values(counts).some(n=>n>limit)};
 }

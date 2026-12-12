@@ -15,3 +15,12 @@ test('nonmanifold and winding reports match topology',()=>{
  const r=defectEdges(d);assert.equal(r.counts.nonmanifold,inspect(d).nonmanifold);assert.ok(r.counts.nonmanifold>0);
  const t=p.slice(3,6);p.set(p.slice(6,9),3);p.set(t,6);const w=defectEdges(p);assert.equal(w.counts.winding,inspect(p).winding);assert.ok(w.counts.winding>0);
 });
+
+test('connected defect regions are ranked with exact bounds, independent of overlay cap',()=>{
+ const a=box().slice(0,-9),b=a.slice();for(let i=0;i<b.length;i+=3)b[i]+=100;
+ const p=new Float32Array(a.length+b.length);p.set(a);p.set(b,a.length);
+ const r=defectEdges(p,1);assert.equal(r.regionCount,2);assert.equal(r.regions.length,2);
+ assert.ok(r.regions.every(g=>g.edges===3&&g.counts.boundary===3));
+ assert.equal(r.regions[1].lo[0]-r.regions[0].lo[0],100);
+ assert.equal(r.truncated,true);
+});

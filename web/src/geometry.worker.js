@@ -7,9 +7,7 @@ import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
-import {stitchTJunctions} from './stitch.js';
-import {patchSmallHoles} from './holes.js';
-import {repairMesh} from './repair.js';
+import {repairCandidate,suggestRepair} from './repair-assistant.js';
 let kernel;
 async function getKernel(){if(!kernel)kernel=Module({locateFile:()=>wasmUrl}).then(w=>{w.setup();return w;});return kernel;}
 self.onmessage=async({data})=>{
@@ -24,7 +22,8 @@ self.onmessage=async({data})=>{
     }
     else if(action==='defects'){result=defectEdges(raw);}
     else if(action==='inspect'){result={report:inspect(raw)};}
-    else if(action==='repair'){result=repairMesh(raw,input.tolerance);if(input.seamTolerance>0){const stitch=stitchTJunctions(result.positions,input.seamTolerance);result.positions=stitch.positions;result.report.seams=stitch.report;result.report.after=stitch.report.after;result.report.warning=stitch.report.warning;}if(input.maxHoleDiameter>0){const patch=patchSmallHoles(result.positions,input.maxHoleDiameter,!!input.concaveHoles);result.positions=patch.positions;result.report.holes=patch.report;result.report.after=patch.report.after;result.report.warning=patch.report.warning;}if(result.report.after.closed){let solid;try{solid=toSolid(await getKernel(),result.positions);result.report.kernelValidated=true;}catch(e){result.report.kernelValidated=false;result.report.kernelError=String(e?.message||e);}finally{solid?.delete();}}else result.report.kernelValidated=false;}
+    else if(action==='repair'){result=repairCandidate(raw,input,await getKernel());}
+    else if(action==='suggestRepair'){result=suggestRepair(raw,input.current,input.factor,await getKernel());}
     else{
       const s=settings(input);
       if(s.mode==='box'){

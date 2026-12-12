@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.33.0-dev
+- Group mesh defect edges into connected regions, list largest 50 with bounds and camera focus; preserve existing overlay counts.
+- Optional repair assistant compares three bounded profiles with kernel acceptance, non-regression and bounds checks. Explicit apply; original recoverable. No automatic remeshing or fidelity guarantee.
+- Share manual/assistant repair pipeline, add geometry and browser regression coverage.
+
 ## 0.32.0-dev
 - Reject individual hole patches that would reuse an existing internal diagonal, introduce a degenerate triangle or touch unrelated vertices; report rejected topology and keep independently valid patches.
 - Add optional matching T-junction seam stitching with bounded deviation, conflict detection and topology acceptance; preserve source vertices and original STL.

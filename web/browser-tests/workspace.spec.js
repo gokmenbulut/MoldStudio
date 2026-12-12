@@ -441,3 +441,23 @@ test('opt-in T-junction stitching repairs matching chains and restores original'
  await page.locator('#restore').click();
  await expect(page.locator('#modelinfo')).toContainText('3 boundary');
 });
+
+test('repair assistant previews region and requires explicit application',async({page})=>{
+ await page.goto('/');
+ const a=[0,0,0],b=[20,0,0],c=[20,10,0],e=[0,10,0],f=[0,0,10],g=[20,0,10],h=[20,10,10],i=[0,10,10],m=[10,0,0];
+ const faces=[[a,c,b],[a,e,c],[f,g,h],[f,h,i],[a,m,g],[m,b,g],[a,g,f],[e,i,h],[e,h,c],[a,f,i],[a,i,e],[b,c,h],[b,h,g]];
+ const stl='solid fixture\n'+faces.map(face=>'facet normal 0 0 0\nouter loop\n'+face.map(p=>'vertex '+p.join(' ')).join('\n')+'\nendloop\nendfacet').join('\n')+'\nendsolid fixture';
+ await page.locator('#file').setInputFiles({name:'assistant-fixture.stl',mimeType:'model/stl',buffer:Buffer.from(stl)});
+ await expect(page.locator('#status')).toContainText('Model displayed. Try mesh repair');
+ await page.locator('#unit').selectOption('mm');
+ await page.locator('#showDefects').click();
+ await expect(page.locator('#defectRegion')).toBeVisible();
+ await expect(page.locator('#regionInfo')).toContainText('Open: 3');
+ await page.locator('#focusDefect').click();await expect(page.locator('#status')).toContainText('Focused defect region 1');
+ await page.locator('#suggestRepair').click();await expect(page.locator('#suggestionInfo')).toContainText('Suggested: Precision',{timeout:30000});
+ await expect(page.locator('#modelinfo')).toContainText('3 boundary');
+ await page.screenshot({path:'test-results/moldstudio-repair-assistant.png'});
+ await page.locator('#applySuggestion').click();await expect(page.locator('#repairInfo')).toContainText('Solid kernel accepted candidate');
+ await expect(page.locator('#modelinfo')).toContainText('repair candidate');
+ await page.locator('#restore').click();await expect(page.locator('#modelinfo')).toContainText('3 boundary');
+});

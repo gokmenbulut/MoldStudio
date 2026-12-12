@@ -71,3 +71,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 
 - [x] Experimental matching T-junction seam stitching and optional small simple concave hole patches.
 - [ ] Large/branched holes, intersecting shell reconstruction and quantified master fidelity.
+
+- [x] Defect region focus and bounded repair profile comparison with explicit acceptance.
+- [ ] Voxel/winding-field reconstruction and measured surface fidelity; complex source recovery remains unresolved.
