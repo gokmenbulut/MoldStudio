@@ -68,3 +68,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 
 - [x] Experimental automatic Morph base bolt placement and matching base ears with checked access.
 - [ ] Quick-release base lock, continuous seal, physical strength/fit and real casting acceptance.
+
+- [x] Experimental matching T-junction seam stitching and optional small simple concave hole patches.
+- [ ] Large/branched holes, intersecting shell reconstruction and quantified master fidelity.

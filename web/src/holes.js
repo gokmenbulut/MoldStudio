@@ -1,9 +1,10 @@
+import {concavePatch} from './concave-patch.js';
 import {bounds,indexMesh,inspect} from './geometry.js';
 
 // Opt-in repair candidate only. Close small, isolated, consistently directed,
 // nearly planar convex boundary loops without moving original vertices.
 // Deliberately skip branches, ambiguous topology, concavity and large holes.
-export function patchSmallHoles(raw,maxDiameter){
+export function patchSmallHoles(raw,maxDiameter,allowConcave=false){
  if(!Number.isFinite(maxDiameter)||maxDiameter<=0)throw Error('Hole diameter must be positive.');
  const b=bounds(raw),before=inspect(raw);
  if(maxDiameter>Math.max(...b.size)*.1)throw Error('Hole diameter exceeds 10% of master size.');
@@ -19,7 +20,7 @@ export function patchSmallHoles(raw,maxDiameter){
    else if(e.n!==2||e.dir!==0){bad.add(e.a);bad.add(e.c);}
  }
  const seen=new Set(),added=[],skipped={ambiguous:0,large:0,nonplanarOrConcave:0,budget:0};
- let patched=0,largest=0,boundaryComponents=0;
+ let patched=0,concavePatched=0,largest=0,boundaryComponents=0;
  const sub=(a,c)=>a.map((v,k)=>v-c[k]);
  const cross=(a,c)=>[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]];
  const dot=(a,c)=>a.reduce((s,v,k)=>s+v*c[k],0);
@@ -50,14 +51,23 @@ export function patchSmallHoles(raw,maxDiameter){
      const a=rel[j],c=rel[(j+1)%p.length],edge=sub(c,a);
      if(dot(cross(a,c),n)<=eps||rel.some(v=>dot(cross(edge,sub(v,a)),n)< -eps))valid=false;
    }
-   if(!valid){skipped.nonplanarOrConcave++;continue;}
-   if(patched>=1000||added.length+p.length*9+raw.length>18000000){skipped.budget++;continue;}
-   for(let j=0;j<p.length;j++)added.push(...p[(j+1)%p.length],...p[j],...center);
+   let triangles=[];
+   if(!valid){
+     if(!allowConcave){skipped.nonplanarOrConcave++;continue;}
+     // Work in local coordinates for robust 2D projection; output retains
+     // the exact original loop vertices, not projected points.
+     const local=concavePatch(rel,n,eps);
+     if(!local){skipped.nonplanarOrConcave++;continue;}
+     // Translate back to original float32 coordinates.
+     triangles=local.map((x,k)=>Math.fround(x+center[k%3]));
+   }else for(let j=0;j<p.length;j++)triangles.push(...p[(j+1)%p.length],...p[j],...center);
+   if(patched>=1000||added.length+triangles.length+raw.length>18000000){skipped.budget++;continue;}
+   added.push(...triangles);if(!valid)concavePatched++;
    patched++;largest=Math.max(largest,diam);
  }
  const positions=new Float32Array(raw.length+added.length);positions.set(raw);positions.set(added,raw.length);
  const after=inspect(positions);
  if(after.nonmanifold>before.nonmanifold||after.winding>before.winding||after.degenerate>before.degenerate||after.boundary>before.boundary)
    throw Error('Small-hole patch failed topology checks; previous mesh preserved.');
- return {positions,report:{before,after,patched,addedTriangles:added.length/9,largest,boundaryComponents,skipped,warning:'Small convex near-planar loop patches only. No global self-intersection or detail fidelity guarantee; inspect before use.'}};
+ return {positions,report:{before,after,patched,concavePatched,addedTriangles:added.length/9,largest,boundaryComponents,skipped,warning:(allowConcave?'Small simple convex or concave near-planar loop patches only.':'Small convex near-planar loop patches only.')+' No global self-intersection or detail fidelity guarantee; inspect before use.'}};
 }

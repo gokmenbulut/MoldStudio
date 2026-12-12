@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.32.0-dev
+- Add optional matching T-junction seam stitching with bounded deviation, conflict detection and topology acceptance; preserve source vertices and original STL.
+- Optional small simple concave near-planar loop ear clipping, separate from default convex patching.
+- Report seam/concave counts, test closed fixture, unmatched chains, concave recess volume and restore original in browser. No global reconstruction.
+
 ## 0.31.0-dev
 - Reject mount candidates with invalid float32 STL topology, try alternate local positions, and verify all final exported parts and bolt paths. Correct fixture clip count assertion.
 - Optional four external Morph base through-bolts with integrated wall ears, locally extended base and matching holes. Search for attached geometry and clear access; reject conflicts with fill domain or clips.

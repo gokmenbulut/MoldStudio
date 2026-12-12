@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.31.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.32.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -226,3 +226,7 @@ Enable keys in multipart Morph. Choose 1–4 keys per interface, 1–4 mm base r
 Enable four external base bolts under Morph Base mounting. The generator searches lower shell walls for attached external ears, extends the shaped base locally, and creates matching vertical through-bores. It checks fill-domain containment, positive attachment overlap, connected outputs, bolt access and optional clip interference. Adjustable nominal bolt diameter (2–6 mm) and radial clearance (0.1–0.8 mm); report contains locations, bore, grip and access dimensions. The master and silicone cavity stay unchanged. Reject incompatible shapes rather than returning partial hardware. External bolts, washers and nuts are required. No quick-release mechanism, gasket, tool-access certification, clamping force, structural rating or physical leak/fit acceptance. Old projects default to off.
 
 Mount placement also checks the candidate's actual float32 triangle export before accepting it; alternative positions are tried rather than relaxing topology checks. The final exported assembly and bolt paths are independently rechecked.
+
+### Extended conservative repair (experimental)
+
+Optional T-junction stitching finds unambiguous opposite boundary chains matching a longer edge, splits the affected original triangle into a fan and preserves existing vertices. The deviation limit is 0.0001–0.01 mm (also at most 0.1% of model size), with bounded chain search and conflict rejection. Reports stitched seams, maximum deviation and whether the candidate passed topology checks; rejected stitch candidates retain the previous cleanup. Optional concave hole patching adds ear-clipped triangles to small, simple near-planar loops, rejecting self-crossing or ambiguous polygons. It is not global remeshing, watertight reconstruction, self-intersection repair or detail certification. Original STL remains recoverable and the solid kernel must accept the candidate before solid-only workflows.

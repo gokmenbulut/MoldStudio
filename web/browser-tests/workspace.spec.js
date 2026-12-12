@@ -424,3 +424,20 @@ test('Morph base hardware creates matching tool exports and persists project opt
  await page.locator('#morphBaseBolts').uncheck();await expect(page.locator('#morphBaseFields')).toBeHidden();
  await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('opt-in T-junction stitching repairs matching chains and restores original',async({page})=>{
+ await page.goto('/');
+ const a=[0,0,0],b=[20,0,0],c=[20,10,0],e=[0,10,0],f=[0,0,10],g=[20,0,10],h=[20,10,10],i=[0,10,10],m=[10,0,0];
+ const faces=[[a,c,b],[a,e,c],[f,g,h],[f,h,i],[a,m,g],[m,b,g],[a,g,f],[e,i,h],[e,h,c],[a,f,i],[a,i,e],[b,c,h],[b,h,g]];
+ const stl='solid fixture\n'+faces.map(face=>'facet normal 0 0 0\nouter loop\n'+face.map(p=>'vertex '+p.join(' ')).join('\n')+'\nendloop\nendfacet').join('\n')+'\nendsolid fixture';
+ await page.locator('#file').setInputFiles({name:'t-junction.stl',mimeType:'model/stl',buffer:Buffer.from(stl)});
+ await expect(page.locator('#status')).toContainText('Model displayed. Try mesh repair');
+ await page.locator('#unit').selectOption('mm');
+ await page.locator('#repairTolerance').fill('0');await page.locator('#stitchSeams').check();
+ await page.locator('#repair').click();
+ await expect(page.locator('#repairInfo')).toContainText('T-junction seams stitched: 1',{timeout:30000});
+ await expect(page.locator('#repairInfo')).toContainText('Solid kernel accepted candidate');
+ await page.screenshot({path:'test-results/moldstudio-seam-repair.png'});
+ await page.locator('#restore').click();
+ await expect(page.locator('#modelinfo')).toContainText('3 boundary');
+});
