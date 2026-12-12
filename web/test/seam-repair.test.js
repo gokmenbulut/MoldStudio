@@ -36,3 +36,21 @@ test('opt-in simple concave loop ear clipping produces closed prism without fill
  assert.equal(r.report.after.closed,true);assert.ok(Math.abs(r.report.after.volumeMl-.0128)<1e-6);
  assert.deepEqual(r.positions.slice(0,p.length),p);assert.deepEqual(p,saved);
 });
+
+test('reject a concave patch whose internal diagonal already exists in the source',()=>{
+ const p=concavePrism(),r=patchSmallHoles(p,1.5,true),patch=r.positions.slice(p.length);
+ const points=new Map(),edges=new Map();
+ for(let i=0;i<patch.length;i+=9){
+   const f=[0,3,6].map(k=>Array.from(patch.subarray(i+k,i+k+3)));
+   for(let j=0;j<3;j++){
+     const a=f[j].join(','),b=f[(j+1)%3].join(','),k=[a,b].sort().join('|');points.set(a,f[j]);points.set(b,f[(j+1)%3]);edges.set(k,(edges.get(k)||0)+1);
+   }
+ }
+ const [a,b]=[...edges].find(([,n])=>n===2)[0].split('|').map(k=>points.get(k));
+ const c=[a[0]+.13,a[1]+.17,21],d=[b[0]+.21,b[1]+.06,22];
+ const extra=pack([[a,b,c],[a,d,b],[a,c,d],[b,d,c]]);
+ const raw=new Float32Array(p.length+extra.length);raw.set(p);raw.set(extra,p.length);
+ const repaired=patchSmallHoles(raw,1.5,true);
+ assert.equal(repaired.report.patched,0);assert.equal(repaired.report.skipped.topology,1);
+ assert.deepEqual(repaired.positions,raw);
+});

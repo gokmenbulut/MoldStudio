@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.32.0-dev
+- Reject individual hole patches that would reuse an existing internal diagonal, introduce a degenerate triangle or touch unrelated vertices; report rejected topology and keep independently valid patches.
 - Add optional matching T-junction seam stitching with bounded deviation, conflict detection and topology acceptance; preserve source vertices and original STL.
 - Optional small simple concave near-planar loop ear clipping, separate from default convex patching.
 - Report seam/concave counts, test closed fixture, unmatched chains, concave recess volume and restore original in browser. No global reconstruction.
