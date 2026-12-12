@@ -11,7 +11,7 @@ function tJunction(){
 }
 test('repair assistant picks a kernel-accepted candidate without source changes',()=>{
  const p=tJunction(),saved=p.slice(),r=suggestRepair(p,p,1,w);
- assert.equal(r.report.attempts.length,3);assert.equal(r.report.selected.profile,'Precision');
+ assert.equal(r.report.attempts.length,4);assert.equal(r.report.selected.profile,'Precision');assert.ok(r.report.attempts.some(a=>a.name==='Seam-first'&&a.weldMm===0));
  assert.equal(r.report.selected.repair.kernelValidated,true);assert.equal(r.report.selected.repair.after.boundary,0);
  assert.deepEqual(p,saved);assert.ok(r.positions!==p);
  const second=suggestRepair(p,r.positions,1,w);assert.equal(second.report.selected,null);

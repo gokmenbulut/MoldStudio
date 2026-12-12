@@ -27,6 +27,7 @@ const total=q=>metrics.reduce((n,k)=>n+q[k],0);
 export const repairProfiles=[
  {name:'Cleanup only',weldMm:0,seamMm:0,holeMm:0},
  {name:'Precision',weldMm:.005,seamMm:.001,holeMm:.5},
+ {name:'Seam-first',weldMm:0,seamMm:.001,holeMm:1},
  {name:'Balanced',weldMm:.01,seamMm:.01,holeMm:1}
 ];
 // Compare only bounded presets. No reconstruction and no claim of surface

@@ -3,8 +3,9 @@
 All entries are development milestones, not stable releases.
 
 ## 0.33.0-dev
+- Add a zero-weld seam-first option to the assistant; dense meshes may gain non-manifold edges from welding even when boundary count decreases.
 - Group mesh defect edges into connected regions, list largest 50 with bounds and camera focus; preserve existing overlay counts.
-- Optional repair assistant compares three bounded profiles with kernel acceptance, non-regression and bounds checks. Explicit apply; original recoverable. No automatic remeshing or fidelity guarantee.
+- Optional repair assistant compares four bounded profiles with kernel acceptance, non-regression and bounds checks. Explicit apply; original recoverable. No automatic remeshing or fidelity guarantee.
 - Share manual/assistant repair pipeline, add geometry and browser regression coverage.
 
 ## 0.32.0-dev
