@@ -77,3 +77,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 
 - [x] Experimental bounded voxel/flood-fill reconstruction with explicit acceptance and raster-coverage checks.
 - [ ] Exact bidirectional surface-distance measurement, broader real-model acceptance, preserved thin features and cavities.
+
+- [x] Explicit closed-solid optimization with symmetric volume and bounds checks; optional single-pour Morph rigid-tool-only workflow.
+- [ ] Quantified local surface fidelity, real-model multipart compatibility and broader geometry acceptance.

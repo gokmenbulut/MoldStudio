@@ -474,3 +474,14 @@ test('voxel candidate preview is optional and original can be restored',async({p
  await expect(page.locator('#repairInfo')).toContainText('Applied approximate voxel candidate');
  await page.locator('#restore').click();await expect(page.locator('#modelinfo')).not.toContainText('repair candidate');
 });
+
+test('Morph tool-only reference option is explicit and invalidates exports',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('morph');await page.locator('#morphReference').uncheck();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ await expect(page.locator('#report')).toContainText('Explicitly omitted');
+ await expect(page.getByRole('button',{name:'Download morph-silicone-reference.stl (reference only)',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Download morph-base.stl',exact:true})).toBeVisible();
+ await page.screenshot({path:'test-results/moldstudio-tool-only-morph.png'});
+ await page.locator('#morphReference').check();await expect(page.locator('#exports')).toBeEmpty();
+});

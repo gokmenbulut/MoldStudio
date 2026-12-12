@@ -7,6 +7,7 @@ import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
+import {optimizeSolid} from './optimize-solid.js';
 import {voxelRemesh} from './voxel-remesh.js';
 import {repairCandidate,suggestRepair} from './repair-assistant.js';
 let kernel;
@@ -24,6 +25,7 @@ self.onmessage=async({data})=>{
     else if(action==='defects'){result=defectEdges(raw);}
     else if(action==='inspect'){result={report:inspect(raw)};}
     else if(action==='repair'){result=repairCandidate(raw,input,await getKernel());}
+    else if(action==='optimizeSolid'){result=optimizeSolid(await getKernel(),raw,input);}
     else if(action==='voxelRemesh'){result=voxelRemesh(await getKernel(),raw,input);}
     else if(action==='suggestRepair'){result=suggestRepair(raw,input.current,input.factor,await getKernel());}
     else{

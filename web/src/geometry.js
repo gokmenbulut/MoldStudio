@@ -1,5 +1,5 @@
 // Geometry operates on raw triangle positions (Z up, millimetres).
-export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25,vesselSeamBolts:false,vesselSeamGasket:false,morphStep:4,morphClips:false,morphClipFit:.3,morphClipSpacing:28,morphDetail:'convex',morphGrid:1,siliconeCount:1,siliconeAxis:'x',siliconeShift:0,dividerThickness:1.5,siliconeKeys:false,siliconeKeyRadius:2,siliconeKeyDepth:.8,siliconeKeyCount:2,morphBaseBolts:false,morphBoltDiameter:4,morphBoltClearance:.25};
+export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25,vesselSeamBolts:false,vesselSeamGasket:false,morphStep:4,morphClips:false,morphClipFit:.3,morphClipSpacing:28,morphDetail:'convex',morphGrid:1,siliconeCount:1,siliconeAxis:'x',siliconeShift:0,dividerThickness:1.5,siliconeKeys:false,siliconeKeyRadius:2,siliconeKeyDepth:.8,siliconeKeyCount:2,morphBaseBolts:false,morphBoltDiameter:4,morphBoltClearance:.25,morphReference:true};
 export function settings(input={}){
   const s={...defaults,...input};
   for(const k of ['clearance','wall','floor','density','scale','pinRadius','pinHeight','pinFit','pourRadius']){
@@ -17,6 +17,7 @@ export function settings(input={}){
   if(![1,2,3,4].includes(s.siliconeCount)||!['x','y'].includes(s.siliconeAxis)||!Number.isFinite(s.siliconeShift)||Math.abs(s.siliconeShift)>10||!Number.isFinite(s.dividerThickness)||s.dividerThickness<1||s.dividerThickness>3)throw Error('Invalid silicone parting settings.');
   if(typeof s.siliconeKeys!=='boolean'||!Number.isFinite(s.siliconeKeyRadius)||s.siliconeKeyRadius<1||s.siliconeKeyRadius>4||!Number.isFinite(s.siliconeKeyDepth)||s.siliconeKeyDepth<.5||s.siliconeKeyDepth>2||![1,2,3,4].includes(s.siliconeKeyCount))throw Error('Invalid silicone registration key settings.');
   if(typeof s.morphBaseBolts!=='boolean'||!Number.isFinite(s.morphBoltDiameter)||s.morphBoltDiameter<2||s.morphBoltDiameter>6||!Number.isFinite(s.morphBoltClearance)||s.morphBoltClearance<.1||s.morphBoltClearance>.8)throw Error('Invalid Morph base mounting settings.');
+  if(typeof s.morphReference!=='boolean')throw Error('Invalid Morph reference setting.');
   if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
   return s;
 }

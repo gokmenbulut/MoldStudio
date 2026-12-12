@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import Module from 'manifold-3d';
+import * as THREE from 'three';
+import {optimizeSolid} from '../src/optimize-solid.js';
+import {inspect} from '../src/geometry.js';
+import {morphBox} from '../src/morph.js';
+const w=await Module();w.setup();
+const box=()=>new Float32Array(new THREE.BoxGeometry(20,20,20,20,20,20).toNonIndexed().attributes.position.array);
+test('explicit optimization reduces dense planar mesh, preserves source and passes Morph',()=>{
+ const p=box(),saved=p.slice(),r=optimizeSolid(w,p,{factor:1,toleranceMm:.05});
+ assert.ok(r.report.after.closed);assert.ok(r.report.kernelValidated);
+ assert.ok(r.report.after.triangles<r.report.before.triangles/2);
+ assert.ok(r.report.optimization.changedPercent<=1);assert.deepEqual(p,saved);
+ const m=morphBox(w,r.positions,{mode:'morph',clearance:4,wall:3,top:4});
+ assert.ok(m.parts.some(p=>p.role==='reference'));assert.ok(m.report.siliconeMl>0);
+});
+test('optimization preserves source units and rejects open and invalid requests',()=>{
+ const p=box(),cm=Float32Array.from(p,x=>x/10+5);
+ const r=optimizeSolid(w,cm,{factor:10,toleranceMm:.05});
+ assert.ok(r.report.optimization.boundsShiftMm<=.10001);
+ assert.ok(Math.abs(r.report.optimization.volumeMl-8)<.001);
+ assert.throws(()=>optimizeSolid(w,p.slice(0,-9),{factor:1}),/closed source/);
+ assert.throws(()=>optimizeSolid(w,p,{factor:1,toleranceMm:1}),/tolerance/);
+});
+test('explicit single-pour tool-only Morph preserves tool geometry and capacity',()=>{
+ const p=box(),opts={mode:'morph',clearance:4,wall:3,top:4};
+ const a=morphBox(w,p,opts),b=morphBox(w,p,{...opts,morphReference:false});
+ assert.equal(b.parts.length,3);assert.equal(b.report.morph.referenceStatus,'omitted');
+ assert.ok(Math.abs(a.report.siliconeMl-b.report.siliconeMl)<1e-6);
+ for(let i=0;i<3;i++){assert.deepEqual(a.parts[i].positions,b.parts[i].positions);assert.ok(inspect(b.parts[i].positions).closed);}
+ const c=morphBox(w,p,{...opts,morphReference:false,siliconeCount:2});
+ assert.equal(c.parts.filter(p=>p.role==='reference').length,2);
+});

@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.35.0-dev
+- Add explicit closed-solid optimization with physical tolerance, exact exported topology, connectivity, symmetric volume difference and bounds checks; preview/apply and source restoration.
+- Optional single-pour Morph tool-only export with contained-master capacity, no generated silicone reference; keep strict multipart validation and default references.
+- Add unit/browser regressions and report optimization/voxel summary for current session.
+
 ## 0.34.0-dev
 - Retry a bounded alternate lattice and generated-part-only simplification to reduce microscopic export defects and dense triangle counts; report tolerance and relative volume change, retain all acceptance checks. Hide existing mold geometry during comparison.
 - Add experimental voxel surface rasterization, local closing, exterior flood fill and level-set solid reconstruction, with bounded resources.
