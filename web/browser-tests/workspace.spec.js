@@ -461,3 +461,16 @@ test('repair assistant previews region and requires explicit application',async(
  await expect(page.locator('#modelinfo')).toContainText('repair candidate');
  await page.locator('#restore').click();await expect(page.locator('#modelinfo')).toContainText('3 boundary');
 });
+
+test('voxel candidate preview is optional and original can be restored',async({page})=>{
+ test.setTimeout(180000);await page.goto('/');
+ await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#voxelPanel summary').click();await page.locator('#voxelBuild').click();
+ await expect(page.locator('#voxelInfo')).toContainText('Kernel accepted approximate solid',{timeout:100000});
+ await expect(page.locator('#modelinfo')).not.toContainText('repair candidate');
+ await page.locator('#voxelCompare').click();await expect(page.locator('#status')).toContainText('not applied');
+ await page.screenshot({path:'test-results/moldstudio-voxel-preview.png'});
+ await page.locator('#voxelApply').click();await expect(page.locator('#modelinfo')).toContainText('repair candidate');
+ await expect(page.locator('#repairInfo')).toContainText('Applied approximate voxel candidate');
+ await page.locator('#restore').click();await expect(page.locator('#modelinfo')).not.toContainText('repair candidate');
+});

@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.33.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.34.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -236,3 +236,7 @@ Each candidate hole patch is checked before insertion: boundary edges must close
 ### Defect regions and repair assistant
 
 Mesh diagnostics now group defective edges by shared vertices, report the full region count and list the 50 largest edge-connected regions, independently of the overlay display cap. Focus a region to inspect its bounds with the camera; Fit restores the full view. The optional repair assistant compares cleanup-only, precision (up to 0.005 mm weld, 0.001 mm seam, 0.5 mm hole), seam-first (zero weld, up to 0.001 mm seam and 1 mm hole), and balanced (up to 0.01 mm weld/seam, 1 mm hole) profiles, with model-size limits and a 300,000-triangle cap. It rejects candidates that worsen any tracked topology metric versus the current or original mesh or exceed the weld allowance for bounds drift. It prioritizes kernel-accepted solids, then lower total defect count; ties favor the earlier profile. Nothing is applied automatically. Suggestions are discarded when model coordinates change; original remains recoverable. This is topology ranking, not full surface reconstruction or a guarantee of preserved fine detail.
+
+### Experimental voxel reconstruction
+
+After conservative repair, optionally build a separate approximate solid from the current mesh. Surface voxelization uses triangle-to-grid-center distance, bounded 6-neighbor closing, exterior flood fill and Manifold level-set extraction. Choose 0.25–3 mm voxel size and 0–2 closing steps. Reject empty/leaking interiors, disconnected results, invalid float32 STL exports and excessive raster support/bounds changes. Bidirectional coverage counts surface cells farther than two 6-neighbor steps (limits 5% source, 10% candidate); this is not a true surface-distance or detail-fidelity measurement. Bounds drift limit is 2.5 grid cells. Maximum 300,000 source triangles, 1.5 million cells and bounded raster work. Optional recentered candidate preview and explicit apply; original source remains recoverable. Internal cavities, thin walls, sharp corners and logos can change even when checks pass. No guaranteed repair of arbitrary STL or physical acceptance.

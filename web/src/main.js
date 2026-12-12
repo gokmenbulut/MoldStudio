@@ -15,7 +15,7 @@ import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
 import './style.css';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
-let defectOverlay=[],defectRegions=[],pendingRepair=null;
+let defectOverlay=[],defectRegions=[],pendingRepair=null,pendingVoxel=null,voxelPreview=null;
 let currentUnitKey=null;
 const unitStorage=()=>{try{return window.localStorage;}catch{return null;}};
 const unitConfirmed=()=>sourceUnits.includes($('unit').value);
@@ -93,14 +93,15 @@ for(const [k,l,t] of [['fillerRadius','Filler radius (0 = auto)','0.5'],['filler
 for(const [k,l,t] of [['mountDiameter','Nominal bolt diameter','0.5'],['mountClearance','Bolt radial clearance','0.05']])field('mountDimensions',k,l,t);
 function values(effective=true,preview=false){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}const unit=preview?($('unit').value||'mm'):requireUnit($('unit').value);if(effective)s.scale=unitFactor(unit,s.scale);if(s.mode!=='box'){s.envelope=false;s.shape='rect';}return settings(s);}
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
-function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();}
-function clearSuggestion(){pendingRepair=null;$('suggestionInfo').textContent='';$('applySuggestion').hidden=true;$('applySuggestion').disabled=true;}
+function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();}
+function clearVoxel(){pendingVoxel=null;remove(voxelPreview);voxelPreview=null;$('voxelInfo').textContent='';$('voxelApply').hidden=true;$('voxelCompare').hidden=true;$('voxelCompare').textContent='Toggle candidate preview';if(master)master.visible=$('showMaster').checked;}
+function clearSuggestion(){clearVoxel();pendingRepair=null;$('suggestionInfo').textContent='';$('applySuggestion').hidden=true;$('applySuggestion').disabled=true;}
 function clearDefects(){defectRegions=[];$('defectRegions').hidden=true;$('defectRegion').replaceChildren();$('regionInfo').textContent='';for(const line of defectOverlay)remove(line);defectOverlay=[];$('defectInfo').textContent='';$('showDefects').textContent='Show mesh defects';}
 function remove(mesh){if(!mesh)return;if(moveObject===mesh){mover.detach();moveObject=null;}invalidate();scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
 function clearMolds(){for(const mesh of molds)remove(mesh);molds=[];generated=null;resetPartSelector();resetMoveTargets();updateSection();$('exports').replaceChildren();$('report').textContent='Generate a mold to inspect dimensions and material estimates.';updateQuickGuide();}
 function meshOf(p,color){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();const mat=new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.03,side:THREE.DoubleSide});return new THREE.Mesh(g,mat);}
 function showModel(p){clearSuggestion();clearDefects();remove(master);master=meshOf(p,0x577f89);scene.add(master);master.visible=$('showMaster').checked;$('empty').hidden=true;resetMoveTargets();updateSection();updatePartingPreview();}
-function fit(direction='iso'){const list=[master,...molds].filter(m=>m&&m.visible);if(!list.length)return;const b=new THREE.Box3();for(const m of list)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());const r=Math.max(size.length()/2,.01);const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.02/Math.min(1,camera.aspect);grid.scale.setScalar(Math.max(...size.toArray())*4/500);axes.scale.setScalar(Math.max(...size.toArray())*.24/30);const dirs={iso:[1,-1,.85],top:[0,0,1],front:[0,-1,0],right:[1,0,0]};const v=new THREE.Vector3(...dirs[direction]).normalize();if(direction==='top')v.y=-.0001;camera.position.copy(c).addScaledVector(v,d);camera.near=Math.max(.001,d/10000);camera.far=d*100+100;camera.updateProjectionMatrix();controls.target.copy(c);controls.update();invalidate();}
+function fit(direction='iso'){const list=[master,voxelPreview,...molds].filter(m=>m&&m.visible);if(!list.length)return;const b=new THREE.Box3();for(const m of list)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());const r=Math.max(size.length()/2,.01);const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.02/Math.min(1,camera.aspect);grid.scale.setScalar(Math.max(...size.toArray())*4/500);axes.scale.setScalar(Math.max(...size.toArray())*.24/30);const dirs={iso:[1,-1,.85],top:[0,0,1],front:[0,-1,0],right:[1,0,0]};const v=new THREE.Vector3(...dirs[direction]).normalize();if(direction==='top')v.y=-.0001;camera.position.copy(c).addScaledVector(v,d);camera.near=Math.max(.001,d/10000);camera.far=d*100+100;camera.updateProjectionMatrix();controls.target.copy(c);controls.update();invalidate();}
 function stageVisible(p,selection){
  if(!selection.startsWith('stage-'))return false;
  const n=Number(selection.slice(6));
@@ -108,7 +109,7 @@ function stageVisible(p,selection){
  if(p.role==='reference')return Number(p.name.split('-').at(-1))<=n;
  return true;
 }
-function updateVisibility(){if(master){master.visible=$('showMaster').checked;master.position.copy(offsetOf(master));}for(const line of defectOverlay){line.visible=$('showMaster').checked;line.position.copy(master?.position||new THREE.Vector3());}for(const [i,m] of molds.entries()){m.visible=$('showMold').checked&&(($('partSelect').value==='all'&&generated.parts[i].role!=='reference')||($('partSelect').value==='silicone'&&generated.parts[i].role==='reference')||$('partSelect').value===String(i)||stageVisible(generated.parts[i],$('partSelect').value));const xray=$('transparent').checked;m.material.transparent=xray;m.material.opacity=xray?.32:1;m.material.depthWrite=!xray;m.renderOrder=xray?2:0;const separated=$('explode').checked&&!$('partSelect').value.startsWith('stage-'); m.position.set(0,0,0);if(separated){if(generated.report.profile||generated.report.adapted||generated.report.vessel||generated.report.morph){const d=Math.max(10,generated.report.dimensions[0]*.2);if(i===0)m.position.x=-d;if(i===1)m.position.x=d;if(i===2)m.position.z=-Math.max(10,generated.report.dimensions[2]*.2);if(i===3&&generated.report.vessel)m.position.z=Math.max(15,generated.report.vessel.depth+5);if(generated.parts[i].name.startsWith('morph-silicone-region-')){const k=Number(generated.parts[i].name.split('-').at(-1))-1;const a=generated.report.morph.parting; m.position[a.axis]=(k-(a.count-1)/2)*d;}if(generated.parts[i].name.startsWith('morph-clip-')){m.position.y=generated.parts[i].name.includes('-back-')?-d:d;m.position.z=10;}}else if(i>0)m.position.z=Math.max(10,generated.report.dimensions[2]*.35)*i;}m.position.add(offsetOf(m));}syncMove();updateSection();}
+function updateVisibility(){if(master){master.visible=$('showMaster').checked&&!voxelPreview;master.position.copy(offsetOf(master));}if(voxelPreview){voxelPreview.visible=$('showMaster').checked;voxelPreview.position.copy(master.position);}for(const line of defectOverlay){line.visible=$('showMaster').checked&&!voxelPreview;line.position.copy(master?.position||new THREE.Vector3());}for(const [i,m] of molds.entries()){m.visible=$('showMold').checked&&(($('partSelect').value==='all'&&generated.parts[i].role!=='reference')||($('partSelect').value==='silicone'&&generated.parts[i].role==='reference')||$('partSelect').value===String(i)||stageVisible(generated.parts[i],$('partSelect').value));const xray=$('transparent').checked;m.material.transparent=xray;m.material.opacity=xray?.32:1;m.material.depthWrite=!xray;m.renderOrder=xray?2:0;const separated=$('explode').checked&&!$('partSelect').value.startsWith('stage-'); m.position.set(0,0,0);if(separated){if(generated.report.profile||generated.report.adapted||generated.report.vessel||generated.report.morph){const d=Math.max(10,generated.report.dimensions[0]*.2);if(i===0)m.position.x=-d;if(i===1)m.position.x=d;if(i===2)m.position.z=-Math.max(10,generated.report.dimensions[2]*.2);if(i===3&&generated.report.vessel)m.position.z=Math.max(15,generated.report.vessel.depth+5);if(generated.parts[i].name.startsWith('morph-silicone-region-')){const k=Number(generated.parts[i].name.split('-').at(-1))-1;const a=generated.report.morph.parting; m.position[a.axis]=(k-(a.count-1)/2)*d;}if(generated.parts[i].name.startsWith('morph-clip-')){m.position.y=generated.parts[i].name.includes('-back-')?-d:d;m.position.z=10;}}else if(i>0)m.position.z=Math.max(10,generated.report.dimensions[2]*.35)*i;}m.position.add(offsetOf(m));}syncMove();updateSection();}
 function resetPartSelector(){
   const s=$('partSelect');s.replaceChildren(new Option('All tool parts','all'));
   if(generated?.report.morph?.parting){s.add(new Option('All silicone regions','silicone'));for(const stage of generated.report.morph.parting.stages)s.add(new Option('Pour stage '+stage.pourRegion+' (target preview)','stage-'+stage.pourRegion));}
@@ -138,7 +139,7 @@ function updatePartingPreview(){
 }
 function updateSection(){
   invalidate();
-  const meshes=[master,...molds].filter(Boolean),active=meshes.filter(m=>m.visible);
+  const meshes=[master,voxelPreview,...molds].filter(Boolean),active=meshes.filter(m=>m.visible);
   const enabled=$('sectionEnabled').checked&&active.length>0;
   if(enabled){
     const box=new THREE.Box3();
@@ -281,6 +282,40 @@ $('focusDefect').addEventListener('click',()=>{
  camera.near=Math.max(.001,dist/10000);camera.updateProjectionMatrix();controls.update();invalidate();
  message('Focused defect region '+g.id+'. Use Fit to return to the whole model.');
 });
+$('voxelBuild').addEventListener('click',async()=>{
+ if(!raw||busy||!unitConfirmed())return;
+ clearSuggestion();lock(true);message('Reconstructing voxel candidate locally…');
+ try{
+   const factor=unitFactor($('unit').value,Number($('scale').value));
+   const result=await task('voxelRemesh',raw,{factor,gridMm:Number($('voxelGrid').value),closeSteps:Number($('voxelClosing').value)});
+   pendingVoxel=result;const v=result.report.voxel;
+   $('voxelInfo').textContent='Kernel accepted approximate solid. '+result.report.after.triangles.toLocaleString()+' triangles · Grid '+v.gridMm.toFixed(2)+' mm · Bounds shift '+v.boundsShiftMm.toFixed(3)+' mm.\nSource raster beyond 2 cells: '+v.sourceToCandidate.farPercent.toFixed(2)+'% · Candidate raster beyond 2 cells: '+v.candidateToSource.farPercent.toFixed(2)+'%.\nApproximate volume: '+v.volumeMl.toFixed(2)+' ml. Preview and inspect details before applying. Current mesh unchanged.';
+   $('voxelCompare').hidden=false;$('voxelApply').hidden=false;
+   message('Voxel candidate ready. Compare the preview before applying.');
+ }catch(e){$('voxelInfo').textContent=e.message;message(e.message,true);}finally{lock(false);}
+});
+$('voxelCompare').addEventListener('click',()=>{
+ if(!pendingVoxel||busy)return;
+ if(voxelPreview){remove(voxelPreview);voxelPreview=null;$('voxelCompare').textContent='Toggle candidate preview';}
+ else{
+   // Recenter each preview using the normal display transform. The report
+   // records source-coordinate bounds shift separately.
+   const s=values(true,true),p=transform(pendingVoxel.positions,{...s,mode:'open'});
+   // Normal display recenters each mesh; report explicitly discloses this.
+   voxelPreview=meshOf(p,0xb18a54);scene.add(voxelPreview);
+   $('voxelCompare').textContent='Return to current mesh';
+ }
+ updateVisibility();invalidate();
+ message(voxelPreview?'Showing recentered voxel preview (not applied).':'Showing current mesh.');
+});
+$('voxelApply').addEventListener('click',()=>{
+ if(!pendingVoxel||busy)return;
+ const r=pendingVoxel;raw=r.positions;quality=r.report.after;repairReport=r.report;
+ $('envelope').checked=false;refreshModel();
+ $('repairInfo').textContent='Applied approximate voxel candidate · Grid '+r.report.voxel.gridMm+' mm · Kernel accepted candidate. Inspect thin features, cavities and logos. Original remains available.';
+ message('Voxel candidate applied. Inspect before generating.');lock(false);
+});
+for(const id of ['voxelGrid','voxelClosing'])$(id).addEventListener('change',()=>{clearVoxel();lock(false);invalidate();});
 $('suggestRepair').addEventListener('click',async()=>{
  if(!original||busy||!unitConfirmed())return;
  clearSuggestion();lock(true);message('Comparing local repair profiles…');
@@ -400,7 +435,7 @@ $('generate').addEventListener('click',async()=>{if(!raw||busy||!unitConfirmed()
 for(const n of ['showMaster','showMold','transparent','explode','partSelect'])$(n).addEventListener('change',updateVisibility);
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>fit(b.dataset.view));$('fit').addEventListener('click',()=>fit());
 $('mode').addEventListener('change',()=>{if($('mode').value==='vessel'&&Number($('bottom').value)<2)$('bottom').value='5';clearMolds();modeUI();});
-for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter):not(#seamTolerance), #shape, #envelope, #profileBolts, #vesselMounts, #vesselGasket, #vesselSeamBolts, #vesselSeamGasket, #morphClips, #morphDetail, #siliconeAxis, #siliconeKeys, #morphBaseBolts'))e.addEventListener('change',()=>{if(['morphDetail','siliconeCount','siliconeAxis','siliconeShift','dividerThickness','siliconeKeys','siliconeKeyCount','siliconeKeyRadius','siliconeKeyDepth','morphBaseBolts'].includes(e.id))modeUI();else updatePartingPreview();if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}});
+for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter):not(#seamTolerance):not(#voxelGrid), #shape, #envelope, #profileBolts, #vesselMounts, #vesselGasket, #vesselSeamBolts, #vesselSeamGasket, #morphClips, #morphDetail, #siliconeAxis, #siliconeKeys, #morphBaseBolts'))e.addEventListener('change',()=>{if(['morphDetail','siliconeCount','siliconeAxis','siliconeShift','dividerThickness','siliconeKeys','siliconeKeyCount','siliconeKeyRadius','siliconeKeyDepth','morphBaseBolts'].includes(e.id))modeUI();else updatePartingPreview();if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}});
 $('showParting').addEventListener('change',()=>{updatePartingPreview();invalidate();});
 for(const id of ['sectionEnabled','sectionAxis','sectionFlip'])$(id).addEventListener('change',updateSection);
 $('sectionPosition').addEventListener('input',updateSection);

@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.34.0-dev
+- Add experimental voxel surface rasterization, local closing, exterior flood fill and level-set solid reconstruction, with bounded resources.
+- Reject disconnected or invalid candidates, report bidirectional raster support and bounds drift, optional comparison preview and explicit apply/restore.
+- Test small opening, large opening rejection and jar cavity preservation on synthetic fixtures. No exact detail fidelity or physical validation.
+
 ## 0.33.0-dev
 - Add a zero-weld seam-first option to the assistant; dense meshes may gain non-manifold edges from welding even when boundary count decreases.
 - Group mesh defect edges into connected regions, list largest 50 with bounds and camera focus; preserve existing overlay counts.
