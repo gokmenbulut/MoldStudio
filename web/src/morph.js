@@ -151,10 +151,13 @@ export function morphBox(w,raw,input){
        siliconeMl=silicone.volume()/1000;masterMl=m.volume()/1000;
      }
    }
-   if(cleanups.length){
+   if(cleanups.length||mount){
      const verified=output.map(p=>own(toSolid(w,p.positions)));
      for(let i=0;i<verified.length;i++)for(let j=i+1;j<verified.length;j++)
-       if(!((output[i].purpose==='temporary-divider'&&output[j].role==='reference')||(output[j].purpose==='temporary-divider'&&output[i].role==='reference'))&&hit(verified[i],verified[j])>.002)throw Error('Rounded export cleanup created assembly overlap.');
+       if(!((output[i].purpose==='temporary-divider'&&output[j].role==='reference')||(output[j].purpose==='temporary-divider'&&output[i].role==='reference'))&&hit(verified[i],verified[j])>.002)throw Error('Exported Morph parts have an unintended assembly overlap.');
+     if(mount)for(const {bore,topAccess} of mount.bores){
+       if(verified.some(a=>hit(bore,a)>tol||hit(topAccess,a)>tol))throw Error('Exported Morph bolt path is obstructed.');
+     }
    }
    const toolBounds=[left,right,base,...(closure?.clips.map(c=>c.solid)||[])].map(x=>x.boundingBox()),gross=domain.volume()/1000;
    const dimensions=[0,1,2].map(k=>Math.max(...toolBounds.map(b=>b.max[k]))-Math.min(...toolBounds.map(b=>b.min[k])));

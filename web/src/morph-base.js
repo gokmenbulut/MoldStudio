@@ -1,3 +1,4 @@
+import {inspect,expandMesh} from './geometry.js';
 // Four removable through-bolt connections, outside the Morph fill domain.
 // Search the lower wall for attachment, and the full height for straight
 // bolt/washer access. This is a geometric mounting prototype, not a seal,
@@ -16,7 +17,7 @@ export function morphBaseMounts({M,s,left,right,base,domain,outside,h,clips,own,
    let wall=sign<0?left:right,placed=false;
    const far=Math.max(Math.abs(bb.min[0]),Math.abs(bb.max[0]))+1;
    // Try different Y positions in the corresponding half of the footprint.
-   for(const fraction of [.25,.33,.18,.40,.12]){
+   for(const fraction of [.25,.33,.18,.40,.12,.271,.347,.203,.381]){
      const mid=(bb.min[1]+bb.max[1])/2,y=mid+side*width*fraction;
      if(y-half<bb.min[1]||y+half>bb.max[1]||mounts.some(p=>p.side===sign&&Math.abs(p.y-y)<2*half+1))continue;
      const near=own(wall.intersect(oriented(sign,0,far,y-half,y+half,0,Math.min(earH,1))));
@@ -40,6 +41,8 @@ export function morphBaseMounts({M,s,left,right,base,domain,outside,h,clips,own,
        nextWall=one(own(own(wall.add(ear)).subtract(bore)),'Morph mounted shell');
        nextBase=one(own(own(base.add(pad)).subtract(bore)),'Morph mounted base');
      }catch{continue;}
+     // Prefer a candidate that also survives float32 STL serialization.
+     if(!inspect(expandMesh(nextWall.getMesh())).closed||!inspect(expandMesh(nextBase.getMesh())).closed)continue;
      if(hit(nextWall,bore)>tol||hit(nextBase,bore)>tol||hit(nextWall,domain)>tol||hit(nextBase,domain)>tol)continue;
      if(sign<0)left=nextWall;else right=nextWall;
      base=nextBase;bores.push({bore,topAccess});
@@ -52,5 +55,5 @@ export function morphBaseMounts({M,s,left,right,base,domain,outside,h,clips,own,
    if([left,right,base].some(a=>hit(bore,a)>tol)||[left,right].some(a=>hit(topAccess,a)>tol)||clips.some(c=>hit(topAccess,c.solid)>tol||hit(bore,c.solid)>tol))
      throw Error('A Morph base bolt access path became obstructed.');
  }
- return {left,right,base,mounts};
+ return {left,right,base,mounts,bores};
 }

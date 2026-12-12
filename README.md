@@ -224,3 +224,5 @@ Enable keys in multipart Morph. Choose 1–4 keys per interface, 1–4 mm base r
 ### Morph base mounting (experimental)
 
 Enable four external base bolts under Morph Base mounting. The generator searches lower shell walls for attached external ears, extends the shaped base locally, and creates matching vertical through-bores. It checks fill-domain containment, positive attachment overlap, connected outputs, bolt access and optional clip interference. Adjustable nominal bolt diameter (2–6 mm) and radial clearance (0.1–0.8 mm); report contains locations, bore, grip and access dimensions. The master and silicone cavity stay unchanged. Reject incompatible shapes rather than returning partial hardware. External bolts, washers and nuts are required. No quick-release mechanism, gasket, tool-access certification, clamping force, structural rating or physical leak/fit acceptance. Old projects default to off.
+
+Mount placement also checks the candidate's actual float32 triangle export before accepting it; alternative positions are tried rather than relaxing topology checks. The final exported assembly and bolt paths are independently rechecked.

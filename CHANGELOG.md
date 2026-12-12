@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.31.0-dev
+- Reject mount candidates with invalid float32 STL topology, try alternate local positions, and verify all final exported parts and bolt paths. Correct fixture clip count assertion.
 - Optional four external Morph base through-bolts with integrated wall ears, locally extended base and matching holes. Search for attached geometry and clear access; reject conflicts with fill domain or clips.
 - Adjustable bolt diameter/clearance, grip and access report, project compatibility, geometry and browser tests. External hardware and manual sealing required.
 
