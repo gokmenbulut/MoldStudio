@@ -301,7 +301,7 @@ $('optimizeBuild').addEventListener('click',async()=>{
    const factor=unitFactor($('unit').value,Number($('scale').value));
    const r=await task('optimizeSolid',raw,{factor,toleranceMm:Number($('optimizeTolerance').value)});
    pendingVoxel=r;const v=r.report.optimization;
-   $('voxelInfo').textContent='Optimized closed candidate: '+r.report.before.triangles.toLocaleString()+' → '+r.report.after.triangles.toLocaleString()+' triangles ('+v.reductionPercent.toFixed(1)+'% reduction).\nSymmetric solid volume change: '+v.changedPercent.toFixed(3)+'% · Bounds shift: '+v.boundsShiftMm.toFixed(3)+' mm.\n'+(v.withinMorphTriangleLimit?'Within Morph triangle limit; generation is not guaranteed.':'Still exceeds Morph triangle limit.')+' Current mesh unchanged. Inspect surface details.';
+   $('voxelInfo').textContent='Optimized closed candidate: '+r.report.before.triangles.toLocaleString()+' → '+r.report.after.triangles.toLocaleString()+' triangles ('+v.reductionPercent.toFixed(1)+'% reduction).\nSymmetric solid volume change: '+v.changedPercent.toFixed(3)+'% · Bounds shift: '+v.boundsShiftMm.toFixed(3)+' mm · Collinear refaces: '+v.collinearRefaces+'.\n'+(v.withinMorphTriangleLimit?'Within all Morph triangle limits; generation is not guaranteed.':v.withinSmoothMorphTriangleLimit?'Within Smooth Morph limit only.':'Still exceeds Morph triangle limits.')+' Current mesh unchanged. Inspect surface details.';
    $('voxelCompare').hidden=false;$('voxelApply').hidden=false;$('voxelApply').textContent='Apply optimized candidate';
    message('Optimized candidate ready. Compare before applying.');
  }catch(e){$('voxelInfo').textContent=e.message;message(e.message,true);}finally{lock(false);}

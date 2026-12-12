@@ -1,3 +1,4 @@
+import {refaceCollinear} from './reface-collinear.js';
 import {bounds,inspect,toSolid,expandMesh} from './geometry.js';
 
 // Explicit, bounded optimization of a closed mesh. Compare the exact
@@ -17,8 +18,10 @@ export function optimizeSolid(w,raw,{factor,toleranceMm=.05}={}){
    const source=own(toSolid(w,physical(raw))),vol=source.volume(),n=source.decompose().map(own).length;
    if(n!==1)throw Error('Optimization requires one connected solid; no components are removed.');
    const simplified=own(source.simplify(toleranceMm));
-   const positions=sourceCoordinates(expandMesh(simplified.getMesh())),after=inspect(positions);
-   if(!after.closed||after.triangles>=before.triangles)throw Error('No smaller closed candidate at this tolerance.');
+   const exported=sourceCoordinates(expandMesh(simplified.getMesh()));
+   const reface=refaceCollinear(exported),positions=reface.positions,after=inspect(positions);
+   if(!after.closed)throw Error('Optimized STL failed topology validation: '+after.degenerate+' degenerate, '+after.boundary+' open, '+after.nonmanifold+' non-manifold.');
+   if(after.triangles>=before.triangles)throw Error('No smaller closed candidate at this tolerance.');
    const candidate=own(toSolid(w,physical(positions)));
    if(candidate.decompose().map(own).length!==n)throw Error('Optimization changed solid connectivity.');
    const missing=own(source.subtract(candidate)).volume(),added=own(candidate.subtract(source)).volume();
@@ -26,6 +29,6 @@ export function optimizeSolid(w,raw,{factor,toleranceMm=.05}={}){
    const bb=bounds(positions),boundsShiftMm=Math.max(...[0,1,2].flatMap(k=>[Math.abs(bb.lo[k]-b.lo[k]),Math.abs(bb.hi[k]-b.hi[k])]))*factor;
    if(!Number.isFinite(changedPercent)||changedPercent>1||boundsShiftMm>2*toleranceMm+1e-5)
      throw Error('Optimization exceeded limits: changed solid volume '+changedPercent.toFixed(3)+'%, bounds drift '+boundsShiftMm.toFixed(3)+' mm. Try a smaller tolerance.');
-   return {positions,report:{before,after,kernelValidated:true,optimization:{toleranceMm,boundsShiftMm,changedPercent,missingMl:missing/1000,addedMl:added/1000,volumeMl:candidate.volume()/1000,reductionPercent:100*(1-after.triangles/before.triangles),withinMorphTriangleLimit:after.triangles<=300000},warning:'Approximate simplification of the current closed solid. Volume difference and bounds drift do not certify local detail, minimum thickness or mold compatibility. Inspect before applying.'}};
+   return {positions,report:{before,after,kernelValidated:true,optimization:{toleranceMm,collinearRefaces:reface.flips,boundsShiftMm,changedPercent,missingMl:missing/1000,addedMl:added/1000,volumeMl:candidate.volume()/1000,reductionPercent:100*(1-after.triangles/before.triangles),withinMorphTriangleLimit:after.triangles<=300000,withinSmoothMorphTriangleLimit:after.triangles<=400000},warning:'Approximate simplification of the current closed solid. Volume difference and bounds drift do not certify local detail, minimum thickness or mold compatibility. Inspect before applying.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }

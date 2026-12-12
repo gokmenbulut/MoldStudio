@@ -1,3 +1,4 @@
+import {refaceCollinear} from '../src/reface-collinear.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Module from 'manifold-3d';
@@ -31,4 +32,14 @@ test('explicit single-pour tool-only Morph preserves tool geometry and capacity'
  for(let i=0;i<3;i++){assert.deepEqual(a.parts[i].positions,b.parts[i].positions);assert.ok(inspect(b.parts[i].positions).closed);}
  const c=morphBox(w,p,{...opts,morphReference:false,siliconeCount:2});
  assert.equal(c.parts.filter(p=>p.role==='reference').length,2);
+});
+
+test('collinear face is retriangulated with its neighbor without moving vertices',()=>{
+ const a=[0,0,0],b=[20,0,0],c=[20,10,0],e=[0,10,0],f=[0,0,10],g=[20,0,10],h=[20,10,10],i=[0,10,10],m=[10,0,0];
+ const p=new Float32Array([[a,c,b],[a,e,c],[f,g,h],[f,h,i],[a,m,g],[m,b,g],[a,g,f],[e,i,h],[e,h,c],[a,f,i],[a,i,e],[b,c,h],[b,h,g],[a,b,m]].flat(2));
+ const q=inspect(p);assert.equal(q.boundary,0);assert.equal(q.degenerate,1);
+ const r=refaceCollinear(p);
+ assert.equal(r.flips,1);assert.equal(inspect(r.positions).closed,true);
+ assert.ok(Math.abs(inspect(r.positions).volumeMl-2)<1e-8);
+ assert.equal(inspect(p).degenerate,1);
 });

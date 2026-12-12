@@ -37,7 +37,7 @@ function polygon(support,pad){
 export function morphProfiles(master,clearance,top,step,wall){
  const b=bounds(master),h=b.hi[2]+top;
  if(!(h>0)||!Number.isFinite(h)||!Number.isFinite(step)||step<1||step>15)throw Error('Morph slice spacing must be 1–15 mm.');
- if(master.length/9>300000)throw Error('Morph preview supports up to 300,000 triangles.');
+ if(master.length/9>400000)throw Error('Smooth Morph supports up to 400,000 triangles; optimize a copy or use a simpler model.');
  const n=Math.max(2,Math.min(40,Math.ceil(h/step))),dz=h/n;
  const windows=Array.from({length:n},(_,i)=>[
    Math.min(i*dz-clearance,b.hi[2]-Math.min(clearance,b.size[2]/2)),

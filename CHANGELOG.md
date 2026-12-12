@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Reface exactly collinear zero-area simplification triangles via their neighboring face without moving vertices; require a valid final STL. Raise Smooth Morph input cap to 400,000 while retaining work limit; Detailed/Rounded unchanged.
 - Add explicit closed-solid optimization with physical tolerance, exact exported topology, connectivity, symmetric volume difference and bounds checks; preview/apply and source restoration.
 - Optional single-pour Morph tool-only export with contained-master capacity, no generated silicone reference; keep strict multipart validation and default references.
 - Add unit/browser regressions and report optimization/voxel summary for current session.
