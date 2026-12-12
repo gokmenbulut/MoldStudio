@@ -202,7 +202,7 @@ test('Morph external base bolts preserve cavity and match unobstructed bores',()
  for(const morphDetail of ['convex','concave']){
    const plain=morphBox(w,p,{...opts,morphDetail,morphBaseBolts:false}),r=morphBox(w,p,{...opts,morphDetail,morphClips:true});
    const mounts=r.report.morph.baseMounts;
-   assert.equal(mounts.length,4);assert.equal(r.report.morph.clips.length,2);
+   assert.equal(mounts.length,4);assert.equal(r.report.morph.clips.length,2*Math.max(1,Math.min(6,Math.floor((53+opts.top)/28))));
    assert.ok(Math.abs(r.report.siliconeMl-plain.report.siliconeMl)<1e-6);
    assert.equal(mounts[0].holeDiameter,4.5);assert.equal(mounts[0].gripLength,9);
    const solids=r.parts.map(p=>toSolid(w,p.positions));
