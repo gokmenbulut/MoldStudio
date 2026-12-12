@@ -2,6 +2,10 @@
 
 All entries are development milestones, not stable releases.
 
+## 0.31.0-dev
+- Optional four external Morph base through-bolts with integrated wall ears, locally extended base and matching holes. Search for attached geometry and clear access; reject conflicts with fill domain or clips.
+- Adjustable bolt diameter/clearance, grip and access report, project compatibility, geometry and browser tests. External hardware and manual sealing required.
+
 ## 0.30.0-dev
 - Optional tapered registration keys in multipart Morph; guard-checked placement, matching female geometry and temporary divider recesses with minimum backing.
 - Stage target preview, report key positions and dimensions, project compatibility and geometry/browser regression tests. Physical extraction and fit remain unverified.

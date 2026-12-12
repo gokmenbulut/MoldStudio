@@ -404,3 +404,23 @@ test('keyed silicone registration tools and stage preview invalidate correctly',
  await page.locator('#siliconeKeys').uncheck();await expect(page.locator('#exports')).toBeEmpty();
  await expect(page.locator('#siliconeKeyFields')).toBeHidden();
 });
+
+test('Morph base hardware creates matching tool exports and persists project options',async({page})=>{
+ test.setTimeout(180000);await page.goto('/');
+ await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');
+ await page.locator('#clearance').fill('4');await page.locator('#top').fill('4');
+ await page.locator('#morphBasePanel summary').click();await page.locator('#morphBaseBolts').check();
+ await expect(page.locator('#morphBoltDiameter')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:100000});
+ await expect(page.locator('#report')).toContainText('Morph base bolts');await expect(page.locator('#report')).toContainText('Bolt grip length');
+ await expect(page.getByRole('button',{name:'Download morph-base.stl',exact:true})).toBeVisible();
+ await page.locator('#showMaster').uncheck();await page.locator('#transparent').uncheck();await page.locator('#explode').check();
+ await page.screenshot({path:'test-results/moldstudio-morph-base-mounts.png'});
+ const p=page.waitForEvent('download');await page.locator('#saveProject').click();const saved=await p;
+ await page.reload();await page.locator('#projectFile').setInputFiles(await saved.path());await expect(page.locator('#status')).toContainText('Project opened');
+ await expect(page.locator('#morphBaseBolts')).toBeChecked();
+ await page.locator('#morphBasePanel summary').click();
+ await page.locator('#morphBaseBolts').uncheck();await expect(page.locator('#morphBaseFields')).toBeHidden();
+ await expect(page.locator('#exports')).toBeEmpty();
+});

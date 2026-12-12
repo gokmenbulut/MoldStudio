@@ -12,7 +12,7 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.30.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 0.31.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
 
 ## Product direction
 
@@ -220,3 +220,7 @@ Morph can optionally divide the validated silicone volume into two, three or fou
 ### Tapered silicone registration keys and staged preview (experimental)
 
 Enable keys in multipart Morph. Choose 1–4 keys per interface, 1–4 mm base radius and 0.5–2 mm depth; defaults 2 keys, 2 mm radius, 0.8 mm depth. A deterministic bounded grid search checks a guard cylinder against the validated silicone volume (1 mm extra radial allowance), with spacing between keys. Keys transfer material from the following region into the preceding region, forming matching nominal silicone recesses; corresponding recesses are cut from the temporary divider, leaving at least 0.5 mm backing. The master and outer shell are not modified. Region volume conservation, connectivity and intersections remain mandatory; reject models with insufficient space. The stage selector shows earlier/current target silicone regions and only the active divider with tools, not a physical simulation. No printed fit, tear strength, fixture, sealing, divider extraction or physical demolding guarantee. Old projects default to keys disabled.
+
+### Morph base mounting (experimental)
+
+Enable four external base bolts under Morph Base mounting. The generator searches lower shell walls for attached external ears, extends the shaped base locally, and creates matching vertical through-bores. It checks fill-domain containment, positive attachment overlap, connected outputs, bolt access and optional clip interference. Adjustable nominal bolt diameter (2–6 mm) and radial clearance (0.1–0.8 mm); report contains locations, bore, grip and access dimensions. The master and silicone cavity stay unchanged. Reject incompatible shapes rather than returning partial hardware. External bolts, washers and nuts are required. No quick-release mechanism, gasket, tool-access certification, clamping force, structural rating or physical leak/fit acceptance. Old projects default to off.

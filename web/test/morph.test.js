@@ -196,3 +196,32 @@ test('registration keys reject insufficient divider backing and invalid sizes',(
  assert.throws(()=>morphBox(w,p,{mode:'morph',siliconeCount:2,siliconeKeys:true,siliconeKeyDepth:1.5,dividerThickness:1.5}),/backing/);
  assert.throws(()=>settings({siliconeKeyRadius:0}),/registration key settings/);
 });
+
+test('Morph external base bolts preserve cavity and match unobstructed bores',()=>{
+ const p=adaptedSample(w),opts={mode:'morph',clearance:4,wall:3,top:4,morphStep:5,morphBaseBolts:true};
+ for(const morphDetail of ['convex','concave']){
+   const plain=morphBox(w,p,{...opts,morphDetail,morphBaseBolts:false}),r=morphBox(w,p,{...opts,morphDetail,morphClips:true});
+   const mounts=r.report.morph.baseMounts;
+   assert.equal(mounts.length,4);assert.equal(r.report.morph.clips.length,2);
+   assert.ok(Math.abs(r.report.siliconeMl-plain.report.siliconeMl)<1e-6);
+   assert.equal(mounts[0].holeDiameter,4.5);assert.equal(mounts[0].gripLength,9);
+   const solids=r.parts.map(p=>toSolid(w,p.positions));
+   try{
+     for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+     for(const a of mounts){
+       const c=w.Manifold.cylinder(a.gripLength+2,a.holeDiameter/2-.05,a.holeDiameter/2-.05,48),probe=c.translate([a.x,a.y,-4]);
+       const ac=w.Manifold.cylinder(100,a.accessDiameter/2-.05,a.accessDiameter/2-.05,48),access=ac.translate([a.x,a.y,a.earHeight+.02]);
+       try{for(const solid of solids){
+         const o=solid.intersect(probe),v=solid.intersect(access);
+         try{assert.ok(o.volume()<.002);assert.ok(v.volume()<.002);}finally{o.delete();v.delete();}
+       }}finally{[c,probe,ac,access].forEach(x=>x.delete());}
+     }
+     for(let i=0;i<solids.length;i++)for(const b of solids.slice(i+1)){const o=solids[i].intersect(b);try{assert.ok(o.volume()<.002);}finally{o.delete();}}
+   }finally{solids.forEach(x=>x.delete());}
+ }
+});
+test('Morph base mounts reject invalid dimensions and insufficient width',()=>{
+ assert.throws(()=>settings({morphBoltDiameter:9}),/mounting settings/);
+ const p=adaptedSample(w);
+ assert.throws(()=>morphBox(w,p,{mode:'morph',scale:.1,clearance:1,wall:1,top:1,morphBaseBolts:true}),/taller|narrow|place all four/);
+});

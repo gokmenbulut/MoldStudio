@@ -65,3 +65,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 
 - [x] Experimental tapered silicone keys, matching temporary divider recesses and stage target preview.
 - [ ] Physical key/fixture extraction, final casting alignment, base lock and validated release.
+
+- [x] Experimental automatic Morph base bolt placement and matching base ears with checked access.
+- [ ] Quick-release base lock, continuous seal, physical strength/fit and real casting acceptance.
