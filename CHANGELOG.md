@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.34.0-dev
+- Retry a bounded alternate lattice and generated-part-only simplification to reduce microscopic export defects and dense triangle counts; report tolerance and relative volume change, retain all acceptance checks. Hide existing mold geometry during comparison.
 - Add experimental voxel surface rasterization, local closing, exterior flood fill and level-set solid reconstruction, with bounded resources.
 - Reject disconnected or invalid candidates, report bidirectional raster support and bounds drift, optional comparison preview and explicit apply/restore.
 - Test small opening, large opening rejection and jar cavity preservation on synthetic fixtures. No exact detail fidelity or physical validation.

@@ -10,7 +10,7 @@ test('voxel reconstruction closes a small opening and retains original bytes',()
  const p=box().slice(0,-9),saved=p.slice();assert.equal(inspect(p).closed,false);
  const r=voxelRemesh(w,p,{factor:1,gridMm:1,closeSteps:1});
  assert.ok(r.report.kernelValidated);assert.ok(r.report.after.closed);assert.ok(r.report.voxel.interiorCells>0);
- assert.ok(r.report.voxel.boundsShiftMm<=2.5);assert.deepEqual(p,saved);
+ assert.ok(r.report.voxel.boundsShiftMm<=2.5);assert.ok(r.report.voxel.exportSimplifyMm<=.1);assert.ok(r.report.voxel.volumeChangePercent<=1);assert.deepEqual(p,saved);
  assert.ok(r.report.voxel.sourceToCandidate.farPercent<=5);
 });
 test('voxel rejects large openings and invalid grid',()=>{

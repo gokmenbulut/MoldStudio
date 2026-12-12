@@ -75,17 +75,36 @@ export function voxelRemesh(w,raw,{factor,gridMm=1,closeSteps=1}={}){
    let sum=0;for(let k=0;k<2;k++)for(let j=0;j<2;j++)for(let i=0;i<2;i++)sum+=cell(a+i,b+j,c+k)*(i?u:1-u)*(j?v:1-v)*(k?t:1-t);
    return (sum-.5)*edge;
  };
- const bb={min:origin.map((v,k)=>v+edge*[.173,.291,.367][k]),max:origin.map((v,k)=>v+edge*(dims[k]-1))};
- let solid,parts=[],verified,checkParts=[];
+ const phases=[[.173,.291,.367],[.413,.157,.239]];
+ let solid,parts=[],verified,checkParts=[],positions,after,exportSimplifyMm=0,phaseIndex=0,volumeChangePercent=0,lastError='';
  try{
-   solid=w.Manifold.levelSet(field,bb,edge*.8);
-   if(solid.isEmpty())throw Error('Voxel reconstruction produced no solid.');
-   parts=solid.decompose();
-   if(parts.length!==1)throw Error('Voxel reconstruction has '+parts.length+' disconnected components; no components were discarded.');
-   let positions=expandMesh(solid.getMesh()),after=inspect(positions);
-   if(!after.closed)throw Error('Voxel reconstruction failed closed STL topology checks.');
-   verified=toSolid(w,positions);checkParts=verified.decompose();
-   if(checkParts.length!==1)throw Error('Exported voxel candidate is not one connected solid.');
+   for(let j=0;j<phases.length&&!verified;j++){
+     const bb={min:origin.map((v,k)=>v+edge*phases[j][k]),max:origin.map((v,k)=>v+edge*(dims[k]-1))};
+     solid=w.Manifold.levelSet(field,bb,edge*.8);
+     if(solid.isEmpty()){lastError='Voxel reconstruction produced no solid.';solid.delete();solid=null;continue;}
+     parts=solid.decompose();
+     if(parts.length!==1){lastError='Voxel reconstruction has '+parts.length+' disconnected components; no components were discarded.';for(const p of parts)p.delete();parts=[];solid.delete();solid=null;continue;}
+     const originalVolume=solid.volume();
+     // Try bounded simplification before large dense export; never mutate
+     // the input, discard a component, or accept a nonclosed triangle mesh.
+     const candidates=solid.numTri()>250000?[.05,.1,.02,0]:[0,.01,.05,.1];
+     for(const fraction of candidates){
+       let candidate,check,components=[];
+       try{
+         candidate=fraction?solid.simplify(edge*fraction):solid;
+         const p=expandMesh(candidate.getMesh()),q=inspect(p);
+         if(!q.closed){lastError='Voxel reconstruction failed closed STL topology checks ('+q.degenerate+' degenerate, '+q.boundary+' open, '+q.nonmanifold+' non-manifold).';continue;}
+         check=toSolid(w,p);components=check.decompose();
+         if(components.length!==1){lastError='Exported voxel candidate is not one connected solid.';continue;}
+         const change=100*Math.abs(check.volume()-originalVolume)/Math.max(originalVolume,1e-20);
+         if(change>1){lastError='Voxel export simplification exceeded 1% volume change.';continue;}
+         positions=p;after=q;verified=check;check=null;exportSimplifyMm=gridMm*fraction;phaseIndex=j;volumeChangePercent=change;break;
+       }catch(e){lastError=String(e?.message||e);}
+       finally{for(const p of components)p.delete();check?.delete();if(candidate&&candidate!==solid)candidate.delete();}
+     }
+     if(!verified){for(const p of parts)p.delete();parts=[];solid.delete();solid=null;}
+   }
+   if(!verified)throw Error(lastError||'Voxel reconstruction failed export validation.');
    const candidate=raster(positions);
    // Exact 6-neighbor grid distance up to two cells, in BOTH directions.
    // Counts measure surface raster coverage, not exact Euclidean distance.
@@ -97,6 +116,6 @@ export function voxelRemesh(w,raw,{factor,gridMm=1,closeSteps=1}={}){
    const sourceToCandidate=coverage(source,candidate),candidateToSource=coverage(candidate,source);
    const nb=bounds(positions),boundsShiftMm=Math.max(...[0,1,2].flatMap(k=>[Math.abs(nb.lo[k]-b.lo[k]),Math.abs(nb.hi[k]-b.hi[k])]))*factor;
    if(sourceToCandidate.farPercent>5||candidateToSource.farPercent>10||boundsShiftMm>gridMm*2.5)throw Error('Voxel candidate exceeded raster coverage or bounds limits (source '+sourceToCandidate.farPercent.toFixed(2)+'%, candidate '+candidateToSource.farPercent.toFixed(2)+'%, bounds '+boundsShiftMm.toFixed(3)+' mm). Try finer grid or conservative repair.');
-   return {positions,report:{before,after,kernelValidated:true,voxel:{gridMm,closeSteps,cells:N,sourceCells,closingAddedCells:closedCells-sourceCells,interiorCells:interior,sourceToCandidate,candidateToSource,boundsShiftMm,volumeMl:verified.volume()*factor**3/1000},warning:'Approximate reconstructed solid; raster coverage is not a surface-distance guarantee. Small features, internal cavities, thin walls and logos may change. Inspect against original before manufacturing.'}};
+   return {positions,report:{before,after,kernelValidated:true,voxel:{gridMm,closeSteps,exportSimplifyMm,phaseIndex,volumeChangePercent,cells:N,sourceCells,closingAddedCells:closedCells-sourceCells,interiorCells:interior,sourceToCandidate,candidateToSource,boundsShiftMm,volumeMl:verified.volume()*factor**3/1000},warning:'Approximate reconstructed solid; raster coverage is not a surface-distance guarantee. Small features, internal cavities, thin walls and logos may change. Inspect against original before manufacturing.'}};
  }finally{for(const p of checkParts)p.delete();verified?.delete();for(const p of parts)p.delete();solid?.delete();}
 }
