@@ -41,3 +41,15 @@ test('invalid vents fail closed',()=>{
  for(const s of [{ventRadius:1,ventX:1},{ventRadius:1,ventX:19},{ventRadius:1,ventX:12},{ventRadius:-1}])
    assert.throws(()=>negative(w,box(),{mode:'split',...s}));
 });
+
+test('automatic vents cut separate valid gates and retain closed negative halves',()=>{
+ const p=box(),plain=negative(w,p,{mode:'split'}),r=negative(w,p,{mode:'split',autoVents:true,autoVentCount:2});
+ const info=r.report.autoVents,channels=r.report.channels;
+ assert.equal(info.placed,2);assert.equal(info.flowVerified,false);assert.equal(channels.length,3);
+ assert.ok(r.report.materialMl<plain.report.materialMl);assert.equal(r.report.castingMl,plain.report.castingMl);
+ for(const c of channels.slice(1)){assert.equal(c.automatic,true);assert.ok(c.contactVolumeMm3>0);assert.ok(c.outletZMm>c.startZMm);}
+ for(let i=0;i<channels.length;i++)for(let j=i+1;j<channels.length;j++)assert.ok(Math.hypot(channels[i].x-channels[j].x,channels[i].y-channels[j].y)>channels[i].radius+channels[j].radius);
+ for(const p of r.parts)assert.equal(inspect(p.positions).closed,true);
+ assert.throws(()=>negative(w,p,{mode:'split',autoVents:true,top:0}),/top cover/);
+ assert.throws(()=>settings({autoVentCount:5}),/automatic vent settings/);
+});
