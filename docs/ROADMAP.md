@@ -153,3 +153,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Pairwise assembly fit inspection with solid overlap, bounded sampled clearance and bounded triangle-box lower-bound refinement for ambiguous thresholds.
 - [ ] Certified exact minimum surface distance, hardware motion/extraction and physical fit acceptance.
+
+- [x] Experimental Morph base registration with four loose dowels and guarded blind sockets, serialized assembly verification and persisted settings.
+- [ ] Physical base registration fit, positive quick-release locking and full hardware motion validation.

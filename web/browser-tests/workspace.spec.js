@@ -880,3 +880,14 @@ test('independent parting angles preview and generate nonparallel silicone regio
  await expect(page.locator('#report')).toContainText('N@2.0°');await expect(page.locator('#report')).toContainText('N@-2.0°');
  await expect(page.getByRole('button',{name:'Download morph-silicone-region-3.stl (reference only)',exact:true})).toBeVisible();
 });
+
+test('Morph base alignment controls generate removable pins and invalidate exports',async({page})=>{
+ await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');await page.locator('#wall').fill('6');await page.locator('#floor').fill('4');
+ await page.locator('#morphBasePanel summary').click();await page.locator('#morphBaseAlignment').check();
+ await expect(page.locator('#morphAlignFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:60000});
+ await expect(page.locator('#report')).toContainText('Morph base alignment dowels');
+ for(const side of ['left','right'])for(const i of [1,2])await expect(page.getByRole('button',{name:'Download morph-base-dowel-'+side+'-'+i+'.stl',exact:true})).toBeVisible();
+ await page.locator('#morphAlignDepth').fill('2');await page.locator('#morphAlignDepth').blur();await expect(page.locator('#exports')).toBeEmpty();
+});

@@ -162,3 +162,10 @@ test('individual parting angles round trip and default to zero in older projects
  p=decodeProject(encodeProject(f).buffer);
  assert.deepEqual([p.settings.siliconePlane1Angle,p.settings.siliconePlane2Angle,p.settings.siliconePlane3Angle],[0,0,0]);
 });
+
+test('Morph base alignment settings round trip and default off for older projects',()=>{
+ const f=fixture();Object.assign(f.settings,{mode:'morph',morphBaseAlignment:true,morphAlignRadius:.8,morphAlignDepth:2,morphAlignClearance:.2});
+ let p=decodeProject(encodeProject(f).buffer).settings;assert.equal(p.morphBaseAlignment,true);assert.equal(p.morphAlignRadius,.8);assert.equal(p.morphAlignDepth,2);assert.equal(p.morphAlignClearance,.2);
+ for(const k of ['morphBaseAlignment','morphAlignRadius','morphAlignDepth','morphAlignClearance'])delete f.settings[k];
+ p=decodeProject(encodeProject(f).buffer).settings;assert.equal(p.morphBaseAlignment,false);assert.equal(p.morphAlignRadius,.6);
+});

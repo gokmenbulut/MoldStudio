@@ -298,3 +298,20 @@ test('nonparallel vertical Morph stages preserve silicone volume and avoid overl
    }
  }finally{solids.forEach(x=>x.delete());}
 });
+
+test('Morph removable base alignment uses four loose pins and preserves silicone cavity',()=>{
+ const cube=w.Manifold.cube([60,50,40]);let raw;try{raw=expandMesh(cube.getMesh());}finally{cube.delete();}
+ const s={mode:'morph',clearance:6,wall:5,floor:4,top:5,morphStep:5};
+ const before=morphBox(w,raw,s),r=morphBox(w,raw,{...s,morphBaseAlignment:true}),a=r.report.morph.baseAlignment;
+ assert.equal(a.count,4);assert.equal(r.parts.filter(p=>p.purpose==='base-alignment-dowel').length,4);
+ assert.ok(Math.abs(r.report.siliconeMl-before.report.siliconeMl)<1e-7);
+ assert.ok(a.serializedDifferenceMm3<.1);assert.ok(a.clearanceVolumeMm3>0);
+ const parts=r.parts.map(p=>toSolid(w,p.positions));
+ try{
+   for(let i=0;i<parts.length;i++){
+     assert.equal(inspect(r.parts[i].positions).closed,true);
+     for(let j=i+1;j<parts.length;j++){const hit=parts[i].intersect(parts[j]);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}}
+   }
+ }finally{parts.forEach(p=>p.delete());}
+ assert.throws(()=>morphBox(w,raw,{...s,floor:1,morphBaseAlignment:true}),/backing/);
+});

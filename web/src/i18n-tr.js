@@ -1,5 +1,14 @@
 // English source strings remain stable; Turkish is an optional presentation layer.
 export const tr = {
+  "Add four removable base alignment dowels": "Dört sökülebilir taban hizalama pimi ekle",
+  "Base alignment pin radius (mm)": "Taban hizalama pimi yarıçapı (mm)",
+  "Base alignment socket depth (mm)": "Taban hizalama yuvası derinliği (mm)",
+  "Base alignment radial clearance (mm)": "Taban hizalama radyal boşluğu (mm)",
+  "Two removable pins per shell half, with blind sockets in the base and shell. Clamping, sealing and physical fit checks are still required.": "Her kabuk yarısında iki sökülebilir pim; taban ve kabukta kör yuvalar. Sabitleme, sızdırmazlık ve fiziksel uyum kontrolü yine gerekir.",
+  "Morph base alignment dowels": "Morph taban hizalama pimleri",
+  "Alignment socket depth": "Hizalama yuvası derinliği",
+  "Invalid Morph base alignment settings.": "Geçersiz Morph taban hizalama ayarları.",
+  "Morph base alignment requires at least 0.5 mm backing beneath each blind socket.": "Morph taban hizalama için her kör yuvanın altında en az 0,5 mm malzeme gerekir.",
   "Plane 1 angle offset (°)": "Düzlem 1 açı farkı (°)",
   "Plane 2 angle offset (°)": "Düzlem 2 açı farkı (°)",
   "Plane 3 angle offset (°)": "Düzlem 3 açı farkı (°)",

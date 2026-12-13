@@ -217,3 +217,7 @@ Confirm units and show only one closed model or generated part. Disable section,
 ### Inspect part fit and clearance
 
 Generate a mold, open Part fit and clearance, choose two different components and set a clearance threshold. The report displays solid intersection volume and a lower/upper bound on the minimum surface distance. A lower bound at least the threshold establishes separation; a sampled upper bound below it shows a near point; other cases are unresolved. Positive solid overlap is reported independently. Turn off section, separate parts and preview movement before analysis. This tool does not guarantee physical fit, extractability, or complete minimum-clearance detection and does not change downloads.
+
+### Morph removable base alignment
+
+In Base mounting & sealing, enable Add four removable base alignment dowels. Two pins per half seat in paired blind sockets in the base and shell. Start with 0.6 mm pin radius, 1.5 mm socket depth and 0.15 mm radial clearance; at least 0.5 mm backing is required. Increase wall or base thickness if safe placement fails. Print the four loose pins separately, insert them in the base, and seat the shell halves before applying separate clamps/bolts and seals. Inspect actual fit and assembly access. The pins align the parts, but do not lock the shell, exert clamping pressure or certify leakage. Existing hardware and cavity intersections are rejected; automatic cutting of oversized registered shells is disabled.

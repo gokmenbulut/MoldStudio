@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add optional four removable Morph base alignment dowels with paired blind sockets, backing/cavity/hardware guards, serialized reconstruction checks, bilingual controls and project/unit/browser coverage. Registration only; external clamps and physical verification remain required.
 - Add independent vertical parting angle offsets (±15 degrees), conservative full-width separation checks, per-plane geometry/preview/translation and backward-compatible project settings. Add geometry, planning, project and browser regressions. Intersecting seams, horizontal tilt and physical divider extraction remain unsupported.
 - Reserve intrinsic-height tracks for workspace controls so an expanded fit panel cannot overlap the canvas when the desktop viewport is constrained. Assert non-overlapping panel/canvas bounds in the browser regression.
 - Release unsuccessful alignment-dowel candidate WASM solids immediately to bound temporary memory during multi-cut planning.
