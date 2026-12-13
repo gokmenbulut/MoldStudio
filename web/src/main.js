@@ -17,7 +17,7 @@ import './style.css';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
 let defectOverlay=[],defectRegions=[],pendingRepair=null,pendingVoxel=null,voxelPreview=null;
-let currentUnitKey=null;
+let currentUnitKey=null,releaseOverlay=null;
 const unitStorage=()=>{try{return window.localStorage;}catch{return null;}};
 const unitConfirmed=()=>sourceUnits.includes($('unit').value);
 let original=null,quality=null,originalQuality=null,repairReport=null;
@@ -139,14 +139,14 @@ for(const [k,l,t] of [['fillerRadius','Filler radius (0 = auto)','0.5'],['filler
 for(const [k,l,t] of [['mountDiameter','Nominal bolt diameter','0.5'],['mountClearance','Bolt radial clearance','0.05']])field('mountDimensions',k,l,t);
 function values(effective=true,preview=false){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}const unit=preview?($('unit').value||'mm'):requireUnit($('unit').value);if(effective)s.scale=unitFactor(unit,s.scale);if(s.mode!=='box'){s.envelope=false;s.shape='rect';}return settings(s);}
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
-function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('optimizeBuild').disabled=on||!raw||!quality?.closed||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();}
+function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('analyzeRelease').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('clearRelease').disabled=on;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('optimizeBuild').disabled=on||!raw||!quality?.closed||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();}
 function clearVoxel(){pendingVoxel=null;remove(voxelPreview);voxelPreview=null;$('voxelInfo').textContent='';$('voxelApply').hidden=true;$('voxelCompare').hidden=true;$('voxelCompare').textContent='Toggle candidate preview';$('voxelApply').textContent='Apply voxel candidate';if(master)master.visible=$('showMaster').checked;for(const line of defectOverlay)line.visible=$('showMaster').checked;}
 function clearSuggestion(){clearVoxel();pendingRepair=null;$('suggestionInfo').textContent='';$('applySuggestion').hidden=true;$('applySuggestion').disabled=true;}
 function clearDefects(){defectRegions=[];$('defectRegions').hidden=true;$('defectRegion').replaceChildren();$('regionInfo').textContent='';for(const line of defectOverlay)remove(line);defectOverlay=[];$('defectInfo').textContent='';$('showDefects').textContent='Show mesh defects';}
 function remove(mesh){if(!mesh)return;if(moveObject===mesh){mover.detach();moveObject=null;}invalidate();scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
 function clearMolds(){for(const mesh of molds)remove(mesh);molds=[];generated=null;resetPartSelector();resetMoveTargets();updateSection();$('exports').replaceChildren();$('report').textContent='Generate a mold to inspect dimensions and material estimates.';updateQuickGuide();}
 function meshOf(p,color){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();const mat=new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.03,side:THREE.DoubleSide});return new THREE.Mesh(g,mat);}
-function showModel(p){clearSuggestion();clearDefects();remove(master);master=meshOf(p,0x577f89);scene.add(master);master.visible=$('showMaster').checked;$('empty').hidden=true;resetMoveTargets();updateSection();updatePartingPreview();}
+function showModel(p){clearRelease();clearSuggestion();clearDefects();remove(master);master=meshOf(p,0x577f89);scene.add(master);master.visible=$('showMaster').checked;$('empty').hidden=true;resetMoveTargets();updateSection();updatePartingPreview();}
 function fit(direction='iso'){const list=[master,voxelPreview,...molds].filter(m=>m&&m.visible);if(!list.length)return;const b=new THREE.Box3();for(const m of list)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());const r=Math.max(size.length()/2,.01);const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.02/Math.min(1,camera.aspect);grid.scale.setScalar(Math.max(...size.toArray())*4/500);axes.scale.setScalar(Math.max(...size.toArray())*.24/30);const dirs={iso:[1,-1,.85],top:[0,0,1],front:[0,-1,0],right:[1,0,0]};const v=new THREE.Vector3(...dirs[direction]).normalize();if(direction==='top')v.y=-.0001;camera.position.copy(c).addScaledVector(v,d);camera.near=Math.max(.001,d/10000);camera.far=d*100+100;camera.updateProjectionMatrix();controls.target.copy(c);controls.update();invalidate();}
 function stageVisible(p,selection){
  if(!selection.startsWith('stage-'))return false;
@@ -195,7 +195,7 @@ function updateSection(){
     clipPlane.normal.set(...p.normal);clipPlane.constant=p.constant;
     $('sectionValue').textContent=$('sectionAxis').value.toUpperCase()+' = '+p.position.toFixed(2)+' mm';
   }else $('sectionValue').textContent='—';
-  for(const m of [...meshes,...defectOverlay]){
+  for(const m of [...meshes,...defectOverlay,...(releaseOverlay?[releaseOverlay]:[])]){
     const next=enabled?[clipPlane]:null;
     if(Boolean(m.material.clippingPlanes)!==Boolean(next)){m.material.clippingPlanes=next;m.material.needsUpdate=true;}
   }
@@ -277,7 +277,7 @@ function refreshModel(){
 }
 async function openBuffer(buffer,name,knownUnit=''){
   lock(true);message('Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;currentUnitKey=null;
-  clearSuggestion();clearDefects();remove(master);master=null;updateSection();$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
+  clearRelease();clearSuggestion();clearDefects();remove(master);master=null;updateSection();$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
   $('unit').value='';$('sizeinfo').textContent='Choose source unit after importing.';$('unitPanel').classList.add('unit-pending');$('scale').value='1';for(const k of ['rx','ry','rz'])$(k).value='0';$('envelope').checked=false;
   try{
     if(buffer.byteLength>100_000_000)throw Error('STL exceeds 100 MB.');
@@ -313,6 +313,28 @@ $('showDefects').addEventListener('click',async()=>{
    $('showDefects').textContent='Hide mesh defects';
    message('Mesh defect overlay ready. Red/open, orange/non-manifold, purple/winding.');
  }catch(e){clearDefects();message(e.message,true);}finally{lock(false);}
+});
+function clearRelease(){
+ if(releaseOverlay){releaseOverlay.removeFromParent();releaseOverlay.geometry.dispose();releaseOverlay.material.dispose();releaseOverlay=null;}
+ $('releaseInfo').textContent='';$('clearRelease').hidden=true;invalidate();
+}
+$('clearRelease').addEventListener('click',clearRelease);
+for(const id of ['releaseDirection','releaseDraft'])$(id).addEventListener('change',clearRelease);
+$('analyzeRelease').addEventListener('click',async()=>{
+ if(busy||!master||!quality?.closed||!unitConfirmed())return;
+ clearRelease();lock(true);message('Analyzing demolding direction locally…');
+ try{
+   const draft=$('releaseDraft').value.trim();if(!draft)throw Error('Enter a draft threshold.');
+   const result=await task('releaseAnalysis',master.geometry.attributes.position.array,{direction:$('releaseDirection').value,draftDeg:Number(draft)}),r=result.report;
+   if(result.positions.length){
+     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(result.positions,3));
+     const mat=new THREE.MeshBasicMaterial({color:0xe74237,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+     releaseOverlay=new THREE.Mesh(g,mat);releaseOverlay.renderOrder=5;master.add(releaseOverlay);
+   }
+   $('showMaster').checked=true;clearVoxel();updateVisibility();
+   $('releaseInfo').textContent=r.direction+' · Back-facing area: '+r.backFacingAreaPercent.toFixed(1)+'% · Low-draft area: '+r.lowDraftAreaPercent.toFixed(1)+'% · Occluded forward samples: '+r.occludedSamples+' / '+r.sampledFaces+'. '+(r.sampledFaces<r.forwardFaces?'Only a bounded subset was tested. ':'')+'No release certification; model unchanged.';
+   $('clearRelease').hidden=false;message('Directional release screening completed. Inspect red sampled faces and compare directions.');
+ }catch(e){clearRelease();message(e.message,true);}finally{lock(false);}
 });
 function selectedRegion(){return defectRegions.find(r=>r.id===Number($('defectRegion').value));}
 function describeRegion(){
@@ -494,7 +516,7 @@ $('generate').addEventListener('click',async()=>{if(!raw||busy||!unitConfirmed()
 for(const n of ['showMaster','showMold','transparent','explode','partSelect'])$(n).addEventListener('change',updateVisibility);
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>fit(b.dataset.view));$('fit').addEventListener('click',()=>fit());
 $('mode').addEventListener('change',()=>{if($('mode').value==='vessel'&&Number($('bottom').value)<2)$('bottom').value='5';clearMolds();modeUI();});
-for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter):not(#seamTolerance):not(#voxelGrid):not(#optimizeTolerance), #shape, #envelope, #profileBolts, #vesselMounts, #vesselGasket, #vesselSeamBolts, #vesselSeamGasket,  #morphClips, #morphClipKeepers, #morphDetail, #siliconeAxis, #siliconeKeys, #morphBaseBolts, #morphBaseGasket, #morphSeamGasket, #morphReference, #autoVents'))e.addEventListener('change',()=>{if(e.id==='morphBaseGasket'&&!e.checked)$('morphSeamGasket').checked=false;if(['autoVents','morphClips','morphClipKeepers','morphDetail','siliconeCount','siliconeAxis','siliconeAngle','siliconeShift','siliconePlane1Shift','siliconePlane2Shift','siliconePlane3Shift','dividerThickness','siliconeKeys','siliconeKeyCount','siliconeKeyRadius','siliconeKeyDepth','morphBaseBolts','morphBaseGasket','morphSeamGasket'].includes(e.id))modeUI();else updatePartingPreview();if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}});
+for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter):not(#seamTolerance):not(#voxelGrid):not(#optimizeTolerance):not(#releaseDraft), #shape, #envelope, #profileBolts, #vesselMounts, #vesselGasket, #vesselSeamBolts, #vesselSeamGasket,  #morphClips, #morphClipKeepers, #morphDetail, #siliconeAxis, #siliconeKeys, #morphBaseBolts, #morphBaseGasket, #morphSeamGasket, #morphReference, #autoVents'))e.addEventListener('change',()=>{if(e.id==='morphBaseGasket'&&!e.checked)$('morphSeamGasket').checked=false;if(['autoVents','morphClips','morphClipKeepers','morphDetail','siliconeCount','siliconeAxis','siliconeAngle','siliconeShift','siliconePlane1Shift','siliconePlane2Shift','siliconePlane3Shift','dividerThickness','siliconeKeys','siliconeKeyCount','siliconeKeyRadius','siliconeKeyDepth','morphBaseBolts','morphBaseGasket','morphSeamGasket'].includes(e.id))modeUI();else updatePartingPreview();if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}});
 $('showParting').addEventListener('change',()=>{updatePartingPreview();invalidate();});
 for(const id of ['sectionEnabled','sectionAxis','sectionFlip'])$(id).addEventListener('change',updateSection);
 $('sectionPosition').addEventListener('input',updateSection);
