@@ -21,7 +21,7 @@ Sources:
 | Channels | Custom flow/support channels | Funnel/channel parameters | Manual pour/vent and heuristic automatic vents for split direct negative; flexible silicone paths and support pillars missing |
 | Master preparation | Repair, hollowing, foundation, extraction tools | Basic repair | Repair, remesh, optimization, directional screening; foundation, hollowing, controlled extraction edits missing |
 | Advanced editing | Build editable components then confirm | Out of MVP | Settings, plane dragging, preview-only object offsets; real component editing and explicit confirmation stage missing |
-| Material/shrinkage | Volume calculator | Volume and scale compensation | Volume/mass reporting, generic scale; explicit casting shrinkage compensation missing |
+| Material/shrinkage | Volume calculator | Volume and scale compensation | Volume/mass reporting, generic scale and compound linear silicone/casting shrinkage compensation implemented; measured material calibration remains |
 | Branding | Text/logo emboss/engrave | Not documented | Missing |
 | Batch production | Grid utility | Not documented | Multiple master placement and array workflow missing |
 | Print-bed splitting | Not established by reviewed sources | Optional split with pins | Bounded split and single-cut dowels; multi-cut connectors and packing missing |
@@ -31,7 +31,7 @@ Sources:
 
 ## Priority order for remaining development
 
-P0 — current reference workflows: dedicated flat tray implemented experimentally (physical acceptance remains); explicit casting shrinkage compensation; shape-following cavity filler and final casting registration; master seating/foundation; configurable fill/vent paths; independently editable parting planes; explicit build/edit/confirm; quantified geometric checks, actual-model and physical acceptance.
+P0 — current reference workflows: dedicated flat tray implemented experimentally (physical acceptance remains); explicit casting shrinkage compensation implemented (physical calibration remains); shape-following cavity filler and final casting registration; master seating/foundation; configurable fill/vent paths; independently editable parting planes; explicit build/edit/confirm; quantified geometric checks, actual-model and physical acceptance.
 
 P1 — productivity: SVG import (safe bounded paths); branding with owner-supplied logo/text; multi-master grid; support box reuse; multi-cut connectors and printer orientation; measurement and section contours.
 
