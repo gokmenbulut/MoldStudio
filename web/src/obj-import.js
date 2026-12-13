@@ -4,7 +4,7 @@
 export function parseObj(buffer){
  if(!(buffer instanceof ArrayBuffer)||buffer.byteLength>100_000_000)throw Error('OBJ exceeds the file size limit.');
  const source=new TextDecoder('utf-8',{fatal:true}).decode(buffer),vertices=[],faces=[];
- let count=0,lineNo=0;
+ let count=0,lineNo=0,polygonWork=0;
  const fail=t=>{throw Error('OBJ line '+lineNo+': '+t);};
  const number=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
  const coordinate=s=>{if(!number.test(s))fail('invalid coordinate');const n=Math.fround(Number(s));if(!Number.isFinite(n))fail('non-finite coordinate');return n;};
@@ -29,6 +29,7 @@ export function parseObj(buffer){
      });
      if(new Set(ids).size!==ids.length)fail('repeated face vertex');
      if(ids.length>3){
+       polygonWork+=ids.length*ids.length;if(polygonWork>8000000)fail('polygon work budget exceeded; triangulate first');
        const pts=ids.map(i=>vertices.slice(3*i,3*i+3)),origin=pts[0];
        const sub=(a,b)=>a.map((x,k)=>x-b[k]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,x,k)=>s+x*b[k],0);
        const span=Math.max(...pts.map(p=>Math.hypot(...sub(p,origin)))),normal=cross(sub(pts[1],origin),sub(pts[2],origin)),length=Math.hypot(...normal);
