@@ -22,7 +22,7 @@ Sources:
 | Master preparation | Repair, hollowing, foundation, extraction tools | Basic repair | Repair, remesh, optimization, directional screening; foundation, hollowing, controlled extraction edits missing |
 | Advanced editing | Build editable components then confirm | Out of MVP | Settings, plane dragging, preview-only object offsets; actual external base tab edit and review-before-export implemented experimentally; general component editing outstanding |
 | Material/shrinkage | Volume calculator | Volume and scale compensation | Volume/mass reporting, generic scale and compound linear silicone/casting shrinkage compensation implemented; measured material calibration remains |
-| Branding | Text/logo emboss/engrave | Not documented | Missing |
+| Branding | Text/logo emboss/engrave | Not documented | Experimental flat top SVG emboss/engrave and outlined text; built-in text and curved placement outstanding |
 | Batch production | Grid utility | Not documented | Multiple master placement and array workflow missing |
 | Print-bed splitting | Not established by reviewed sources | Optional split with pins | Bounded split and single-cut dowels; multi-cut connectors and packing missing |
 | Special systems | Ceramic slip, skin, fixture, protective shell | Not documented | Missing; separate geometry and physical acceptance criteria required |
@@ -33,7 +33,7 @@ Sources:
 
 P0 — current reference workflows: dedicated flat tray implemented experimentally (physical acceptance remains); explicit casting shrinkage compensation implemented (physical calibration remains); stepped shape-following cavity filler implemented experimentally; smooth adaptation and final casting registration; integral vessel seating posts implemented experimentally; positive fixation and general foundation outstanding; configurable fill/vent paths; independently editable parting planes; explicit build/edit/confirm; quantified geometric checks, actual-model and physical acceptance.
 
-P1 — productivity: restricted SVG import implemented (broader compatibility remains); branding with owner-supplied logo/text; multi-master grid; support box reuse; multi-cut connectors and printer orientation; measurement and section contours.
+P1 — productivity: restricted SVG import implemented (broader compatibility remains); flat-top SVG branding implemented experimentally; built-in text and arbitrary surfaces outstanding; multi-master grid; support box reuse; multi-cut connectors and printer orientation; measurement and section contours.
 
 P2 — specialized systems: protective shell and fixtures; hollowing; skin and ceramic-specific workflows. Separate process constraints and test matrices. Do not equate marketed upcoming features with released features, or promise parity based on a feature count.
 
