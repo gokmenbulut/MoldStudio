@@ -26,3 +26,17 @@ test('inactive offsets do not affect a smaller region count',()=>{
  assert.deepEqual(partingPlan(b,settings({...opts,siliconeCount:2,siliconePlane2Shift:30,siliconePlane3Shift:-30})).cuts,[0]);
  assert.deepEqual(partingPlan(b,settings({...opts,siliconeCount:1,siliconePlane1Shift:30})).cuts,[]);
 });
+
+test('custom angle uses actual projected master coordinates and unit normal',()=>{
+ const p=new Float32Array([-20,20,0,20,-20,0,0,0,10]);
+ const a=partingPlan(b,settings({...opts,siliconeAxis:'angle',siliconeAngle:45}));
+ assert.ok(Math.abs(a.span-70*Math.SQRT2)<1e-8);
+ assert.ok(Math.abs(Math.hypot(...a.normal)-1)<1e-12);
+ assert.throws(()=>partingPlan(b,settings({...opts,siliconeAxis:'angle',siliconeAngle:45}),p),/ordered|nonzero projected/);
+ for(const angle of [0,90]){
+   const legacy=partingPlan(b,settings({...opts,siliconeAxis:angle===0?'x':'y'}));
+   const custom=partingPlan(b,settings({...opts,siliconeAxis:'angle',siliconeAngle:angle}));
+   assert.deepEqual(custom.cuts,legacy.cuts);assert.deepEqual(custom.normal,legacy.normal);
+ }
+ assert.throws(()=>settings({...opts,siliconeAxis:'angle',siliconeAngle:180}),/parting settings/);
+});
