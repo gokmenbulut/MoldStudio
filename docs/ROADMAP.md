@@ -126,3 +126,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental top-face SVG logo and outlined-text emboss/engrave with preview and explicit apply.
 - [ ] Built-in text typesetting, arbitrary surface placement, curved-face branding, editable branding history and physical detail acceptance.
+
+- [x] Experimental identical-master rectangular grid, per-product material estimate and layout export.
+- [ ] Mixed master imports, optimized packing, independent cavities and physical multi-cavity validation.
