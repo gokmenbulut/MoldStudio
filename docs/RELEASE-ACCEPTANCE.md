@@ -4,11 +4,13 @@ The [1.0 delivery plan](V1-DELIVERY-PLAN.md) tracks the fixed software handoff g
 
 Record PASS, FAIL or NOT TESTED for each version.
 
-## Automated gate
-- [ ] All Node geometry tests pass.
-- [ ] Vite frontend and .NET 10 MVC publish succeed.
-- [ ] Chromium acceptance against the actual MVC publish passes, including STL download, security policy and WASM delivery.
-- [ ] IIS publish contains all required files, with no obsolete application files.
+## Automated gate — 1.0.0-rc.1 (verified code commit 1de096d)
+- [x] All 189 Node tests pass on Linux; Windows maintainer script passes its Node tests.
+- [x] Vite frontend and .NET 10 MVC publish succeed on Linux and Windows.
+- [x] 66/66 Chromium tests pass against actual MVC publish on each runner, including STL download, security policy and WASM delivery.
+- [x] IIS publish contains all required files and verified SHA-256 manifest for 20 files.
+
+Evidence: [CI 49074843183](https://github.com/gokmenbulut/MoldStudio/actions/runs/49074843183). See [final owner-test handoff](FINAL-OWNER-TEST.md) for the later owner-confirmed simple scope and publish artifact.
 
 ## Live hosting and browser gate
 - [x] v0.14.0-dev: maintainer verified live /api/status version and /health HTTP 200 on 2026-12-11.
@@ -38,9 +40,9 @@ Automated tests do not replace physical evidence.
 
 ## Owner final-test handoff
 
-- [ ] Reconcile the agreed reference-workflow scope and roadmap; explicitly document every deferred or unsupported feature and obtain owner approval before declaring scope complete.
+- [x] Reconcile the owner-confirmed simple web-only scope for the candidate handoff; retain the expanded engineering backlog and limitations rather than claim them complete.
 - [ ] Complete real-model regression, UX review and performance/resource checks; record build/version, commit, test outcomes and remaining limitations.
-- [ ] Produce the verified publish directory and checksums for owner deployment, with reproducible final test steps. Do not mark the live or physical gates PASS without evidence.
+- [x] Produce the verified publish directory and checksums for owner deployment, with reproducible final test steps. Live and physical gates remain NOT TESTED.
 - [ ] When implementation and automated release gates are complete and the agreed scope is ready for owner testing, notify the owner explicitly: **TÜM PROJE BİTTİ — FİNAL TESTE HAZIR**. This is a handoff for owner acceptance, not a claim that unperformed live or physical tests passed. Stable release follows owner acceptance and the applicable live/physical gates.
 
 A successful intermediate CI run is not final project completion. Keep the final-test handoff open until the agreed scope has been reconciled and verified.

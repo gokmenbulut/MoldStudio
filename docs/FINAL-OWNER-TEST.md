@@ -4,15 +4,15 @@ Candidate: 1.0.0-rc.1. This checklist is for the intentionally simple web applic
 
 ## Automated release gate
 
-- [ ] Latest candidate commit: Linux Node geometry tests and complete Chromium browser suite PASS.
-- [ ] Same commit: Windows Node 24, MVC publish and Chromium suite PASS.
-- [ ] Actual MVC status version, health, document security policy and WASM delivery PASS.
-- [ ] Verified publish-only artifact with SHA-256 manifest, source commit and version.
-- [ ] Simple default view: import and explicit units, mold type, dimensions, Generate, 3D preview, printable STL download; desktop/mobile and Turkish/English toggle checks.
-- [ ] Common workflow suite: basic silicone box, flat tray, shape-following mold, two-part direct negative and uploaded synthetic hollow vessel. Verify exports and reference roles.
-- [ ] Existing expert regression suite unchanged in scope; no geometry validation weakened.
+- [x] Latest candidate commit: Linux Node geometry tests and complete Chromium browser suite PASS.
+- [x] Same commit: Windows Node 24, MVC publish and Chromium suite PASS.
+- [x] Actual MVC status version, health, document security policy and WASM delivery PASS.
+- [x] Verified publish-only artifact with SHA-256 manifest, source commit and version.
+- [x] Simple default view: import and explicit units, mold type, dimensions, Generate, 3D preview, printable STL download; desktop/mobile and Turkish/English toggle checks.
+- [x] Common workflow suite: basic silicone box, flat tray, shape-following mold, two-part direct negative and uploaded synthetic hollow vessel. Verify exports and reference roles.
+- [x] Existing expert regression suite unchanged in scope; no geometry validation weakened.
 
-Record actual run IDs and outcomes after the candidate CI completes. A pending or failed run is not acceptance.
+**Automated acceptance: PASS — 2026-12-13.** Tested code commit: `1de096d36467b1b4255b5e82e88403d1d5db314f`. [CI run 49074843183](https://github.com/gokmenbulut/MoldStudio/actions/runs/49074843183): Linux 189/189 Node tests, 66/66 browser tests; Windows maintainer publish script (including Node tests) and 66/66 browser tests PASS. Both jobs verified 20 publish files via the SHA-256 manifest. [MoldStudio-IIS-Publish](https://github.com/gokmenbulut/MoldStudio/actions/runs/49074843183/artifacts/16659528889) is the tested artifact. Owner live deployment, private production models and physical acceptance remain NOT TESTED. The release evidence documentation commit does not change application sources or this artifact.
 
 ## Owner deployment and practical test
 

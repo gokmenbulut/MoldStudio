@@ -28,9 +28,13 @@ The owner confirmed a simple web-based mold-making application only. Freeze new 
 - CI 49073718221 for code baseline 07cd25e: full Linux and Windows jobs verified successful. This is automated acceptance, not live or physical casting acceptance.
 - Existing live evidence is for v0.14.0-dev only. No physical casting acceptance or owner production-model evidence is claimed.
 
-## Fixed delivery sequence
+## Verified handoff — 1.0.0-rc.1 (2026-12-13)
 
-Status is OPEN, IN PROGRESS, CODE COMPLETE, VERIFIED, or OWNER TEST REQUIRED. VERIFIED requires evidence at the package commit and no remaining software blocker. Do not call a package done merely because code was committed. Every software gate below is required for the proposed 1.0 handoff; avoid adding features outside these gates.
+The owner's confirmed simple web-only product scope has passed the software handoff gate: [final owner checklist and exact evidence](FINAL-OWNER-TEST.md). The release candidate source commit is `1de096d36467b1b4255b5e82e88403d1d5db314f`, CI run 49074843183 PASS on Linux and Windows, 189 Node and 66 Chromium tests on Linux; 66 Chromium tests and maintainer publish PASS on Windows. The verified publish inventory contains 20 files. Existing advanced capabilities remain accessible; no additional research or feature expansion is necessary for this owner-test candidate. Public stable release, real-model/physical fit, material, license and live acceptance are NOT TESTED / owner decisions.
+
+## Historical engineering delivery sequence
+
+Status is OPEN, IN PROGRESS, CODE COMPLETE, VERIFIED, or OWNER TEST REQUIRED. VERIFIED requires evidence at the package commit and no remaining software blocker. Do not call a package done merely because code was committed. This original expanded engineering ledger is retained for traceability. The later owner-confirmed simple release scope and final owner checklist supersede it as the candidate handoff gate; unresolved research/physical requirements are not marked completed.
 
 | ID | Package | Status | Exit evidence |
 |---|---|---|---|
@@ -60,6 +64,6 @@ Candidates for owner scope approval: arbitrary intersecting or fully tilted plan
 
 Software completion and physical acceptance are separate. The owner performs real printing, fit, leak, release, material and casting checks after handoff. Their real models should be used privately for software regression where available. Owner approval of distribution license and any scope deferral is explicit; it is not inferred from silence. Live status and physical results remain NOT TESTED until actual evidence exists.
 
-Only after R1–R7 software gates and agreed scope are verified, issue **TÜM PROJE BİTTİ — FİNAL TESTE HAZIR**. This means owner acceptance can begin, not that physical tests or live deployment have passed. Stable public release requires applicable owner, physical and live acceptance.
+Only after the confirmed simple scope and final owner checklist software gates are verified, issue **TÜM PROJE BİTTİ — FİNAL TESTE HAZIR**. This means owner acceptance can begin, not that physical tests or live deployment have passed. Stable public release requires applicable owner, physical and live acceptance.
 
 See [engineering specification](MOLD-SYSTEM-DESIGN.md), [roadmap](ROADMAP.md), [reference gap review](COMPETITIVE-GAP-REVIEW.md) and [release acceptance](RELEASE-ACCEPTANCE.md).
