@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add experimental top-face SVG logo embossing and engraving with physical dimensions, full backing checks, explicit candidate preview/apply, preserved original mesh and solid round-trip validation.
 - Add restricted local filled SVG extrusion with physical width/thickness, closed paths, polygon/primitives, nonzero/even-odd fill, bounded curve approximation, solid validation and existing project/mold workflow.
 - Add experimental actual rigid base component editing with external mounting tab and through-hole, original material preservation and serialized collision checks. Require explicit review confirmation before edited assembly exports.
 - Add optional tapered pour funnel for split direct negatives, adjustable outlet and depth, conservative pin/vent clearance and serialized channel checks. Keep straight default.
