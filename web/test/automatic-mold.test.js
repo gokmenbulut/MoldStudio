@@ -104,3 +104,37 @@ test('prism shortcut excludes taper and concave sections',async()=>{
  try{assert.equal(compactFootprint(expandMesh(l.getMesh()),.5),false);}
  finally{l.delete();b.delete();a.delete();}
 });
+
+for(const [bottom,top] of [[25,15],[15,25]]){
+ test('round taper maintains normal clearance and wall thickness '+bottom+' to '+top,()=>{
+   const height=60,solid=w.Manifold.cylinder(height,bottom,top,64);
+   const p=expandMesh(solid.getMesh());solid.delete();
+   const r=automaticMold(w,p),slope=(top-bottom)/height;
+   assert.equal(r.automatic.algorithm,'round-taper');
+   assert.equal(r.parts.length,3);
+   assert.ok(r.report.siliconeMl>0&&r.report.siliconeMl<40);
+   for(const part of r.parts.slice(0,2)){
+     const q=part.positions;
+     assert.ok(inspect(q).closed);
+     // At a facet midpoint the circumscribed 128-gon touches the
+     // design circle. Sample the exported edges at both end planes.
+     for(const z of [0,height+r.automatic.clearanceMm]){
+       const distances=[];
+       for(let i=0;i<q.length;i+=3){
+         if(Math.abs(q[i+2]-z)>.0001)continue;
+         const radius=Math.hypot(q[i],q[i+1])*Math.cos(Math.PI/128);
+         distances.push((radius-bottom-slope*z)/Math.hypot(1,slope));
+       }
+       assert.ok(distances.length>100);
+       assert.ok(Math.abs(Math.min(...distances)-r.automatic.clearanceMm-.05)<.001);
+       assert.ok(Math.abs(Math.max(...distances)-Math.min(...distances)-r.automatic.wallMm)<.001);
+     }
+   }
+ });
+}
+test('stepped, non-circular and open masters stay outside the round taper path',async()=>{
+ const {roundTaper}=await import('../src/surface-envelope.js');
+ const m=w.Manifold.cylinder(60,25,15,64),open=expandMesh(m.getMesh()).slice(9);m.delete();
+ for(const p of [open,productionFixture(w,'tapered-ornament').positions,cube([40,40,65])])
+   assert.equal(roundTaper(p,inspect(p)),null);
+});

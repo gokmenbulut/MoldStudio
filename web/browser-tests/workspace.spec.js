@@ -62,3 +62,22 @@ test('mold parts move independently and reassemble without changing STL exports'
  await page.locator('#partX').fill('25');await page.locator('#partX').blur();await expect(page.locator('#partX')).toHaveValue('25');expect((await download()).equals(original)).toBeTruthy();
  await page.locator('#assembleParts').click();await expect(page.locator('#partX')).toHaveValue('0');await page.locator('#explodeParts').click();await expect(page.locator('#output')).toBeVisible();
 });
+
+test('round taper imported from STL uses open-top tooling in both languages',async({page})=>{
+ await open(page);
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(15,25,60,64));
+ mesh.geometry.rotateX(Math.PI/2);
+ // Match the seam vertices at 0 and 2π exactly in this closed fixture.
+ const coords=mesh.geometry.attributes.position.array;
+ for(let i=0;i<coords.length;i++)if(Math.abs(coords[i])<1e-10)coords[i]=0;
+ const buffer=Buffer.from(new STLExporter().parse(mesh,{binary:true}).buffer);
+ mesh.geometry.dispose();mesh.material.dispose();
+ await page.locator('#file').setInputFiles({name:'taper.stl',mimeType:'model/stl',buffer});
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await expect(page.locator('#modelinfo')).toContainText('Closed mesh');
+ await page.locator('#generate').click();
+ await expect(page.locator('#report')).toContainText('tapered circular wall, open top');
+ await expect(page.locator('#partList button')).toHaveCount(3);
+ await page.locator('#language').selectOption('tr');
+ await expect(page.locator('#report')).toContainText('eğimli dairesel duvar, açık üst');
+});

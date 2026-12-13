@@ -1,6 +1,6 @@
 import {bounds,inspect,indexMesh,toSolid,transform,settings} from './geometry.js';
 import {scanCavity} from './cavity.js';
-import {surfaceEnvelope,compactFootprint} from './surface-envelope.js';
+import {surfaceEnvelope,compactFootprint,roundTaper} from './surface-envelope.js';
 import {distanceShell} from './distance-shell.js';
 import {vesselTooling} from './vessel.js';
 
@@ -49,7 +49,7 @@ export function automaticPlan(raw,{allowOpen=false}={}){
  return {mode:'morph',reason:'sculpted',options:{...common,mode:'morph',morphDetail:'convex'}};
 }
 export function automaticMold(w,raw,{allowOpen=false}={}){
- const plan=automaticPlan(raw,{allowOpen}),world=bounds(raw),local=transform(raw,settings({mode:'open'})),closed=inspect(local).closed;
+ const plan=automaticPlan(raw,{allowOpen}),world=bounds(raw),local=transform(raw,settings({mode:'open'})),quality=inspect(local),closed=quality.closed;
  let result;
  if(closed){const source=toSolid(w,local);source.delete();}
  if(plan.mode==='vessel'){
@@ -63,9 +63,13 @@ export function automaticMold(w,raw,{allowOpen=false}={}){
    // rounded 3D distance-field support shell; fall back only with a visible
    // reason, never call the fallback a constant-thickness 3D offset.
    if(plan.mode==='morph'){
-     const compact=compactFootprint(local,plan.options.profileResolution);
-     if(compact)result=surfaceEnvelope(w,local,plan.options,{exactHull:true});
-     else try{result=distanceShell(w,local,plan.options);}
+     const taper=roundTaper(local,quality);
+     if(taper){
+       try{result=surfaceEnvelope(w,local,plan.options,{taper});}
+       catch{ /* Retain the checked distance shell if taper tooling fails. */ }
+     }
+     if(!result&&compactFootprint(local,plan.options.profileResolution))result=surfaceEnvelope(w,local,plan.options,{exactHull:true});
+     if(!result)try{result=distanceShell(w,local,plan.options);}
      catch(e){
        result=surfaceEnvelope(w,local,plan.options);
        result.report.offsetFallback=String(e?.message||e);

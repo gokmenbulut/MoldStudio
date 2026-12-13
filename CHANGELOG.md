@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.7
+- Generate two sloping walls and a separate base for eligible upright circular frustums. The open rim allows pouring from above. Show the method in Turkish and English.
+- Check exported wall thickness and clearance for both taper directions. Keep existing tooling paths for unsuitable meshes.
+
 ## 1.0.0-rc.6
 - Use smooth, open-top split tooling for straight convex prisms with matching top and bottom outlines. Keep the 3D shell path for tapered and concave tall masters.
 - Limit keyboard deletion of source models to model view and clear stale part highlights when switching models.
