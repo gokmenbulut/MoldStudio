@@ -5,6 +5,8 @@ export function readLanguage(storage){try{const v=storage?.getItem(languageKey);
 export function saveLanguage(storage,lang){try{if(languages.includes(lang))storage?.setItem(languageKey,lang);}catch{}}
 const localizeImportSuffix=rest=>rest.replace(' Check physical size before generation.',' Oluşturmadan önce fiziksel boyutu kontrol edin.').replace(' Select the STL source unit before generation or repair.',' Oluşturma veya onarımdan önce STL kaynak birimini seçin.');
 const dynamic=[
+ [/^Distance: ([\s\S]+)$/,(_,rest)=>'Mesafe: '+rest.replaceAll('A: Master (','A: Model (').replaceAll('B: Master (','B: Model (')],
+ [/^A: ([\s\S]+)\nSelect the second visible surface point\.$/,(_,rest)=>'A: '+rest.replace(/^Master \(/,'Model (')+'\nİkinci görünür yüzey noktasını seçin.'],
  [/^Target: (.+) · Compensated: (.+) · Scale factor: (.+)$/,(_,a,b,c)=>'Hedef: '+a+' · Telafili: '+b+' · Ölçek çarpanı: '+c],
  [/^Step (\d+) of 4$/,(_,n)=>'Adım '+n+' / 4'],
  [/^Design history: (\d+) \/ (\d+) · up to 50 states\.$/,(_,a,b)=>'Tasarım geçmişi: '+a+' / '+b+' · en çok 50 durum.'],
