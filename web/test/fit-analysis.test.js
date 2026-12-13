@@ -20,3 +20,19 @@ test('fit analysis rejects open meshes and invalid limits',()=>{
  assert.throws(()=>fitAnalysis(w,a.slice(0,-9),b),/two closed meshes/);
  for(const x of [{thresholdMm:-1},{thresholdMm:51},{thresholdMm:NaN},{maxFaces:0},{maxFaces:2049}])assert.throws(()=>fitAnalysis(w,a,b,x),/settings/);
 });
+
+test('triangle box refinement proves separation even with overlapping whole-mesh bounds',()=>{
+ const left=cube(0),right=cube(30),between=cube(15);
+ const a=new Float32Array(left.length+right.length);a.set(left);a.set(right,left.length);
+ const r=fitAnalysis(w,a,between,{thresholdMm:4}).report;
+ assert.equal(r.aabbLowerBoundMm,0);
+ assert.equal(r.refinement.status,'complete');
+ assert.ok(Math.abs(r.refinedLowerBoundMm-5)<1e-6);
+ assert.ok(r.refinedLowerBoundMm<=r.sampledMinimumMm+1e-6);
+ assert.equal(r.status,'bounds-separated');
+ const limited=fitAnalysis(w,a,between,{thresholdMm:4,maxPairVisits:1}).report;
+ assert.equal(limited.refinement.status,'budget-exceeded');
+ assert.equal(limited.refinedLowerBoundMm,0);
+ assert.equal(limited.status,'unresolved');
+ assert.throws(()=>fitAnalysis(w,a,between,{maxPairVisits:0}),/settings/);
+});

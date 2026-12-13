@@ -319,7 +319,7 @@ $('analyzeFit').addEventListener('click',async()=>{
  finally{lock(false);}
  const current=fitPair();if(!result||revision!==fitRevision||current?.first!==pair.first||current?.second!==pair.second)return;
  const r=result.report,labels={overlap:'Solid overlap detected.','sampled-near':'Sampled surfaces below threshold.','bounds-separated':'Bounding boxes certify separation at threshold.','unresolved':'Clearance threshold unresolved by sampling.'};
- $('fitInfo').textContent=labels[r.status]+' Overlap: '+r.overlapMm3.toFixed(4)+' mm³ · Bounding-box lower bound: '+r.aabbLowerBoundMm.toFixed(3)+' mm · Sampled surface upper bound: '+r.sampledMinimumMm.toFixed(3)+' mm. No physical fit certification.';
+ $('fitInfo').textContent=labels[r.status]+' Overlap: '+r.overlapMm3.toFixed(4)+' mm³ · Bounding-box lower bound: '+r.aabbLowerBoundMm.toFixed(3)+' mm · Refined lower bound: '+r.refinedLowerBoundMm.toFixed(3)+' mm · Sampled surface upper bound: '+r.sampledMinimumMm.toFixed(3)+' mm. No physical fit certification.';
  $('fitInfo').hidden=false;message('Part fit analysis completed.');invalidate();
 });
 function thicknessTarget(){

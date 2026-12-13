@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Refine ambiguous pairwise clearance using bounded dual-tree triangle AABB distance; preserve conservative lower bounds and fall back to whole-mesh bounds on budget exhaustion. Display refined lower bound with Turkish translation; no exact-distance or physical-fit certification.
 - Fix desktop/mobile workspace grid tracks after adding the fit inspection panel; keep the flexible height on the 3D canvas and allow vertical overflow on constrained desktop screens. Recalculate measurement click locations after status layout changes in browser regression.
 - Retry strict Skin Mold generation using five equivalent shell construction orders and three bounded kernel azimuths. Keep original envelope partition, connectivity, STL volume, symmetric difference and overlap checks; report the selected construction and angle. CI verification required.
 - Add two-part assembly fit inspection: actual solid intersection volume, AABB clearance lower bound, sampled surface minimum upper bound and explicit unresolved status.

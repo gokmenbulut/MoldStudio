@@ -851,6 +851,7 @@ test('part fit analysis reports overlap and clearance without changing exports',
  await page.locator('#fitPanel summary').click();await expect(page.locator('#fitA')).toHaveValue('master');await expect(page.locator('#fitB')).toHaveValue('0');
  await page.locator('#analyzeFit').click();await expect(page.locator('#fitInfo')).toContainText('Overlap: 0.0000 mm³',{timeout:30000});
  await expect(page.locator('#fitInfo')).toContainText('Sampled surface upper bound:');
+ await expect(page.locator('#fitInfo')).toContainText('Refined lower bound:');
  await page.locator('#language').selectOption('tr');await expect(page.locator('#fitInfo')).toContainText('Çakışma:');
  await page.locator('#language').selectOption('en');
  await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
