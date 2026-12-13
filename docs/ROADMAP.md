@@ -138,3 +138,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental existing-silicone mother mold, split convex height-following support walls and base.
 - [ ] Exact concave support fit, independently oriented splits, clamp hardware, certified clearance and physical load/release acceptance.
+
+- [x] Experimental adjustable Mother Mold integral seam bolt fixtures and straight hardware access checks.
+- [ ] General independent fixture placement, positive master anti-lift restraint, base retention and physical mechanical acceptance.
