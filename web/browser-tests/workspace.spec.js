@@ -645,3 +645,16 @@ test('tray purpose produces integral tool and separate silicone reference',async
  await expect(page.getByRole('button',{name:/Download tray-silicone-reference.stl/})).toBeVisible();
  await page.locator('#language').selectOption('tr');await expect(page.locator('#report')).toContainText('Düz oturma alanı');
 });
+
+test('shrinkage controls update preview, export compensated model and invalidate stale results',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#shrinkagePanel summary').click();await page.locator('#siliconeShrinkPct').fill('1');await page.locator('#siliconeShrinkPct').blur();
+ await page.locator('#castShrinkPct').fill('2');await page.locator('#castShrinkPct').blur();
+ await expect(page.locator('#shrinkageInfo')).toContainText('1.03072');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Target product dimensions');await expect(page.locator('#report')).toContainText('1.03072');
+ const d=page.waitForEvent('download');await page.getByRole('button',{name:'Download compensated model STL',exact:true}).click();expect((await d).suggestedFilename()).toBe('compensated-model.stl');
+ await page.locator('#undoDesign').click();await expect(page.locator('#castShrinkPct')).toHaveValue('0');await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#mode').selectOption('split');await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Direct negatives require zero silicone shrinkage');
+ await page.locator('#language').selectOption('tr');await expect(page.locator('#shrinkageInfo')).toContainText('silikon çekmesi sıfır');
+});
