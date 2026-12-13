@@ -149,3 +149,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental thin poured silicone skin with nominal thickness, separate tooling/reference and volume comparison.
 - [ ] Dense master 3D skin offsets, thickness certification, venting, multi-piece flexible skin release, automatic cured-skin support and physical acceptance.
+
+- [x] Pairwise assembly fit inspection with solid overlap and bounded sampled clearance analysis.
+- [ ] Certified exact minimum surface distance, hardware motion/extraction and physical fit acceptance.
