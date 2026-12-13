@@ -1,6 +1,6 @@
 import {bounds,inspect,indexMesh,toSolid,transform,settings} from './geometry.js';
 import {scanCavity} from './cavity.js';
-import {surfaceEnvelope} from './surface-envelope.js';
+import {surfaceEnvelope,compactFootprint} from './surface-envelope.js';
 import {distanceShell} from './distance-shell.js';
 import {vesselTooling} from './vessel.js';
 
@@ -63,12 +63,14 @@ export function automaticMold(w,raw,{allowOpen=false}={}){
    // rounded 3D distance-field support shell; fall back only with a visible
    // reason, never call the fallback a constant-thickness 3D offset.
    if(plan.mode==='morph'){
-     try{result=distanceShell(w,local,plan.options);}
+     const compact=compactFootprint(local,plan.options.profileResolution);
+     if(compact)result=surfaceEnvelope(w,local,plan.options,{exactHull:true});
+     else try{result=distanceShell(w,local,plan.options);}
      catch(e){
        result=surfaceEnvelope(w,local,plan.options);
        result.report.offsetFallback=String(e?.message||e);
      }
-   }else result=surfaceEnvelope(w,local,plan.options,{flat:true});
+   }else result=surfaceEnvelope(w,local,plan.options,{flat:true,exactHull:compactFootprint(local,plan.options.profileResolution)});
    // No silent fallback to a rectangular box. If an actual adaptive
    // footprint cannot be built, report the failure to the user.
  }

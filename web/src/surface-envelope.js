@@ -1,10 +1,20 @@
-import {bounds,settings,transform,inspect,toSolid,expandMesh,area} from './geometry.js';
+import {bounds,settings,transform,inspect,toSolid,expandMesh,area,hull} from './geometry.js';
 import {selectFootprint,quarterTurn} from './envelope-footprint.js';
+import {projectedRows} from './projection.js';
+function outline(p){const points=[];for(let i=0;i<p.length;i+=3)points.push([p[i],p[i+1]]);return hull(points);}
+// Near-convex shallow masters benefit from exact smooth contour tooling
+// rather than a sampled roof and its extra offset allowance. The hull
+// contains every projected triangle; raster is used only for selection.
+export function compactFootprint(master,resolution){
+ const [x,y,z]=bounds(master).size;if(z>Math.min(x,y)*.22)return false;
+ const h=Math.abs(area(outline(master)));if(!(h>0))return false;
+ try{return projectedRows(master,resolution).area>=h*.96;}catch{return false;}
+}
 
 // Printable silicone container derived from the observed triangle footprint.
 // No signed-distance evaluation of a damaged master, no hole filling or
 // remeshing. All 3D Boolean operations are on clean generated primitives.
-export function surfaceEnvelope(w,raw,input,{flat=false}={}){
+export function surfaceEnvelope(w,raw,input,{flat=false,exactHull=false}={}){
  const s=settings(input),master=transform(raw,{...s,mode:'open'}),q=inspect(master),b=bounds(master);
  const selected=selectFootprint(master,s.profileResolution),p=selected.footprint,h=b.hi[2]+s.top;
  const owned=[],own=x=>(owned.push(x),x),M=w.Manifold,C=w.CrossSection,tol=.002;
@@ -13,8 +23,8 @@ export function surfaceEnvelope(w,raw,input,{flat=false}={}){
    const oneSection=(cs,label)=>{if(cs.isEmpty()||cs.decompose().map(own).length!==1)throw Error(label+' is disconnected.');return cs;};
    const one=(solid,label)=>{if(solid.isEmpty()||solid.decompose().map(own).length!==1)throw Error(label+' is disconnected.');return solid;};
    const filled=cs=>section(cs.toPolygons().filter(p=>area(p)>0));
-   const raster=oneSection(section(p.polygons),'Sweep footprint');
-   const observed=section(p.originalPolygons);
+   const raster=oneSection(section(exactHull?[outline(selected.master)]:p.polygons),'Sweep footprint');
+   const observed=exactHull?raster:section(p.originalPolygons);
    // A physical 0.05 mm extra clearance separates the nominal safety
    // volume from the final exported wall. Float32 STL rounding must never
    // invade that nominal volume; do not relax the collision tolerance.
@@ -74,6 +84,6 @@ export function surfaceEnvelope(w,raw,input,{flat=false}={}){
    }
    const allBounds=output.map(x=>bounds(x.positions));
    const dimensions=[0,1,2].map(k=>Math.max(...allBounds.map(x=>x.hi[k]))-Math.min(...allBounds.map(x=>x.lo[k])));
-   return {master,parts:output,report:{type:flat?'Integral silhouette tray':'Split silhouette silicone tooling',model:q,dimensions,materialMl:output.reduce((n,x)=>n+x.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl,envelope:{algorithm:'conservative-projection-sweep',axis:selected.axis,gridMm:p.step,exportAllowanceMm,candidateAreasMm2:selected.candidates,observedAreaMm2:p.area,sweepAreaMm2:p.sweepArea,cavityMl:domain.volume()/1000,triangleRows:p.triangleRows,sourceUnmodified:true,physicalVerified:false},warning:'Vertical XY silhouette tooling, not an exact 3D surface offset. No source remeshing. Secure and seal the master; verify physical release and sealing. '+(q.closed?'':'Open source: no net silicone volume or solid-model fit verification.')}};
+   return {master,parts:output,report:{type:flat?'Integral silhouette tray':'Split silhouette silicone tooling',model:q,dimensions,materialMl:output.reduce((n,x)=>n+x.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl,envelope:{algorithm:exactHull?'rounded-exact-footprint':'conservative-projection-sweep',axis:selected.axis,gridMm:p.step,exportAllowanceMm,candidateAreasMm2:selected.candidates,observedAreaMm2:p.area,sweepAreaMm2:p.sweepArea,cavityMl:domain.volume()/1000,triangleRows:p.triangleRows,sourceUnmodified:true,physicalVerified:false},warning:'Vertical XY silhouette tooling, not an exact 3D surface offset. No source remeshing. Secure and seal the master; verify physical release and sealing. '+(q.closed?'':'Open source: no net silicone volume or solid-model fit verification.')}};
  }finally{for(const x of owned.reverse())x.delete();}
 }

@@ -63,7 +63,7 @@ test('open hollow vessel is still recognized but never given a solid silicone es
 
 test('damaged sculpted source is not reconstructed or modified by the silhouette engine',()=>{
  const raw=productionFixture(w,'tapered-ornament').positions.slice(9),saved=raw.slice();
- const result=automaticMold(w,raw,{allowOpen:true});assert.ok(['conservative-projection-sweep','swept-3d-distance-field'].includes(result.automatic.algorithm));assert.equal(result.automatic.surfaceOnly,true);assert.equal(result.report.siliconeMl,null);assert.deepEqual(raw,saved);
+ const result=automaticMold(w,raw,{allowOpen:true});assert.ok(['conservative-projection-sweep','swept-3d-distance-field','rounded-exact-footprint'].includes(result.automatic.algorithm));assert.equal(result.automatic.surfaceOnly,true);assert.equal(result.report.siliconeMl,null);assert.deepEqual(raw,saved);
  assert.ok(result.parts.every(p=>inspect(p.positions).closed));
 });
 test('non-destructive repair does not close missing faces or create new vertices',async()=>{
@@ -78,3 +78,10 @@ test('fine irregular outline retains a physical export clearance without reducin
 });
 
 test('distance transform matches brute force on a small grid',async()=>{const {distanceTransform}=await import('../src/distance-shell.js');const dims=[5,4,3],mask=new Uint8Array(60);mask[0]=1;mask[2+5*(2+4*1)]=1;const d=distanceTransform(mask,dims);for(let z=0;z<3;z++)for(let y=0;y<4;y++)for(let x=0;x<5;x++)assert.equal(d[x+5*(y+4*z)],Math.min(x*x+y*y+z*z,(x-2)**2+(y-2)**2+(z-1)**2));});
+
+test('shallow convex master uses exact rounded footprint rather than sampled roof',()=>{
+ const raw=cube([75,75,10]).slice(9),r=automaticMold(w,raw,{allowOpen:true});assert.equal(r.automatic.algorithm,'rounded-exact-footprint');assert.ok(r.parts.every(p=>inspect(p.positions).closed));assert.equal(r.report.siliconeMl,null);
+});
+test('anchored sweep includes the parting plane without discarding occupied samples',async()=>{
+ const {sweep}=await import('../src/distance-shell.js');const mask=new Uint8Array(30);mask[4]=1;mask[6]=1;const r=sweep(mask,[5,3,2],0,2);assert.deepEqual([...r.mask.slice(0,10)],[0,0,1,1,1,0,1,1,0,0]);
+});

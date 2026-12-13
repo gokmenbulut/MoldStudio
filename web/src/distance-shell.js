@@ -42,23 +42,33 @@ function raster(master,g,origin,dims){
  }
  return mask;
 }
-function sweep(mask,dims,axis){
+export function sweep(mask,dims,axis,center){
  const [nx,ny,nz]=dims,out=mask.slice();let count=0;
  for(let z=0;z<nz;z++)for(let i=0;i<dims[1-axis];i++){
    const at=j=>axis===0?j+nx*(i+ny*z):i+nx*(j+ny*z);
    let lo=Infinity,hi=-Infinity;for(let j=0;j<dims[axis];j++)if(mask[at(j)]){lo=Math.min(lo,j);hi=Math.max(hi,j);}
-   if(lo<=hi){for(let j=lo;j<=hi;j++)out[at(j)]=1;count+=hi-lo+1;}
+   if(lo<=hi){if(Number.isInteger(center)){lo=Math.min(lo,center);hi=Math.max(hi,center);}for(let j=lo;j<=hi;j++)out[at(j)]=1;count+=hi-lo+1;}
  }
  return {mask:out,count,axis};
 }
 export function distanceShell(w,raw,input){
+ // The first strategy preserves a common straight parting line through
+ // every occupied strip. The original sampling is a bounded alternative.
+ const errors=[];
+ for(const strategy of ['anchored','legacy']){
+   try{return buildDistanceShell(w,raw,input,strategy);}
+   catch(e){errors.push(strategy+': '+String(e?.message||e));}
+ }
+ throw Error(errors.join('; '));
+}
+function buildDistanceShell(w,raw,input,strategy){
  const s=settings(input),master=transform(raw,{...s,mode:'open'}),b=bounds(master),q=inspect(master);
- const g=Math.max(.65,Math.max(...b.size)/150);
+ const anchored=strategy==='anchored',g=Math.max(.65,Math.max(...b.size)/(anchored?135:150));
  if(g>1.3)throw Error('3D offset resolution would exceed 1.3 mm.');
  const allowance=1.8*g,innerRadius=s.clearance+allowance,outerRadius=innerRadius+s.wall,border=outerRadius+4*g;
  const origin=b.lo.map(x=>x-border),dims=b.size.map(x=>Math.ceil((x+2*border)/g)+1),[nx,ny,nz]=dims;
  if(nx*ny*nz>1800000)throw Error('3D offset grid budget exceeded.');
- const mask=raster(master,g,origin,dims),a=sweep(mask,dims,0),c=sweep(mask,dims,1),best=a.count<=c.count?a:c;
+ const mask=raster(master,g,origin,dims),a=sweep(mask,dims,0,anchored?Math.round(-origin[0]/g):undefined),c=sweep(mask,dims,1,anchored?Math.round(-origin[1]/g):undefined),best=a.count<=c.count?a:c;
  const dist=distanceTransform(best.mask,dims);
  const field=p=>{
    const t=p.map((v,k)=>(v-origin[k])/g),i=t.map(Math.floor),f=t.map((v,k)=>v-i[k]);let d=0;
@@ -72,7 +82,8 @@ export function distanceShell(w,raw,input){
  const one=(solid,label)=>{if(solid.isEmpty()||solid.decompose().map(own).length!==1)throw Error(label+' is disconnected.');return solid;};
  const block=(lo,hi)=>own(own(M.cube(hi.map((x,k)=>x-lo[k]))).translate(lo));
  try{
-   const bb={min:origin.map((v,k)=>v+g*[.173,.291,.367][k]),max:origin.map((v,k)=>v+(dims[k]-1)*g)};
+   const phase=anchored?[.417,.623,.191]:[.173,.291,.367];
+   const bb={min:origin.map((v,k)=>v+g*phase[k]),max:origin.map((v,k)=>v+(dims[k]-1)*g)};
    const clip=block([bb.min[0],bb.min[1],0],bb.max);
    const build=(radius,label)=>one(own(own(M.levelSet(p=>field(p)+radius,bb,g)).intersect(clip)),label);
    const cavity=build(innerRadius,'Offset cavity'),outside=build(outerRadius,'Offset shell');
@@ -108,7 +119,7 @@ export function distanceShell(w,raw,input){
    // Observed source vertices must be safely inside the sampled offset
    // field; triangle raster coverage adds the reported sampling allowance.
    for(let i=0;i<master.length;i+=3)if(field([master[i],master[i+1],master[i+2]])+innerRadius<s.clearance-.001)throw Error('Observed surface clearance failed.');
-   const bb2=base.boundingBox(),baseline=(b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*(b.size[2]+s.clearance)/1000,gross=cavity.volume()/1000;
-   return {master,parts:output,report:{type:'Rounded 3D swept distance shell',model:q,dimensions:[bb2.max[0]-bb2.min[0],bb2.max[1]-bb2.min[1],ob.max[2]+s.floor],materialMl:output.reduce((n,p)=>n+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl==null?null:siliconeMl*s.density,castingMl,distance:{algorithm:'swept-3d-distance-field',gridMm:g,samplingAllowanceMm:allowance,nominalSiliconeMm:s.clearance,nominalWallMm:s.wall,splitAxis:best.axis===0?'x':'y',grossCavityMl:gross,baselineGrossMl:baseline,grossSavingsPercent:100*(1-gross/baseline),physicalVerified:false},warning:'Approximate 3D offset of a directional swept raster, not an exact source-normal offset. Concavities may be bridged. Verify physical release, venting and sealing. Source remains unchanged.'}};
+   const allBounds=output.map(p=>bounds(p.positions)),dimensions=[0,1,2].map(k=>Math.max(...allBounds.map(b=>b.hi[k]))-Math.min(...allBounds.map(b=>b.lo[k]))),baseline=(b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*(b.size[2]+s.clearance)/1000,gross=cavity.volume()/1000;
+   return {master,parts:output,report:{type:'Rounded 3D swept distance shell',model:q,dimensions,materialMl:output.reduce((n,p)=>n+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl==null?null:siliconeMl*s.density,castingMl,distance:{algorithm:'swept-3d-distance-field',strategy,gridMm:g,samplingAllowanceMm:allowance,nominalSiliconeMm:s.clearance,nominalWallMm:s.wall,splitAxis:best.axis===0?'x':'y',grossCavityMl:gross,baselineGrossMl:baseline,grossSavingsPercent:100*(1-gross/baseline),physicalVerified:false},warning:'Approximate 3D offset of a directional swept raster, not an exact source-normal offset. Concavities may be bridged. Verify physical release, venting and sealing. Source remains unchanged.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }
