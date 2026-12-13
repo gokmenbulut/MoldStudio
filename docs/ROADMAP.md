@@ -135,3 +135,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Two-point 3D surface measurement in physical assembly coordinates.
 - [ ] Vertex/edge snapping, persistent annotations, section contours, automatic wall-thickness and minimum clearance analysis.
+
+- [x] Experimental existing-silicone mother mold, split convex height-following support walls and base.
+- [ ] Exact concave support fit, independently oriented splits, clamp hardware, certified clearance and physical load/release acceptance.
