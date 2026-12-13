@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add English/Turkish language selection with reversible presentation-layer translation, browser preference, localized controls, guidance, report headings and common statuses. Technical diagnostic fallback and exports remain English/stable.
 - Add bounded session-only design settings Undo/Redo with unit and orientation restoration, completed parting-drag tracking, keyboard shortcuts, redo branching and stale export invalidation. History resets on mesh replacement; no geometry snapshot storage.
 - Add optional loose alignment dowels for a single print-bed cut per oversized source, paired blind sockets, guarded material checks and STL reconstruction checks against intended modified tooling. Multi-cut connectors and physical clamping/sealing remain future work.
 - Add optional separate print-bed package with bounded recursive splitting of basic boxes and plain single-pour Morph tooling, fixed-axis size checks, exact serialized-solid reconstruction and cut-tree reporting. Original assembly unchanged; no automatic connector or seal geometry.
