@@ -99,3 +99,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [x] Optional fixed-axis print-bed splitting and separate package for basic boxes/plain single-pour Morph tooling.
 - [x] Optional paired blind sockets and loose alignment dowels for one print-bed cut per oversized source.
 - [ ] Multi-cut connector planning, protected hardware-aware cuts, rotated placement and physical joint validation.
+
+- [x] Lower-allocation topology inspection and direct binary STL export.
+- [ ] Browser-scale runtime and peak-memory profiling on actual dense production STLs; further optimization based on measurements.
