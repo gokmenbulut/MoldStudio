@@ -90,3 +90,10 @@ test('adaptive filler settings survive project round trip and legacy defaults',(
  delete f.settings.fillerAdaptive;delete f.settings.fillerStep;
  const old=decodeProject(encodeProject(f).buffer);assert.equal(old.settings.fillerAdaptive,false);assert.equal(old.settings.fillerStep,5);
 });
+
+test('vessel support settings persist with backward compatible defaults',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'vessel',bottom:5,vesselSupports:true,supportRadius:4};
+ const r=decodeProject(encodeProject(f).buffer);assert.equal(r.settings.vesselSupports,true);assert.equal(r.settings.supportRadius,4);
+ delete f.settings.vesselSupports;delete f.settings.supportRadius;
+ const old=decodeProject(encodeProject(f).buffer);assert.equal(old.settings.vesselSupports,false);assert.equal(old.settings.supportRadius,3);
+});
