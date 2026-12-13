@@ -23,3 +23,12 @@ test('malformed project inputs are rejected',()=>{
  assert.throws(()=>encodeProject({...f,settings:{...f.settings,scale:-1}}));
  const broken=f.original.slice();broken[0]=NaN;assert.throws(()=>encodeProject({...f,original:broken}));
 });
+
+test('independent plane offsets round trip and legacy projects default to zero',()=>{
+ const f=fixture();Object.assign(f.settings,{mode:'morph',siliconeCount:4,siliconePlane1Shift:-3,siliconePlane2Shift:5,siliconePlane3Shift:2});
+ const p=decodeProject(encodeProject(f).buffer);
+ assert.deepEqual([p.settings.siliconePlane1Shift,p.settings.siliconePlane2Shift,p.settings.siliconePlane3Shift],[-3,5,2]);
+ for(let i=1;i<=3;i++)delete f.settings['siliconePlane'+i+'Shift'];
+ const legacy=decodeProject(encodeProject(f).buffer);
+ assert.deepEqual([legacy.settings.siliconePlane1Shift,legacy.settings.siliconePlane2Shift,legacy.settings.siliconePlane3Shift],[0,0,0]);
+});
