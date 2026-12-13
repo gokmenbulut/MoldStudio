@@ -390,5 +390,13 @@ export const tr = {
   "Repair candidate accepted by solid kernel. Inspect before generating.": "Onarım adayı katı çekirdeği tarafından kabul edildi. Oluşturmadan önce inceleyin.",
   "Repair candidate still invalid. Original remains available.": "Onarım adayı hâlâ geçersiz. Orijinal kullanılabilir.",
   "Repair suggestion ready. Apply only if you want to inspect it.": "Onarım önerisi hazır. İncelemek istiyorsanız uygulayın.",
-  "No eligible repair improvement found.": "Uygun onarım iyileştirmesi bulunamadı."
+  "No eligible repair improvement found.": "Uygun onarım iyileştirmesi bulunamadı.",
+  "Workspace navigation": "Çalışma alanı gezinmesi",
+  "Design settings": "Tasarım ayarları",
+  "Generate": "Oluştur",
+  "Model preview and output": "Model önizleme ve çıktı",
+  "3D workspace": "3D çalışma alanı",
+  "Design · inspect · export": "Tasarla · incele · dışa aktar",
+  "Focus view": "Odak görünümü",
+  "Show design settings": "Tasarım ayarlarını göster"
 };
