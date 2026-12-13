@@ -436,5 +436,11 @@ export const tr = {
   "Actual filler band spacing": "Gerçek dolgu katman aralığı",
   "Checked filler clearance": "Kontrol edilen dolgu açıklığı",
   "Central probe diameter": "Merkezi kontrol çapı",
-  "Central probe radial gap": "Merkezi kontrol radyal boşluğu"
+  "Central probe radial gap": "Merkezi kontrol radyal boşluğu",
+  "Add four integral master support posts (experimental)": "Dört bütünleşik model destek pimi ekle (deneysel)",
+  "Support post radius (mm)": "Destek pimi yarıçapı (mm)",
+  "Flat closed underside only. Posts leave openings in the silicone and do not prevent flotation. Provide separate anti-lift restraint and seal the openings before subsequent casting.": "Yalnızca kapalı, düz alt yüzey. Pimler silikonda açıklık bırakır ve yüzmeyi önlemez. Ayrı yukarı hareket engeli sağlayın ve sonraki dökümden önce açıklıkları kapatın.",
+  "Master support posts": "Model destek pimleri",
+  "Support height": "Destek yüksekliği",
+  "Support silicone displacement": "Desteklerin azalttığı silikon hacmi"
 };
