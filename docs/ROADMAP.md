@@ -116,3 +116,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental integral vessel base posts and corresponding silicone displacement.
 - [ ] Positive anti-lift restraint, general master foundation, support opening plugs and physical fixture acceptance.
+
+- [x] Optional tapered pour inlet for split direct negatives with outlet/depth settings and vent spacing checks.
+- [ ] Arbitrary angled/multiple fill paths, flexible silicone channel tools and physical flow validation.
