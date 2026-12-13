@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add optional four-post integral vessel base support with flat underside contact checks, bounded symmetric positioning, silicone displacement and serialized overlap checks. Anti-lift and subsequent casting seals remain manual.
 - Add optional stepped shape-adapted vessel cavity filler with nested horizontal profiles, expanded clearance guards, registered bridge and serialized solid verification. Preserve cylindrical default and reject unsupported cavities.
 - Add independent silicone and casting linear shrinkage compensation, exact compound inverse factor, compensated model preview/export, unchanged physical tooling settings, target-size report and project/history integration. Direct negatives require zero silicone shrinkage.
 - Add experimental integral silhouette tray for closed flat-seated masters, connected one-piece tool, separate silicone reference, flat contact threshold, serialized solid checks, purpose-first UI and bilingual report headings.
