@@ -79,4 +79,5 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [ ] Exact bidirectional surface-distance measurement, broader real-model acceptance, preserved thin features and cavities.
 
 - [x] Explicit closed-solid optimization with symmetric volume and bounds checks; optional single-pour Morph rigid-tool-only workflow.
-- [ ] Quantified local surface fidelity, real-model multipart compatibility and broader geometry acceptance.
+- [x] Bidirectional sampled point-to-triangle surface deviation with bounded work and explicit optimization acceptance limit.
+- [ ] Certified/adaptive local surface fidelity, real-model multipart compatibility and broader geometry acceptance.
