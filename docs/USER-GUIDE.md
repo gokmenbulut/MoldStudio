@@ -122,3 +122,8 @@ Choose English or Türkçe in the header. The language changes immediately witho
 ### Workspace navigation and focus view
 
 Use Import, Build, Generate and Review at the top of the design sidebar to jump to the corresponding controls. Focus view hides the design sidebar to give the 3D viewport more width; Show design settings restores it without losing any model or settings. The Review output button jumps to the report. Tall desktop layouts scroll settings and results separately; mobile layouts stack preview and settings. Existing inspection controls and exports remain unchanged.
+
+
+### OBJ import
+
+Select an STL or OBJ file. OBJ is imported as geometry only; no textures or external materials are fetched. Export XYZ vertices and triangulate concave or nonplanar polygons in the source application. Confirm the actual source unit, then proceed as with STL. Output remains STL and assembly ZIP.
