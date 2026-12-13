@@ -202,3 +202,8 @@ Load a closed product master and select Ceramic / plaster mold. Set side/bottom 
 ### Thin silicone skin
 
 Choose Thin silicone skin for a flat-based closed master. The current 3D offset engine is limited to 1,200 triangles; use validated simplification of a copy if needed. Set nominal skin thickness, inlet radius (at most half thickness), wall and base thickness. Generate and inspect the two shell halves, base and skin silicone reference. Print only the three tools and seal/clamp around the physical master. The report compares silicone including the inlet with a rectangular box using the same nominal margin; it does not promise material savings or uniform wall thickness. Verify filling, trapped air, release and tear resistance; use a separately validated support for the cured flexible skin during casting.
+
+
+### Calculate section contours
+
+Confirm units, enable Section view, hide all but the part you want to inspect, and reset preview offsets. Choose an axis and plane position, then Calculate section contour. The pink overlay shows the intersected triangle edges; closed oriented loops report net section area, total perimeter including holes, and loop count. If the plane passes through a mesh vertex or the contour is open/inconsistent, the area is withheld; move the plane slightly or check mesh health. Changing the view plane or visible geometry clears the result. This is inspection only; it neither cuts the STL nor certifies wall thickness or physical fit.
