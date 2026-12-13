@@ -113,7 +113,7 @@ export function morphBox(w,raw,input){
    if(seamGasket)left=seamGasket.left;
    const alignment=s.morphBaseAlignment?morphAlignment({M,s,left,right,base,domain,hardware:[...(closure?.clips||[]).flatMap(c=>[c.solid,c.sweep]),...(closure?.keepers||[]).flatMap(c=>[c.solid,c.sweep]),...(mount?.bores||[]).flatMap(c=>[c.bore,c.topAccess]),...(gasket?[gasket.groove]:[]),...(seamGasket?.grooves||[])],own,hit}):null;
    if(alignment){left=alignment.left;right=alignment.right;base=alignment.base;}
-   const lock=s.morphBaseLock?morphBaseLock({M,s,left,right,base,domain,outside,h,hardware:[...(closure?.clips||[]).flatMap(c=>[c.solid,c.sweep]),...(closure?.keepers||[]).flatMap(c=>[c.solid,c.sweep]),...(mount?.bores||[]).flatMap(c=>[c.bore,c.topAccess]),...(alignment?.pins||[]).map(p=>p.solid),...(gasket?[gasket.groove]:[]),...(seamGasket?.grooves||[])],own,hit}):null;
+   const lock=s.morphBaseLock?morphBaseLock({M,s,left,right,base,domain,outside,h,hardware:[...(closure?.clips||[]).flatMap(c=>[c.solid,c.sweep]),...(closure?.keepers||[]).flatMap(c=>[c.solid,c.sweep]),...(mount?.bores||[]).flatMap(c=>[c.bore,c.topAccess]),...(alignment?.pins||[]).map(p=>p.solid),...(alignment?.sockets||[]),...(gasket?[gasket.groove]:[]),...(seamGasket?.grooves||[])],own,hit}):null;
    if(lock){left=lock.left;right=lock.right;base=lock.base;}
    if(hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol||hit(base,left)>tol||hit(base,right)>tol||hit(base,domain)>tol)throw Error('Morph tooling has unintended solid overlaps.');
    const cleanups=[];
@@ -191,11 +191,21 @@ export function morphBox(w,raw,input){
        if(i<0||hit(own(verified[p.side].translate([0,0,p.lift])),verified[i])<.01||own(verified[i].subtract(p.sweep)).volume()>tol)throw Error('Exported Morph base lock lost nominal lift blocking.');
        for(let j=0;j<verified.length;j++)if(i!==j&&hit(p.sweep,verified[j])>tol)throw Error('Exported Morph base lock path is obstructed.');
      }
-     if(alignment&&!lock){
+     if(alignment){
+       const expected=lock?own(M.union([left,right,base,...alignment.pins.map(p=>p.solid)])):alignment.intended;
        const actual=own(M.union(verified.slice(0,3+alignment.pins.length)));
-       const error=own(alignment.intended.subtract(actual)).volume()+own(actual.subtract(alignment.intended)).volume();
-       if(error>Math.max(tol,alignment.intended.volume()*1e-6))throw Error('Exported Morph base alignment changed the intended tooling.');
+       const error=own(expected.subtract(actual)).volume()+own(actual.subtract(expected)).volume();
+       if(error>Math.max(tol,expected.volume()*1e-6))throw Error('Exported Morph base alignment changed the intended tooling.');
+       for(const socket of alignment.sockets)if(verified.slice(0,3).some(a=>hit(socket,a)>tol))throw Error('Exported Morph base alignment socket is obstructed.');
        alignment.report.serializedDifferenceMm3=error;
+       alignment.report.serializedComparison=lock?'aligned shell and base with lock fixtures':'aligned shell and base';
+     }
+     if(lock){
+       const expected=own(M.union([left,right,base,...lock.pins.map(p=>p.solid),...(alignment?.pins||[]).map(p=>p.solid)]));
+       const actual=own(M.union(verified.slice(0,3+lock.pins.length+(alignment?.pins.length||0))));
+       const error=own(expected.subtract(actual)).volume()+own(actual.subtract(expected)).volume();
+       if(error>Math.max(tol,expected.volume()*1e-6))throw Error('Exported Morph base lock changed the intended tooling.');
+       lock.report.serializedDifferenceMm3=error;
      }
      if(gasket&&hit(verified[2],gasket.groove)>tol)throw Error('Exported base obstructs the gasket groove.');
      if(seamGasket)for(const groove of seamGasket.grooves)if(hit(verified[0],groove)>tol||hit(verified[1],groove)>tol)throw Error('Exported walls obstruct a seam gasket groove.');

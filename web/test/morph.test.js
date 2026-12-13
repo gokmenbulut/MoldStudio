@@ -339,3 +339,14 @@ test('Morph horizontal base locks block nominal lift, preserve fill capacity and
  }finally{solids.forEach(x=>x.delete());}
  assert.throws(()=>settings({...s,morphLockRadius:0}),/base lock settings/);
 });
+
+test('Morph lock preserves blind alignment sockets in combined base hardware',()=>{
+ const cube=w.Manifold.cube([80,70,45]);let raw;try{raw=expandMesh(cube.getMesh());}finally{cube.delete();}
+ const s={mode:'morph',clearance:6,wall:6,floor:4,top:5,morphStep:5,morphBaseAlignment:true};
+ const before=morphBox(w,raw,s),r=morphBox(w,raw,{...s,morphBaseLock:true});
+ assert.equal(r.report.morph.baseAlignment.count,4);
+ assert.equal(r.report.morph.baseLock.count,2);
+ assert.ok(r.report.morph.baseAlignment.serializedDifferenceMm3<.1);
+ assert.ok(r.report.morph.baseLock.serializedDifferenceMm3<.1);
+ assert.ok(Math.abs(r.report.siliconeMl-before.report.siliconeMl)<1e-8);
+});
