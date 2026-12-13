@@ -146,3 +146,10 @@ test('ceramic settings persist and legacy projects retain defaults',()=>{
  for(const k of ['ceramicInlet','ceramicInletY','ceramicDensity']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
  assert.equal(decodeProject(encodeProject(f).buffer).settings.ceramicInlet,5);
 });
+
+test('skin mold settings persist and legacy projects retain defaults',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'skin',skinThickness:4,skinInlet:1.5};
+ const r=decodeProject(encodeProject(f).buffer);
+ for(const k of ['skinThickness','skinInlet']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.skinThickness,3);
+});
