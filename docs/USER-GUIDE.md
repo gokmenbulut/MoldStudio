@@ -97,3 +97,8 @@ Enable the continuous base gasket first, then Add two contour-following seam gas
 ### Automatic air vents in two-part direct negatives
 
 Select Two-part negative, enable Automatically place high-point air vents, set count and radius (start 2 and 0.8 mm), and generate. Automatic vents replace the manual vent setting, while the pour gate remains manual. The report shows the number actually placed and their coordinates. Review the upper negative STL, channel access and any missed high points; change orientation or switch to manual placement if needed. The heuristic samples upward-visible high points, not fluid flow or trapped pockets. It does not create vents in open-top silicone tooling or the final flexible mold. Verify casting physically.
+
+
+### Demolding direction screening
+
+With a confirmed-unit closed master, open Mesh health & repair > Demolding direction screening. Choose a pull direction (+/- X, Y, Z) and low-draft threshold (default 3°), then Analyze pull direction. Red triangles mark sampled forward-facing centroids obstructed by another surface in that direction. Back-facing and low-draft surface-area percentages are independent and may overlap; they do not represent a failure probability. Compare directions and inspect the result; changing analysis settings clears the overlay without changing the mold. A zero blocked-sample result is not proof of release. Mold split assignment, fixtures, motion, friction and flexible silicone deformation remain outside this screening. Optimize a copy if the work budget is exceeded.
