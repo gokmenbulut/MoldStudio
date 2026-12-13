@@ -469,5 +469,14 @@ export const tr = {
   "Added tool material": "Eklenen kalıp malzemesi",
   "Mold generated. Review and confirm the edited design before exporting.": "Kalıp oluşturuldu. Dışa aktarmadan önce düzenlenen tasarımı inceleyip onaylayın.",
   "Edited design confirmed. Inspect and export the STL parts.": "Düzenlenen tasarım onaylandı. STL parçalarını inceleyip dışa aktarın.",
-  "Invalid base tab settings.": "Geçersiz taban kulağı ayarları."
+  "Invalid base tab settings.": "Geçersiz taban kulağı ayarları.",
+  "Open STL / OBJ / SVG file": "STL / OBJ / SVG dosyası aç",
+  "or drop it here · STL / OBJ / filled SVG": "veya buraya sürükle · STL / OBJ / dolgulu SVG",
+  "SVG import dimensions": "SVG içe aktarma ölçüleri",
+  "SVG model width (mm)": "SVG model genişliği (mm)",
+  "SVG extrusion thickness (mm)": "SVG katılaştırma kalınlığı (mm)",
+  "Set these before opening SVG. Filled closed paths only; flatten transforms and styles, convert strokes, text and arcs to filled cubic paths. Width uses actual drawing bounds. Height follows aspect ratio.": "SVG açmadan önce ayarlayın. Yalnızca dolgulu kapalı yollar; dönüşümleri ve stilleri düzleştirin, çizgileri, yazıları ve yayları dolgulu kübik yollara dönüştürün. Genişlik gerçek çizim sınırlarını kullanır. Yükseklik en-boy oranını korur.",
+  "Extruding SVG locally…": "SVG yerel olarak katılaştırılıyor…",
+  "Choose an STL, OBJ or SVG file.": "STL, OBJ veya SVG dosyası seçin.",
+  "SVG exceeds 1 MB.": "SVG 1 MB sınırını aşıyor."
 };
