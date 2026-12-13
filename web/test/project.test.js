@@ -124,3 +124,11 @@ test('reusable box dimensions persist and old projects remain model-sized',()=>{
  for(const k of ['reuseBox','reuseWidth','reuseLength','reuseHeight']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
  assert.equal(decodeProject(encodeProject(f).buffer).settings.reuseBox,false);
 });
+
+test('mother mold settings persist with backward compatible defaults',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'mother',motherGap:.75,motherStep:3};
+ const r=decodeProject(encodeProject(f).buffer);
+ assert.equal(r.settings.mode,'mother');assert.equal(r.settings.motherGap,.75);assert.equal(r.settings.motherStep,3);
+ delete f.settings.motherGap;delete f.settings.motherStep;
+ const old=decodeProject(encodeProject(f).buffer);assert.equal(old.settings.motherGap,.5);assert.equal(old.settings.motherStep,4);
+});
