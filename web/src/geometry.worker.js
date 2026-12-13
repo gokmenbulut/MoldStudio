@@ -1,6 +1,6 @@
 import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
-import {inspect,settings,transform,toSolid,generateBox,negative,expandMesh} from './geometry.js';
+import {inspect,settings,transform,toSolid,generateBox,negative,expandMesh,bounds,shrinkagePlan,checkShrinkageWorkflow} from './geometry.js';
 import {morphBox} from './morph.js';
 import {vesselTooling} from './vessel.js';
 import {trayBox} from './tray.js';
@@ -33,7 +33,7 @@ self.onmessage=async({data})=>{
     else if(action==='voxelRemesh'){result=voxelRemesh(await getKernel(),raw,input);}
     else if(action==='suggestRepair'){result=suggestRepair(raw,input.current,input.factor,await getKernel());}
     else{
-      const s=settings(input);
+      const s=settings(input);checkShrinkageWorkflow(s);
       if(s.mode==='box'){
         let volume=null;
         if(!s.envelope){
@@ -50,6 +50,12 @@ self.onmessage=async({data})=>{
       else if(s.mode==='vessel')result=vesselTooling(await getKernel(),raw,s);
       else if(s.mode==='morph')result=morphBox(await getKernel(),raw,s);
       else result=negative(await getKernel(),raw,s);
+      const shrink=shrinkagePlan(s);
+      if(shrink.active){
+        const compensatedMm=bounds(result.master).size;
+        result.report.shrinkage={...shrink,compensatedMm,targetMm:compensatedMm.map(v=>v/shrink.factor),modelOnly:true,physicalVerified:false};
+        result.report.warning+=' Uniform linear shrinkage estimate only; use the compensated master/model, keep tooling settings in physical millimetres, and validate actual material shrinkage.';
+      }
       if(s.printBedEnabled){try{const plan=printBedPlan(await getKernel(),result,s);result.printBedParts=plan.parts;result.report.printBed=plan.report;}catch(e){result.report.printBed={status:'unavailable',reason:String(e?.message||e)};}}
     }
     const transfer=result.parts?[result.master.buffer,...result.parts.map(p=>p.positions.buffer),...(result.printBedParts||[]).map(p=>p.positions.buffer)]:result.positions?[result.positions.buffer]:result.lines?Object.values(result.lines).map(p=>p.buffer):[];
