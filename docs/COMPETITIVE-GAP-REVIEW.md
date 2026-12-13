@@ -48,3 +48,5 @@ Mother mold update: independent existing-cured-silicone support workflow with tw
 Custom fixtures update: adjustable paired external seam bolt ears for Mother Mold implemented experimentally, with checked attachment and straight hardware access. Arbitrary fixture placement, positive master restraint and mechanical load validation remain outstanding.
 
 Ceramic workflow update: experimental two-part plaster reference and printable external frame/base, with separate inlet and mixed plaster volume/mass estimation. Automated parting beds, rigid release certification, registration and physical slip casting remain outstanding.
+
+Skin workflow update: dedicated experimental thin poured silicone layer using existing bounded 3D dilation (1,200 triangle limit), with separate casting tools/reference and same-margin volume comparison. Brush-on workflow, dense 3D offsets, venting and physical flexible release/support remain outstanding.
