@@ -27,3 +27,12 @@ Record PASS, FAIL or NOT TESTED for each version.
 - [ ] Publish stable web build only after documented acceptance.
 
 Automated tests do not replace physical evidence.
+
+## Owner final-test handoff
+
+- [ ] Reconcile the agreed reference-workflow scope and roadmap; explicitly document every deferred or unsupported feature and obtain owner approval before declaring scope complete.
+- [ ] Complete real-model regression, UX review and performance/resource checks; record build/version, commit, test outcomes and remaining limitations.
+- [ ] Produce the verified publish directory and checksums for owner deployment, with reproducible final test steps. Do not mark the live or physical gates PASS without evidence.
+- [ ] When implementation and automated release gates are complete and the agreed scope is ready for owner testing, notify the owner explicitly: **TÜM PROJE BİTTİ — FİNAL TESTE HAZIR**. This is a handoff for owner acceptance, not a claim that unperformed live or physical tests passed. Stable release follows owner acceptance and the applicable live/physical gates.
+
+A successful intermediate CI run is not final project completion. Keep the final-test handoff open until the agreed scope has been reconciled and verified.
