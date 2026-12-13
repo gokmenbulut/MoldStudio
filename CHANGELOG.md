@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Refine responsive CAD workspace with quick navigation, full-width focus view, independently scrollable desktop panels, compact report cards and keyboard focus indicators. Add desktop/mobile browser regression coverage.
 - Add English/Turkish language selection with reversible presentation-layer translation, browser preference, localized controls, guidance, report headings and common statuses. Technical diagnostic fallback and exports remain English/stable.
 - Add bounded session-only design settings Undo/Redo with unit and orientation restoration, completed parting-drag tracking, keyboard shortcuts, redo branching and stale export invalidation. History resets on mesh replacement; no geometry snapshot storage.
 - Add optional loose alignment dowels for a single print-bed cut per oversized source, paired blind sockets, guarded material checks and STL reconstruction checks against intended modified tooling. Multi-cut connectors and physical clamping/sealing remain future work.
