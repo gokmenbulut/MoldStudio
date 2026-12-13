@@ -117,3 +117,10 @@ test('multi-cavity settings persist and legacy projects default to single master
  for(const k of ['multiEnabled','multiRows','multiColumns','multiGap']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
  assert.equal(decodeProject(encodeProject(f).buffer).settings.multiEnabled,false);
 });
+
+test('reusable box dimensions persist and old projects remain model-sized',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'box',reuseBox:true,reuseWidth:100,reuseLength:120,reuseHeight:90};
+ const r=decodeProject(encodeProject(f).buffer);
+ for(const k of ['reuseBox','reuseWidth','reuseLength','reuseHeight']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.reuseBox,false);
+});
