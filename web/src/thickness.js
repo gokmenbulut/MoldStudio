@@ -20,7 +20,7 @@ export function thicknessScreen(p,{axis='z',resolution=24,thresholdMm=2,maxWork=
  let empty=0,ambiguous=0,valid=0,thin=0;const lengths=[],lines=[];
  for(let iy=0;iy<resolution;iy++)for(let ix=0;ix<resolution;ix++){
    // Deterministic off-center offsets reduce exact diagonal/edge hits.
-   const x=lo[u]+(ix+.38196601125)*du,y=lo[v]+(iy+.61803398875)*dv,hits=[];
+   const x=lo[u]+(ix+.38196601125)*du,y=lo[v]+(iy+.73123456789)*dv,hits=[];
    let uncertain=false;
    for(const i of bins[iy*resolution+ix]){
      consume();
