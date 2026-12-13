@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {parseObj} from './obj-import.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {STLExporter} from 'three/addons/exporters/STLExporter.js';
 import {defaults,bounds,settings,transform} from './geometry.js';
@@ -317,12 +318,13 @@ function refreshModel(){
   clearMolds();$('showMaster').checked=true;showModel(transform(raw,{...values(true,true),mode:'open'}));fit();showQuality();syncDesignHistory();
 }
 async function openBuffer(buffer,name,knownUnit=''){
-  lock(true);message('Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;currentUnitKey=null;
+  const obj=/\.obj$/i.test(name);
+  lock(true);message(obj?'Reading OBJ…':'Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;currentUnitKey=null;
   clearRelease();clearSuggestion();clearDefects();remove(master);master=null;updateSection();$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
   $('unit').value='';$('sizeinfo').textContent='Choose source unit after importing.';$('unitPanel').classList.add('unit-pending');$('scale').value='1';for(const k of ['rx','ry','rz'])$(k).value='0';$('envelope').checked=false;
   try{
-    if(buffer.byteLength>100_000_000)throw Error('STL exceeds 100 MB.');
-    const g=loader.parse(buffer);const p=new Float32Array(g.attributes.position.array);g.dispose();bounds(p);
+    if(buffer.byteLength>100_000_000)throw Error('Model exceeds 100 MB.');
+    let p;if(obj)p=parseObj(buffer);else{const g=loader.parse(buffer);try{p=new Float32Array(g.attributes.position.array);}finally{g.dispose();}}bounds(p);
     currentUnitKey=knownUnit?null:await fileUnitKey(buffer);
     $('unit').value=knownUnit||readUnit(currentUnitKey,unitStorage());
     raw=p;original=p;sourceName=name;$('showMaster').checked=true;showModel(transform(raw,{...defaults,scale:unitFactor($('unit').value||'mm'),mode:'open'}));fit();
@@ -483,7 +485,7 @@ $('saveProject').addEventListener('click',()=>{
   if(!raw||busy)return;
   try{
     const data=encodeProject({source:sourceName,unit:$('unit').value,settings:values(false),original,candidate:repairReport?raw:null});
-    const filename=sourceName.replace(/\.stl$/i,'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'mold';
+    const filename=sourceName.replace(/\.(stl|obj)$/i,'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'mold';
     download(filename+'.moldstudio',data,'application/octet-stream');
     message('Project saved locally. Generated molds can be recreated from its settings.');
   }catch(e){message(e.message,true);}
@@ -515,7 +517,7 @@ $('projectFile').addEventListener('change',async e=>{
     message('Project opened. Generate mold to recreate the saved configuration.');
   }catch(err){message('Project could not be opened: '+err.message,true);}finally{lock(false);}
 });
-async function fileOpen(file){if(!file||busy)return;if(!file.name.toLowerCase().endsWith('.stl')){message('Choose an STL file.',true);return;}if(file.size>100_000_000){message('STL exceeds 100 MB.',true);return;}try{await openBuffer(await file.arrayBuffer(),file.name);}catch(e){message(e.message,true);}}
+async function fileOpen(file){if(!file||busy)return;if(!/\.(stl|obj)$/i.test(file.name)){message('Choose an STL or OBJ file.',true);return;}if(file.size>100_000_000){message('Model exceeds 100 MB.',true);return;}try{await openBuffer(await file.arrayBuffer(),file.name);}catch(e){message(e.message,true);}}
 $('file').addEventListener('change',e=>{fileOpen(e.target.files[0]);e.target.value='';});
 const drop=$('drop');drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});for(const n of ['dragenter','dragover'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('drag');});for(const n of ['dragleave','drop'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('drag');});drop.addEventListener('drop',e=>fileOpen(e.dataTransfer.files[0]));
 $('sample').addEventListener('click',async()=>{if(busy)return;const g=new THREE.BoxGeometry(50,40,65),m=new THREE.Mesh(g);const data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample master.stl','mm');});
