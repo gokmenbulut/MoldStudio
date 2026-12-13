@@ -304,3 +304,7 @@ In Vessel mode, enable Shape-adapted stepped filler for a closed connected uprig
 ### Integral vessel master supports (experimental)
 
 Enable four integral support posts in Vessel mode for a closed connected master with a flat underside, up to 100,000 triangles. Four symmetric cylindrical posts are placed on checked downward-facing bottom polygons, with 0.5 mm extra contact margin. Radius is 1.5–8 mm (default 3); post height follows the bottom gap. The base is a single printed solid, and the post displacement is subtracted from the outer silicone reference. The result requires two validated silicone regions and is rechecked for exported overlaps. Posts leave openings in cured silicone, do not prevent flotation or provide positive fixation, and require independent anti-lift restraint plus a subsequent casting seal strategy. Physical stability, material strength and leak resistance are not verified.
+
+### Customizable tapered pour inlet
+
+In two-part direct negative mode, choose Straight channel (default) or Tapered funnel. The existing pour radius sets the throat; the optional funnel outlet radius (1–30 mm) and depth (1–30 mm) set a concentric tapered widening at the top. Outlet must be larger than the throat and leave at least 0.5 mm of cover below the funnel. Side-wall, registration pin and manual/automatic vent spacing checks use the larger outlet radius. The upper STL is reimported to check channel obstruction. Report includes shape, throat, outlet and depth. This is geometry only, not a flow solver or a flexible silicone channel system.
