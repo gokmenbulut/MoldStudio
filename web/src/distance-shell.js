@@ -51,11 +51,29 @@ export function sweep(mask,dims,axis,center){
  }
  return {mask:out,count,axis};
 }
+// Separable [1,2,1] filter on Euclidean distances in grid units.
+// Clamp against the original field after all three passes. At a fixed
+// isovalue this can only expand the sampled envelope, never erode it.
+// Limit expansion in distance values to a quarter cell near creases.
+export function smoothDistances(dist,dims){
+ const original=dist.slice(),scratch=new Float64Array(dist.length);
+ let src=dist,dst=scratch,stride=1;
+ for(const n of dims){
+   for(let i=0;i<src.length;i++){
+     const x=Math.floor(i/stride)%n;
+     dst[i]=x===0||x===n-1?src[i]:(src[i-stride]+2*src[i]+src[i+stride])*.25;
+   }
+   [src,dst]=[dst,src];stride*=n;
+ }
+ for(let i=0;i<dist.length;i++)dist[i]=Math.max(original[i]-.25,Math.min(original[i],src[i]));
+ return dist;
+}
+
 export function distanceShell(w,raw,input){
  // The first strategy preserves a common straight parting line through
  // every occupied strip. The original sampling is a bounded alternative.
  const errors=[];
- for(const strategy of ['anchored','legacy']){
+ for(const strategy of ['smooth','anchored','legacy']){
    try{return buildDistanceShell(w,raw,input,strategy);}
    catch(e){errors.push(strategy+': '+String(e?.message||e));}
  }
@@ -63,18 +81,20 @@ export function distanceShell(w,raw,input){
 }
 function buildDistanceShell(w,raw,input,strategy){
  const s=settings(input),master=transform(raw,{...s,mode:'open'}),b=bounds(master),q=inspect(master);
- const anchored=strategy==='anchored',g=Math.max(.65,Math.max(...b.size)/(anchored?135:150));
+ const anchored=strategy!=='legacy',g=Math.max(.65,Math.max(...b.size)/(strategy==='smooth'?145:anchored?135:150));
  if(g>1.3)throw Error('3D offset resolution would exceed 1.3 mm.');
  const allowance=1.8*g,innerRadius=s.clearance+allowance,outerRadius=innerRadius+s.wall,border=outerRadius+4*g;
  const origin=b.lo.map(x=>x-border),dims=b.size.map(x=>Math.ceil((x+2*border)/g)+1),[nx,ny,nz]=dims;
  if(nx*ny*nz>1800000)throw Error('3D offset grid budget exceeded.');
  const mask=raster(master,g,origin,dims),a=sweep(mask,dims,0,anchored?Math.round(-origin[0]/g):undefined),c=sweep(mask,dims,1,anchored?Math.round(-origin[1]/g):undefined),best=a.count<=c.count?a:c;
  const dist=distanceTransform(best.mask,dims);
+ for(let i=0;i<dist.length;i++)dist[i]=Math.sqrt(dist[i]);
+ if(strategy==='smooth')smoothDistances(dist,dims);
  const field=p=>{
    const t=p.map((v,k)=>(v-origin[k])/g),i=t.map(Math.floor),f=t.map((v,k)=>v-i[k]);let d=0;
    if(i.some((v,k)=>v<0||v>=dims[k]-1))return -border;
    for(let z=0;z<2;z++)for(let y=0;y<2;y++)for(let x=0;x<2;x++){
-     const k=i[0]+x+nx*(i[1]+y+ny*(i[2]+z));d+=Math.sqrt(dist[k])*g*(x?f[0]:1-f[0])*(y?f[1]:1-f[1])*(z?f[2]:1-f[2]);
+     const k=i[0]+x+nx*(i[1]+y+ny*(i[2]+z));d+=dist[k]*g*(x?f[0]:1-f[0])*(y?f[1]:1-f[1])*(z?f[2]:1-f[2]);
    }return -d;
  };
  const owned=[],own=x=>(owned.push(x),x),M=w.Manifold,C=w.CrossSection,tol=.002;

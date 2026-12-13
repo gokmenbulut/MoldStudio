@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.8
+- Smooth the sampled 3D shell distance field and increase its target resolution to 145 cells along the longest axis. Retain the previous two strategies as fallbacks.
+- Add regression tests for planar ramps, isolated peaks and the one-sided distance bound.
+
 ## 1.0.0-rc.7
 - Generate two sloping walls and a separate base for eligible upright circular frustums. The open rim allows pouring from above. Show the method in Turkish and English.
 - Check exported wall thickness and clearance for both taper directions. Keep existing tooling paths for unsuitable meshes.

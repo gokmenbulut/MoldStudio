@@ -138,3 +138,24 @@ test('stepped, non-circular and open masters stay outside the round taper path',
  for(const p of [open,productionFixture(w,'tapered-ornament').positions,cube([40,40,65])])
    assert.equal(roundTaper(p,inspect(p)),null);
 });
+
+test('distance smoothing preserves a planar ramp without mixing adjacent rows',async()=>{
+ const {smoothDistances}=await import('../src/distance-shell.js');
+ const p=Float64Array.from({length:60},(_,i)=>i%5+2*(Math.floor(i/5)%4)+3*Math.floor(i/20));
+ const original=p.slice();
+ assert.deepEqual(smoothDistances(p,[5,4,3]),original);
+});
+
+test('smoothing dampens peaks without eroding the sampled envelope',async()=>{
+ const {smoothDistances}=await import('../src/distance-shell.js');
+ const p=new Float64Array(125).fill(4);
+ p[62]=5;p[31]=0;
+ const original=p.slice();
+ smoothDistances(p,[5,5,5]);
+ assert.equal(p[62],4.75);
+ assert.equal(p[31],0);
+ for(let i=0;i<p.length;i++){
+   assert.ok(p[i]<=original[i]);
+   assert.ok(p[i]>=original[i]-.25);
+ }
+});
