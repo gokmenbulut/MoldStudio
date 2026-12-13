@@ -127,3 +127,8 @@ Use Import, Build, Generate and Review at the top of the design sidebar to jump 
 ### OBJ import
 
 Select an STL or OBJ file. OBJ is imported as geometry only; no textures or external materials are fetched. Export XYZ vertices and triangulate concave or nonplanar polygons in the source application. Confirm the actual source unit, then proceed as with STL. Output remains STL and assembly ZIP.
+
+
+### Tray / soap / flat decoration
+
+Choose Tray / soap / flat decoration, orient the flat back on Z=0, confirm units, set side margin, wall, floor, top cover and projection cell size. Bottom gap is fixed to zero. Generation rejects open masters, insufficient flat contact, disconnected solids or invalid intersections. Print tray-box.stl only; tray-silicone-reference.stl describes the intended cured silicone. Secure and seal the master before pouring; check silicone underflow and release physically. The tool has an integral floor, not removable walls. For tall, complex or poorly seated masters, choose another workflow.
