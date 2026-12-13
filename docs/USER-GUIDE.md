@@ -167,3 +167,8 @@ Open SVG import dimensions before selecting the SVG. Enter the desired width and
 ### Logo and outlined text marking
 
 Confirm the unit and reset rotation angles to zero. Open SVG logo / outlined text marking in Mesh health & repair. Select raised or engraved marking, width, depth and center offsets. Choose an SVG containing filled outlines; text must already be converted to paths. The selected footprint must sit on a flat top with sufficient solid backing. Preview the candidate, then Apply marked model to replace the working mesh. Generate again to obtain the updated mold. Restore original STL returns to the unmarked original source mesh; it also discards other mesh edits. Save project retains the applied mesh, not the logo vector or marking settings. For side or curved surfaces, use an external CAD editor for now.
+
+
+### Multi-cavity grid
+
+Choose Basic silicone casting box and Rectangular, confirm units, then enable Multiple identical masters. Set rows, columns and bounding-box gap. Generate to see the complete layout and total/per-product silicone estimate. The master-layout.stl download is a reference for positioning all physical masters; print the mold-box.stl as tooling. Grid geometry is generated from the single source and does not replace it. Changing settings clears the generated grid and exports. Secure each master and validate silicone thickness, release and physical pouring.
