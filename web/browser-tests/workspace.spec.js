@@ -674,3 +674,12 @@ test('optional integral vessel supports update report and invalidate exports',as
  await expect(page.getByRole('button',{name:'Download vessel-base.stl',exact:true})).toBeVisible();
  await page.locator('#vesselSupports').uncheck();await expect(page.locator('#vesselSupportFields')).toBeHidden();await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('optional tapered funnel controls and report are limited to split negatives',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('split');await expect(page.locator('#pourShapePanel')).toBeVisible();
+ await expect(page.locator('#pourFunnelFields')).toBeHidden();await page.locator('#pourShape').selectOption('funnel');await expect(page.locator('#pourFunnelFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});await expect(page.locator('#report')).toContainText('Pour funnel opening');
+ await page.locator('#pourShape').selectOption('straight');await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#mode').selectOption('box');await expect(page.locator('#pourShapePanel')).toBeHidden();
+});
