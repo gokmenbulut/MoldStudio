@@ -398,5 +398,13 @@ export const tr = {
   "3D workspace": "3D çalışma alanı",
   "Design · inspect · export": "Tasarla · incele · dışa aktar",
   "Focus view": "Odak görünümü",
-  "Show design settings": "Tasarım ayarlarını göster"
+  "Show design settings": "Tasarım ayarlarını göster",
+  "Open STL / OBJ file": "STL / OBJ dosyası aç",
+  "or drop it here · STL / geometry-only OBJ": "veya buraya sürükle · STL / yalnızca geometrili OBJ",
+  "Model source unit": "Model kaynak birimi",
+  "Start with your model": "Modelinizle başlayın",
+  "Confirmed units are remembered for identical model files in this browser.": "Doğrulanan birimler aynı model dosyaları için bu tarayıcıda hatırlanır.",
+  "Reading OBJ…": "OBJ okunuyor…",
+  "Choose an STL or OBJ file.": "STL veya OBJ dosyası seçin.",
+  "Model exceeds 100 MB.": "Model 100 MB sınırını aşıyor."
 };
