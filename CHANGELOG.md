@@ -3,6 +3,8 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add worker-based directional material chord screening, sampled thickness statistics and thin interval overlay with explicit uncertainty and work limits.
+- Retry Skin Mold STL export from the original kernel solid using bounded simplification and collinear refacing, preserving volume/overlap guards.
 - Distinguish Skin Mold pre-export kernel volume drift from independent exported triangle-volume verification; report explicit bounds without changing overlap limits.
 - Add physical X/Y/Z section contour inspection, oriented closed loops, hole-aware net area, perimeter and loop count, with fail-closed ambiguity guards and no export changes.
 - Add experimental thin poured silicone skin using existing bounded 3D dilation, dedicated thickness and inlet controls, serialized solid checks and same-margin rectangular volume comparison.
