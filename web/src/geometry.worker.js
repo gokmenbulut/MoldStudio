@@ -8,6 +8,7 @@ import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
+import {editBase} from './base-edit.js';
 import {printBedPlan} from './print-bed.js';
 import {releaseAnalysis} from './release-analysis.js';
 import {optimizeSolid} from './optimize-solid.js';
@@ -50,6 +51,7 @@ self.onmessage=async({data})=>{
       else if(s.mode==='vessel')result=vesselTooling(await getKernel(),raw,s);
       else if(s.mode==='morph')result=morphBox(await getKernel(),raw,s);
       else result=negative(await getKernel(),raw,s);
+      if(s.baseTabEnabled&&['profile','adapted','vessel','morph'].includes(s.mode))result=editBase(await getKernel(),result,s);
       const shrink=shrinkagePlan(s);
       if(shrink.active){
         const compensatedMm=bounds(result.master).size;
