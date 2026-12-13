@@ -773,3 +773,12 @@ test('mother mold creates rigid support only and reports silicone reference dime
  for(const name of ['mother-shell-left','mother-shell-right','mother-base'])await expect(page.getByRole('button',{name:'Download '+name+'.stl',exact:true})).toBeVisible();
  await page.locator('#motherGap').fill('1');await page.locator('#motherGap').blur();await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('mother mold fixture controls build matched fastening ears and invalidate previous exports',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('mother');await page.locator('#motherFixtures').check();await expect(page.locator('#fixtureFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Seam bolt connections');await expect(page.locator('#report')).toContainText('Ø4.50 mm');
+ await expect(page.getByRole('button',{name:'Download mother-shell-left.stl',exact:true})).toBeVisible();
+ await page.locator('#motherFixtures').uncheck();await expect(page.locator('#fixtureFields')).toBeHidden();await expect(page.locator('#exports')).toBeEmpty();
+});
