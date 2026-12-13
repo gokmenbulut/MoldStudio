@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add a common custom vertical parting angle (0 to less than 180 degrees) using projected master coordinates, with matching divider/key orientation, preview, report and project persistence. Independent tilt and direct dragging remain future work.
 - Add independent offsets for each of up to three parallel silicone parting planes, with color-coded preview, physical cut coordinates, spacing validation, project compatibility and report metadata. Arbitrary angles and direct gizmo dragging remain future work.
 - Add bounded bidirectional sampled surface-distance checks for closed-solid optimization, with max/P95/RMS, sample counts and a two-tolerance acceptance limit in physical mm. Report in preview and JSON; reject over-budget or excessive-deviation candidates. Not a certified Hausdorff bound.
 - Reface exactly collinear zero-area simplification triangles via their neighboring face without moving vertices; require a valid final STL. Raise Smooth Morph input cap to 400,000 while retaining work limit; Detailed/Rounded unchanged.
