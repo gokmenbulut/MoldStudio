@@ -152,3 +152,8 @@ In Vessel mode, enable Add four integral master support posts for a closed flat-
 ### Tapered pour funnel
 
 Choose Two-part negative, then Tapered funnel in Pour inlet shape. Enter the throat radius in Pour radius, and set the outlet radius and funnel depth. Increase top cover if needed; the funnel must not reach the model or overlap a vent or registration pin. Generate and check the report. Straight channel remains the default. This option is not a casting flow simulation.
+
+
+### Edit the base and confirm the design
+
+Choose Profile, Adapted, Vessel or Morph, then open Component editing and enable the external base mounting tab. Select the side, dimensions and Y position. Generate the mold; the added tab is real STL geometry, not an inspection offset. Use Inspect edited base to isolate it and Confirm edited design to enable downloads. Invalid attachment or overlap fails generation. Any subsequent design change clears the reviewed output. The original model and other assembly parts are not modified; fastener strength and printability still need physical testing.
