@@ -117,3 +117,8 @@ After importing a model, use Undo and Redo above Generate mold to restore up to 
 ### Language / Dil
 
 Choose English or Türkçe in the header. The language changes immediately without altering your current model, settings or outputs, and the choice is remembered in this browser. Common controls, guidance, report headings and status messages are translated. Detailed technical errors and geometry warnings may remain English. STL filenames, reports, project format and package instructions are unchanged. / Üst menüden English veya Türkçe seçin. Model, ayarlar ve çıktılar değişmez. Dil tercihi tarayıcıda hatırlanır; ayrıntılı teknik hatalar ve geometri uyarıları İngilizce kalabilir.
+
+
+### Workspace navigation and focus view
+
+Use Import, Build, Generate and Review at the top of the design sidebar to jump to the corresponding controls. Focus view hides the design sidebar to give the 3D viewport more width; Show design settings restores it without losing any model or settings. The Review output button jumps to the report. Tall desktop layouts scroll settings and results separately; mobile layouts stack preview and settings. Existing inspection controls and exports remain unchanged.
