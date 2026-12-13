@@ -104,3 +104,9 @@ test('pour funnel settings persist and legacy projects retain straight channels'
  for(const k of ['pourShape','pourOutletRadius','pourFunnelDepth'])delete f.settings[k];
  assert.equal(decodeProject(encodeProject(f).buffer).settings.pourShape,'straight');
 });
+
+test('base tab design persists and old projects remain unedited',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'profile',baseTabEnabled:true,baseTabSide:'negative',baseTabLength:20,baseTabWidth:22,baseTabHole:6,baseTabY:2};
+ const r=decodeProject(encodeProject(f).buffer);for(const k of ['baseTabEnabled','baseTabSide','baseTabLength','baseTabWidth','baseTabHole','baseTabY']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.baseTabEnabled,false);
+});
