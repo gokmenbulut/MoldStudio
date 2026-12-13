@@ -61,3 +61,11 @@ test('Morph seam gasket option round trips and defaults off for old projects',()
  assert.equal(decodeProject(encodeProject(f).buffer).settings.morphSeamGasket,true);
  delete f.settings.morphSeamGasket;assert.equal(decodeProject(encodeProject(f).buffer).settings.morphSeamGasket,false);
 });
+
+test('automatic vent settings persist and old projects keep manual mode',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'split',autoVents:true,autoVentCount:3,autoVentRadius:1.2};
+ const p=decodeProject(encodeProject(f).buffer).settings;
+ assert.equal(p.autoVents,true);assert.equal(p.autoVentCount,3);assert.equal(p.autoVentRadius,1.2);
+ for(const k of ['autoVents','autoVentCount','autoVentRadius'])delete f.settings[k];
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.autoVents,false);
+});
