@@ -12,7 +12,8 @@ The [adapted silicone box system](MOLD-SYSTEM-DESIGN.md) remains the engineering
 - [x] ASCII/binary STL, explicit unit confirmation with local per-file preference and basic mesh repair.
 - [x] GPU viewport, visual section clipping and generated-part isolation.
 - [x] Color-coded mesh defect edge visualization.
-- [ ] Advanced repair, source-component isolation and real-world STL regression fixtures.
+- [x] Reproducible production-inspired jar, lid, tray and ornament regression fixture suite.
+- [ ] Advanced repair, source-component isolation and actual customer STL regression fixtures.
 - [ ] Measurement tools and section contours.
 
 ## Mold geometry
