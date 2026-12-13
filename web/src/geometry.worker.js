@@ -8,6 +8,7 @@ import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
+import {multiCavity} from './multi-cavity.js';
 import {brandMaster} from './branding.js';
 import {svgSolid} from './svg-solid.js';
 import {editBase} from './base-edit.js';
@@ -39,7 +40,8 @@ self.onmessage=async({data})=>{
     else if(action==='suggestRepair'){result=suggestRepair(raw,input.current,input.factor,await getKernel());}
     else{
       const s=settings(input);checkShrinkageWorkflow(s);
-      if(s.mode==='box'){
+      if(s.mode==='box'&&s.multiEnabled)result=multiCavity(await getKernel(),raw,s);
+      else if(s.mode==='box'){
         let volume=null;
         if(!s.envelope){
           const p=transform(raw,s),q=inspect(p);
@@ -58,7 +60,7 @@ self.onmessage=async({data})=>{
       if(s.baseTabEnabled&&['profile','adapted','vessel','morph'].includes(s.mode))result=editBase(await getKernel(),result,s);
       const shrink=shrinkagePlan(s);
       if(shrink.active){
-        const compensatedMm=bounds(result.master).size;
+        const compensatedMm=result.report.multiCavity?.singleMasterMm||bounds(result.master).size;
         result.report.shrinkage={...shrink,compensatedMm,targetMm:compensatedMm.map(v=>v/shrink.factor),modelOnly:true,physicalVerified:false};
         result.report.warning+=' Uniform linear shrinkage estimate only; use the compensated master/model, keep tooling settings in physical millimetres, and validate actual material shrinkage.';
       }
