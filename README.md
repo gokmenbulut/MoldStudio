@@ -272,3 +272,7 @@ The active model has a session-only history of up to 50 validated design setting
 ### Language selection (English / Türkçe)
 
 Use the header selector to switch English and Turkish without resetting the model, settings, history or generated files. The preference is stored locally in the browser; English is the default. The Turkish presentation covers static controls, workflow guidance, report headings and common dynamic status messages. Untranslated technical diagnostics and detailed geometry warnings remain in English; exported file names, JSON reports, manifests, project settings and package instructions stay in their original technical format. Localization does not modify geometry or exported data.
+
+### Responsive workspace
+
+The design sidebar includes quick Import, Build, Generate and Review navigation. Focus view temporarily hides the settings panel without changing the model, design history or exports. On tall desktop screens the viewport stays within the browser window and settings/results scroll independently. Narrow screens use a stacked layout. Existing advanced inspection controls remain available. English/Turkish controls and keyboard focus indicators are supported; manual accessibility and novice acceptance remain required.
