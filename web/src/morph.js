@@ -166,6 +166,13 @@ export function morphBox(w,raw,input){
      const verified=output.map(p=>own(toSolid(w,p.positions)));
      for(let i=0;i<verified.length;i++)for(let j=i+1;j<verified.length;j++)
        if(!((output[i].purpose==='temporary-divider'&&output[j].role==='reference')||(output[j].purpose==='temporary-divider'&&output[i].role==='reference'))&&hit(verified[i],verified[j])>.002)throw Error('Exported Morph parts have an unintended assembly overlap.');
+     if(closure?.keepers.length)for(const pin of closure.keepers){
+       const i=output.findIndex(p=>p.name===pin.name),clip=closure.clips.find(c=>c.name===pin.clipName);
+       if(i<0||hit(verified[i],clip.sweep)<.01||own(verified[i].subtract(pin.sweep)).volume()>tol)
+         throw Error('Exported keeper no longer blocks clip lift or exceeds its checked path.');
+       for(let j=0;j<verified.length;j++)if(i!==j&&hit(pin.sweep,verified[j])>tol)
+         throw Error('Exported assembly obstructs keeper insertion or removal.');
+     }
      if(mount)for(const {bore,topAccess} of mount.bores){
        if(verified.some(a=>hit(bore,a)>tol||hit(topAccess,a)>tol))throw Error('Exported Morph bolt path is obstructed.');
      }
