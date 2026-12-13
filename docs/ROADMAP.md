@@ -141,3 +141,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental adjustable Mother Mold integral seam bolt fixtures and straight hardware access checks.
 - [ ] General independent fixture placement, positive master anti-lift restraint, base retention and physical mechanical acceptance.
+
+- [x] Experimental two-part plaster mold planning, removable frame/base and separate porous plaster reference geometry.
+- [ ] Rigid release analysis, automated parting beds, keys and inlet pattern, drainage and physical slip-casting/firing acceptance.
