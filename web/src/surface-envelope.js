@@ -19,9 +19,9 @@ export function surfaceEnvelope(w,raw,input,{flat=false}={}){
    // volume from the final exported wall. Float32 STL rounding must never
    // invade that nominal volume; do not relax the collision tolerance.
    const exportAllowanceMm=.05;
-   const nominal=oneSection(filled(own(raster.offset(s.clearance,'Miter'))),'Nominal cavity');
-   const inner=oneSection(filled(own(raster.offset(s.clearance+exportAllowanceMm,'Miter'))),'Cavity');
-   const outer=oneSection(filled(own(inner.offset(s.wall,'Miter'))),'Outer wall');
+   const nominal=oneSection(filled(own(raster.offset(s.clearance,'Round',2,64))),'Nominal cavity');
+   const inner=oneSection(filled(own(raster.offset(s.clearance+exportAllowanceMm,'Round',2,64))),'Cavity');
+   const outer=oneSection(filled(own(inner.offset(s.wall,'Round',2,64))),'Outer wall');
    if(own(observed.subtract(nominal)).area()>1e-5||own(nominal.subtract(inner)).area()>1e-5||own(inner.subtract(outer)).area()>1e-5)throw Error('Footprint coverage failed.');
    const nominalDomain=one(own(nominal.extrude(h)),'Nominal cavity');
    const domain=one(own(inner.extrude(h)),'Cavity');
@@ -49,7 +49,7 @@ export function surfaceEnvelope(w,raw,input,{flat=false}={}){
      output.push({name,positions:selected.rotated?quarterTurn(positions,true):positions,role:'tool',volumeMl:exact.volume()/1000});
      return exact;
    };
-   const baseProfile=oneSection(own(outer.offset(Math.max(2,s.wall*.5),'Miter')),'Base');
+   const baseProfile=oneSection(own(outer.offset(Math.max(2,s.wall*.5),'Round',2,64)),'Base');
    const base=one(own(own(baseProfile.extrude(s.floor)).translate([0,0,-s.floor])),'Base');
    if(flat){
      const full=one(own(shell.add(base)),'Integral tray');extract('tray-box',full);

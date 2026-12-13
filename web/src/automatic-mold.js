@@ -1,7 +1,7 @@
 import {bounds,inspect,indexMesh,toSolid,transform,settings} from './geometry.js';
 import {scanCavity} from './cavity.js';
 import {surfaceEnvelope} from './surface-envelope.js';
-import {morphBox} from './morph.js';
+import {distanceShell} from './distance-shell.js';
 import {vesselTooling} from './vessel.js';
 
 export const MAX_TRIANGLES=300000,MAX_PARTS=24;
@@ -29,17 +29,17 @@ export function automaticPlan(raw,{allowOpen=false}={}){
  if(q.triangles>MAX_TRIANGLES)throw Error('At most 300,000 triangles per model.');
  const p=transform(raw,settings({mode:'open'})),b=bounds(p),[x,y,z]=b.size;
  if(Math.min(x,y,z)<.5||Math.max(x,y,z)>1000)throw Error('Model dimensions must be between 0.5 and 1,000 mm. Resize the model.');
- const gap=clamp(Math.min(x,y,z)*.12,3,10),wall=clamp(Math.max(x,y,z)*.045,2.5,5),floor=wall,top=gap;
+ const gap=clamp(Math.min(x,y,z)*.065,3,4.5),wall=clamp(Math.max(x,y,z)*.025,2.5,3),floor=wall,top=gap;
  const common={clearance:gap,wall,floor,top,bottom:0,morphStep:clamp(z/12,2,12),profileResolution:clamp(Math.min(x,y)/80,.25,2)};
  let cavity=null;
  // Only a genuinely deep, surrounded, upward-open observed cavity qualifies.
  // Shallow decorative recesses must not be mistaken for jars.
  if(z>12&&Math.min(x,y)>12){
-   try{const c=scanCavity(p,{gap:clamp(Math.min(x,y)*.08,2,5)});
+   try{const c=scanCavity(p,{gap:clamp(Math.min(x,y)*.055,2.5,4)});
      if((z-c.floor)/z>=.45&&c.radius>=2)cavity=c;
    }catch{}
  }
- if(cavity)return {mode:'vessel',reason:'deep-cavity',options:{...common,mode:'vessel',bottom:Math.max(3,gap*.6),fillerGap:cavity.requestedGap,pinRadius:Math.min(2.5,Math.min(x,y)*.045),pinHeight:Math.min(4,z*.12),bridgeGap:Math.max(5,gap)}};
+ if(cavity)return {mode:'vessel',reason:'deep-cavity',options:{...common,mode:'vessel',contourVessel:true,bottom:Math.max(3,gap*.8),fillerGap:cavity.requestedGap,pinRadius:Math.min(2.5,Math.min(x,y)*.045),pinHeight:Math.min(4,z*.12),bridgeGap:Math.max(5,gap)}};
  let contact=0;
  for(let i=0;i<p.length;i+=9)if(Math.max(Math.abs(p[i+2]),Math.abs(p[i+5]),Math.abs(p[i+8]))<1e-5){
    const a=(p[i+3]-p[i])*(p[i+7]-p[i+1])-(p[i+4]-p[i])*(p[i+6]-p[i+1]);if(a<0)contact-=a/2;
@@ -59,10 +59,16 @@ export function automaticMold(w,raw,{allowOpen=false}={}){
  }else{
    // For tall closed models a height-adaptive envelope can save silicone.
    // For flat or damaged meshes avoid master Boolean subtraction entirely.
-   if(plan.mode==='morph'&&closed&&bounds(local).size[2]>Math.min(...bounds(local).size.slice(0,2))*.8){
-     try{result=morphBox(w,local,{...plan.options,morphReference:false});}
-     catch{result=surfaceEnvelope(w,local,plan.options);}
-   }else result=surfaceEnvelope(w,local,plan.options,{flat:plan.mode==='tray'});
+   // Flat masters keep an accessible open-top tray. Sculpted masters get a
+   // rounded 3D distance-field support shell; fall back only with a visible
+   // reason, never call the fallback a constant-thickness 3D offset.
+   if(plan.mode==='morph'){
+     try{result=distanceShell(w,local,plan.options);}
+     catch(e){
+       result=surfaceEnvelope(w,local,plan.options);
+       result.report.offsetFallback=String(e?.message||e);
+     }
+   }else result=surfaceEnvelope(w,local,plan.options,{flat:true});
    // No silent fallback to a rectangular box. If an actual adaptive
    // footprint cannot be built, report the failure to the user.
  }
@@ -86,5 +92,5 @@ export function automaticMold(w,raw,{allowOpen=false}={}){
    const before=inspect(result.parts[i].positions),after=inspect(movedParts[i].positions);
    if(!after.closed||Math.abs(after.volumeMl-before.volumeMl)>Math.max(.00002,before.volumeMl*.0001))throw Error('Edited placement would reduce STL precision. Move the model closer to the origin.');
  }
- return {...result,master:movedMaster,parts:movedParts,automatic:{mode:plan.mode,reason:plan.reason,clearanceMm:plan.options.clearance,wallMm:plan.options.wall,floorMm:plan.options.floor,algorithm:result.report.envelope?.algorithm||(plan.mode==='vessel'?'observed-cavity-filler':'height-adaptive-loft'),surfaceOnly:!closed,physicalVerified:false}};
+ return {...result,master:movedMaster,parts:movedParts,automatic:{mode:plan.mode,reason:plan.reason,clearanceMm:plan.options.clearance,wallMm:plan.options.wall,floorMm:plan.options.floor,algorithm:result.report.distance?.algorithm||result.report.envelope?.algorithm||(plan.mode==='vessel'?'rounded-contour-vessel':'height-adaptive-loft'),surfaceOnly:!closed,physicalVerified:false}};
 }

@@ -9,7 +9,7 @@ import {MAX_PARTS,MAX_TRIANGLES} from './automatic-mold.js';
 import './style.css';
 const $=id=>document.getElementById(id);
 const words={
- local:['Files stay in your browser','Dosyalar tarayıcınızda kalır'],import:['Import STL','STL yükle'],choose:['Choose STL files','STL dosyalarını seç'],drag:['or drop files here','veya buraya sürükle'],unit:['Import unit','Dosya birimi'],edit:['Edit model','Modeli düzenle'],repair:['Repair mesh','Modeli onar'],solid:['Solid','Solid'],xray:['X-ray','X-ray'],cancel:['Cancel operation','İşlemi iptal et'],cancelled:['Operation cancelled.','İşlem iptal edildi.'],removed:['Model removed.','Model silindi.'],restore:['Restore original','Orijinale dön'],move:['Move','Taşı'],rotate:['Rotate','Döndür'],resize:['Resize','Boyutlandır'],reset:['Reset','Sıfırla'],remove:['Remove','Kaldır'],generate:['Create mold','Kalıp oluştur'],auto:['Mold type and dimensions are selected automatically.','Kalıp türü ve ölçüleri otomatik belirlenir.'],top:['Top','Üst'],front:['Front','Ön'],fit:['Fit','Sığdır'],model:['Model','Model'],mold:['Mold','Kalıp'],empty:['Start with an STL','Bir STL ile başlayın'],emptyHint:['Import, edit and create your mold.','Yükleyin, düzenleyin ve kalıbınızı oluşturun.'],orbit:['Drag to orbit · Scroll to zoom','Sürükle: döndür · Tekerlek: yakınlaş'],result:['Your mold','Kalıbınız'],physical:['Print the tools, not silicone reference geometry. Check fit, release and sealing physically.','Silikon referansını değil, kalıp aparatlarını basın. Uyum, çıkarma ve sızdırmazlığı fiziksel olarak test edin.'],
+ local:['Files stay in your browser','Dosyalar tarayıcınızda kalır'],import:['Import STL','STL yükle'],choose:['Choose STL files','STL dosyalarını seç'],drag:['or drop files here','veya buraya sürükle'],unit:['Import unit','Dosya birimi'],edit:['Edit model','Modeli düzenle'],repair:['Repair mesh','Modeli onar'],solid:['Solid','Solid'],xray:['X-ray','X-ray'],cancel:['Cancel operation','İşlemi iptal et'],cancelled:['Operation cancelled.','İşlem iptal edildi.'],moldParts:['Mold parts','Kalıp parçaları'],assemble:['Assemble','Birleştir'],explode:['Explode','Parçaları ayır'],previewMove:['Preview movement only; STL assembly unchanged.','Yalnızca önizleme hareketi; indirilen STL montajı değişmez.'],removed:['Model removed.','Model silindi.'],restore:['Restore original','Orijinale dön'],move:['Move','Taşı'],rotate:['Rotate','Döndür'],resize:['Resize','Boyutlandır'],reset:['Reset','Sıfırla'],remove:['Remove','Kaldır'],generate:['Create mold','Kalıp oluştur'],auto:['Mold type and dimensions are selected automatically.','Kalıp türü ve ölçüleri otomatik belirlenir.'],top:['Top','Üst'],front:['Front','Ön'],fit:['Fit','Sığdır'],model:['Model','Model'],mold:['Mold','Kalıp'],empty:['Start with an STL','Bir STL ile başlayın'],emptyHint:['Import, edit and create your mold.','Yükleyin, düzenleyin ve kalıbınızı oluşturun.'],orbit:['Drag to orbit · Scroll to zoom','Sürükle: döndür · Tekerlek: yakınlaş'],result:['Your mold','Kalıbınız'],physical:['Print the tools, not silicone reference geometry. Check fit, release and sealing physically.','Silikon referansını değil, kalıp aparatlarını basın. Uyum, çıkarma ve sızdırmazlığı fiziksel olarak test edin.'],
  ready:['Ready — import an STL.','Hazır — STL yükleyin.'],loaded:['Model loaded.','Model yüklendi.'],changed:['Model updated. Create the mold again.','Model güncellendi. Kalıbı yeniden oluşturun.'],working:['Working locally…','Tarayıcıda işleniyor…'],generated:['Mold generated.','Kalıp oluşturuldu.'],closed:['Closed mesh','Kapalı model'],invalid:['Mesh errors detected','Model hataları bulundu'],position:['Position (mm)','Konum (mm)'],rotation:['Rotation (°)','Dönüş (°)'],scale:['Scale (%)','Ölçek (%)'],repairNone:['No non-destructive repair found. Original retained. You can create tooling without repair.','Geometriyi değiştirmeyen onarım bulunamadı. Orijinal korundu. Onarmadan kalıp oluşturabilirsiniz.'],repaired:['Repair applied. Review the result; original can be restored.','Onarım uygulandı. Sonucu inceleyin; orijinale dönebilirsiniz.'],remaining:['Repair improved the mesh, but errors remain.','Onarım modeli iyileştirdi ancak hatalar kaldı.'],approxRepair:['Approximate reconstruction','Yaklaşık hacimsel onarım'],approxConfirm:['A closed reconstruction was found. Fine details, logos and thin walls may change. Apply this approximate repair? You can restore the original.','Kapalı bir hacimsel onarım bulundu. İnce detaylar, logolar ve duvar kalınlığı değişebilir. Bu yaklaşık onarım uygulansın mı? Orijinale dönebilirsiniz.'],approxDone:['Approximate repair applied. Inspect fine details before creating the mold.','Yaklaşık onarım uygulandı. Kalıp oluşturmadan önce ince detayları kontrol edin.'],repairCancelled:['Repair cancelled. Original unchanged.','Onarım iptal edildi. Orijinal değişmedi.'],openConfirm:['Some meshes are not closed. Repair is recommended. Create printable tooling using only observed surfaces instead? Silicone volume and solid fit cannot be verified.','Bazı modeller kapalı değil. Onarım önerilir. Yalnızca mevcut yüzeylere göre baskı aparatı oluşturulsun mu? Silikon hacmi ve katı model uyumu doğrulanamaz.'],openNote:['Surface-only tooling: source mesh is not closed. No net silicone estimate or solid-fit validation.','Yalnızca yüzeye göre aparat: kaynak model kapalı değil. Net silikon miktarı ve katı model uyumu doğrulanmadı.'],invalidTransform:['Enter valid transform values.','Geçerli dönüşüm değerleri girin.'],moldError:['Mold could not be created','Kalıp oluşturulamadı'],fileError:['Could not open STL','STL açılamadı'],limit:['Workspace limit: 24 models / 300,000 triangles.','Çalışma alanı sınırı: 24 model / 300.000 üçgen.'],tray:['Flat tray mold','Düz tepsi kalıbı'],morph:['Shape-following silicone tooling','Şekle uyumlu silikon kalıp aparatı'],vessel:['Hollow vessel tooling','Kavanoz kalıp aparatı'],box:['Basic silicone container (fallback)','Temel silikon kutusu (alternatif)'],silicone:['Estimated silicone','Tahmini silikon'],parts:['printable parts','baskı parçası'],download:['Download','İndir'],all:['Download all STL tools','Tüm kalıp STL dosyalarını indir'],reference:['Reference only','Yalnızca referans'],fallback:['Shape-following generation failed; a basic container was created instead.','Şekle uyumlu üretim başarısız; bunun yerine temel kutu oluşturuldu.'],vesselNote:['Secure the master and seal the split walls. Fill inside/outside separately to the rim.','Modeli sabitleyin, parçalı duvarları sızdırmaz hale getirin. İç ve dış bölgeleri ayrı ayrı ağza kadar doldurun.'],flatNote:['Secure and seal the master to the base.','Modeli tabana sabitleyin ve sızdırmaz hale getirin.'],morphNote:['Clamp and seal the removable shell and base.','Sökülebilir kabuk ve tabanı sıkıca sabitleyin ve sızdırmaz hale getirin.']
 };
 let lang='tr';try{lang=localStorage.getItem('moldstudio.simple.language')==='en'?'en':'tr';}catch{}
@@ -26,7 +26,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x829e98,2.4));
 for(const [x,y,z,i] of [[100,-150,180,2.5],[-120,70,100,1.3]]){const l=new THREE.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l);}
 const grid=new THREE.GridHelper(1000,100,0x9bb7ad,0xcddbd6);grid.rotation.x=Math.PI/2;grid.position.z=-.1;scene.add(grid);
 const gizmo=new TransformControls(camera,renderer.domElement);gizmo.setSize(.75);scene.add(gizmo.getHelper());
-let models=[],selected=null,results=[],preview=[],busy=false,view='model',display='solid',mode='translate',dragging=false,request=0,needsRender=true,cancelActive=null;
+let models=[],selected=null,results=[],preview=[],busy=false,view='model',display='solid',mode='translate',dragging=false,request=0,needsRender=true,cancelActive=null,selectedPart=null;
 const invalidate=()=>needsRender=true;
 orbit.addEventListener('change',invalidate);gizmo.addEventListener('change',invalidate);
 const createWorker=()=>new Worker(new URL('./geometry.worker.js',import.meta.url),{type:'module'});
@@ -43,14 +43,15 @@ function task(action,raw,input={}){return new Promise((resolve,reject)=>{
 function geometry(p){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();return g;}
 function mesh(p,color,opacity=1){return new THREE.Mesh(geometry(p),new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.02,side:THREE.DoubleSide,transparent:opacity<1,opacity,depthWrite:opacity===1}));}
 function dispose(m){scene.remove(m);m.geometry.dispose();m.material.dispose();}
-function clearResults(){for(const p of preview)dispose(p);preview=[];results=[];view='model';$('output').hidden=true;$('exports').replaceChildren();$('viewMold').disabled=true;refreshView();}
+function clearResults(){gizmo.detach();selectedPart=null;$('partPanel').hidden=true;$('partList').replaceChildren();for(const p of preview)dispose(p);preview=[];results=[];view='model';$('output').hidden=true;$('exports').replaceChildren();$('viewMold').disabled=true;refreshView();}
 function refreshView(){
  const xray=display==='xray';
  const material=(obj,opacity)=>{const a=obj.material;a.transparent=opacity<1;a.opacity=opacity;a.depthWrite=opacity===1;a.needsUpdate=true;};
  for(const m of models){m.object.visible=view==='model'||m===selected;material(m.object,xray?.35:1);}
  for(const p of preview){p.visible=view==='mold'&&p.userData.model===selected;material(p,xray?.42:1);}
  $('solidView').setAttribute('aria-pressed',String(!xray));$('xrayView').setAttribute('aria-pressed',String(xray));
- if(view==='model'&&selected&&!busy)gizmo.attach(selected.object);else gizmo.detach();
+ if(view==='model'&&selected&&!busy){gizmo.setMode(mode);gizmo.attach(selected.object);}else if(view==='mold'&&selectedPart&&!busy){gizmo.setMode('translate');gizmo.setSpace('world');gizmo.attach(selectedPart);}else gizmo.detach();
+ $('partPanel').hidden=view!=='mold'||!preview.length;
  $('viewModel').setAttribute('aria-pressed',String(view==='model'));$('viewMold').setAttribute('aria-pressed',String(view==='mold'));invalidate();
 }
 function fit(dir='iso'){
@@ -80,11 +81,11 @@ function syncControls(){
  ['valueX','valueY','valueZ'].forEach((id,i)=>{$(id).value=Number(v[i].toFixed(3));$(id).step=mode==='rotate'?'5':'1';});
  for(const b of document.querySelectorAll('[data-transform]'))b.setAttribute('aria-pressed',String(b.dataset.transform===mode));
 }
-function select(m){selected=m;for(const x of models)x.object.material.color.setHex(x===m?0x399a86:0x829a96);refreshView();renderModels();syncControls();if(view==='mold')fit();}
+function select(m){selectedPart=null;selected=m;for(const x of models)x.object.material.color.setHex(x===m?0x399a86:0x829a96);refreshView();renderModels();syncControls();if(view==='mold'){renderParts();fit();}}
 function setMode(m){mode=m;view='model';gizmo.setMode(m);gizmo.setSpace(m==='scale'?'local':'world');refreshView();syncControls();}
 function updateTransform(){if(!selected)return;clearResults();selected.object.updateMatrixWorld(true);syncControls();status('changed');}
-gizmo.addEventListener('dragging-changed',e=>{dragging=e.value;orbit.enabled=!e.value;if(!e.value&&selected){const s=selected.object.scale;s.set(...s.toArray().map(x=>Math.max(.01,Math.min(100,x))));updateTransform();}});
-gizmo.addEventListener('objectChange',()=>{if(dragging){if(results.length)clearResults();syncControls();}});
+gizmo.addEventListener('dragging-changed',e=>{dragging=e.value;orbit.enabled=!e.value;if(!e.value&&view==='mold'){syncPartControls();return;}if(!e.value&&selected){const s=selected.object.scale;s.set(...s.toArray().map(x=>Math.max(.01,Math.min(100,x))));updateTransform();}});
+gizmo.addEventListener('objectChange',()=>{if(dragging){if(view==='mold'){syncPartControls();return;}if(results.length)clearResults();syncControls();}});
 for(const b of document.querySelectorAll('[data-transform]'))b.onclick=()=>setMode(b.dataset.transform);
 for(const id of ['valueX','valueY','valueZ'])$(id).addEventListener('change',()=>{
  if(!selected||busy)return;const inputs=['valueX','valueY','valueZ'].map($),v=inputs.map(x=>Number(x.value));
@@ -103,7 +104,7 @@ function removeModel(m){
  $('solidView').onclick=()=>{display='solid';refreshView();};
  $('xrayView').onclick=()=>{display='xray';refreshView();};
 let pointer=null;renderer.domElement.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY,g:gizmo.dragging};});
-renderer.domElement.addEventListener('pointerup',e=>{if(!pointer||pointer.g||dragging||busy||view!=='model'||Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>4)return;const b=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);const hit=ray.intersectObjects(models.map(m=>m.object))[0];if(hit)select(models.find(m=>m.object===hit.object));});
+renderer.domElement.addEventListener('pointerup',e=>{if(!pointer||pointer.g||dragging||busy||Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>4)return;const b=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);const hit=ray.intersectObjects(view==='mold'?preview.filter(p=>p.visible):models.map(m=>m.object))[0];if(hit){if(view==='mold')selectPart(hit.object);else select(models.find(m=>m.object===hit.object));}});
 let nextId=1;
 async function addRaw(raw,name,factor=1){
  if(factor!==1)raw=Float32Array.from(raw,x=>x*factor);
@@ -129,9 +130,38 @@ $('restore').onclick=async()=>{if(!selected||busy)return;const m=selected;setBus
 function worldPositions(m){m.object.updateMatrixWorld(true);const p=m.object.geometry.attributes.position.array,out=new Float32Array(p.length),v=new THREE.Vector3();for(let i=0;i<p.length;i+=3){v.fromArray(p,i).applyMatrix4(m.object.matrixWorld);out.set(v.toArray(),i);}return out;}
 function download(name,data,type='model/stl'){const url=URL.createObjectURL(new Blob(Array.isArray(data)?data:[data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function prefix(m){return 'model-'+m.id+'-';}
+function syncPartControls(){
+ $('partControls').hidden=!selectedPart||view!=='mold';
+ if(!selectedPart)return;
+ const d=selectedPart.position.clone().sub(selectedPart.userData.home);
+ ['partX','partY','partZ'].forEach((id,i)=>{$(id).value=Number(d.toArray()[i].toFixed(2));});
+}
+function renderParts(){
+ const list=$('partList');list.replaceChildren();
+ for(const p of preview.filter(x=>x.userData.model===selected)){
+   const btn=document.createElement('button');btn.type='button';btn.className='part-row';btn.textContent=p.userData.part.name;btn.setAttribute('aria-pressed',String(p===selectedPart));btn.onclick=()=>selectPart(p);list.append(btn);
+ }syncPartControls();
+}
+function selectPart(p){
+ selectedPart=p;
+ for(const x of preview)x.material.color.setHex(x===p?0xe9a33c:0x78a9a0);
+ refreshView();renderParts();
+}
+for(const id of ['partX','partY','partZ'])$(id).addEventListener('change',()=>{
+ if(!selectedPart||busy)return;
+ const v=['partX','partY','partZ'].map(id=>Number($(id).value));if(v.some(x=>!Number.isFinite(x)||Math.abs(x)>2000)){syncPartControls();return;}
+ selectedPart.position.copy(selectedPart.userData.home).add(new THREE.Vector3(...v));invalidate();syncPartControls();
+});
+$('assembleParts').onclick=()=>{for(const p of preview.filter(x=>x.userData.model===selected))p.position.copy(p.userData.home);syncPartControls();fit();invalidate();};
+$('explodeParts').onclick=()=>{
+ const parts=preview.filter(x=>x.userData.model===selected),b=new THREE.Box3();for(const p of parts){p.position.copy(p.userData.home);b.expandByObject(p);}
+ const center=b.getCenter(new THREE.Vector3()),d=Math.max(12,b.getSize(new THREE.Vector3()).length()*.22);
+ for(const p of parts){const dir=p.userData.home.clone().sub(center);if(dir.length()<.01)dir.set(0,0,1);p.position.copy(p.userData.home).addScaledVector(dir.normalize(),d);}
+ syncPartControls();fit();invalidate();
+};
 function renderOutput(){
  const report=$('report'),exports=$('exports');report.replaceChildren();exports.replaceChildren();
- const all=[];for(const r of results){const row=document.createElement('div');row.className='result-row';const title=document.createElement('strong');title.textContent=r.model.name+' — '+t(r.automatic.mode);const info=document.createElement('div');info.textContent=r.parts.filter(p=>p.role!=='reference').length+' '+t('parts')+(r.report.siliconeMl==null?'':' · '+t('silicone')+': '+r.report.siliconeMl.toFixed(1)+' ml');row.append(title,info);const note=document.createElement('div');note.textContent=t(({vessel:'vesselNote',tray:'flatNote',morph:'morphNote',box:'fallback'})[r.automatic.mode]);row.append(note);if(r.report.envelope){const method=document.createElement('div');method.textContent=(lang==='tr'?'Yöntem: izdüşüm, dik duvarlar · ':'Method: projected silhouette, vertical walls · ')+r.report.envelope.axis.toUpperCase();row.append(method);}if(r.automatic.surfaceOnly){const warn=document.createElement('div');warn.textContent=t('openNote');warn.style.color='#92521b';row.append(warn);}report.append(row);
+ const all=[];for(const r of results){const row=document.createElement('div');row.className='result-row';const title=document.createElement('strong');title.textContent=r.model.name+' — '+t(r.automatic.mode);const info=document.createElement('div');info.textContent=r.parts.filter(p=>p.role!=='reference').length+' '+t('parts')+(r.report.siliconeMl==null?'':' · '+t('silicone')+': '+r.report.siliconeMl.toFixed(1)+' ml');row.append(title,info);const note=document.createElement('div');note.textContent=t(({vessel:'vesselNote',tray:'flatNote',morph:'morphNote',box:'fallback'})[r.automatic.mode]);row.append(note);if(r.report.distance||r.report.vessel?.contour==='rounded-projected-hull'){const method=document.createElement('div');method.textContent=(lang==='tr'?'Nominal silikon / baskı duvarı: ':'Nominal silicone / printed wall: ')+r.automatic.clearanceMm.toFixed(1)+' / '+r.automatic.wallMm.toFixed(1)+' mm · '+(r.report.distance?(lang==='tr'?'yaklaşık 3B mesafe ofseti':'approximate 3D distance offset'):(lang==='tr'?'yuvarlak kontur ofseti':'rounded contour offset'));row.append(method);}if(r.report.offsetFallback){const note=document.createElement('div');note.textContent=lang==='tr'?'3B ofset doğrulanamadı; dik duvarlı kontur kullanıldı.':'3D offset did not validate; vertical contour fallback used.';note.title=r.report.offsetFallback;row.append(note);}if(r.report.envelope){const method=document.createElement('div');method.textContent=(lang==='tr'?'Yöntem: izdüşüm, dik duvarlar · ':'Method: projected silhouette, vertical walls · ')+r.report.envelope.axis.toUpperCase();row.append(method);}if(r.automatic.surfaceOnly){const warn=document.createElement('div');warn.textContent=t('openNote');warn.style.color='#92521b';row.append(warn);}report.append(row);
  for(const p of r.parts.filter(p=>p.role!=='reference')){const name=prefix(r.model)+p.name+'.stl',b=document.createElement('button');b.textContent=t('download')+' '+name;b.onclick=()=>download(name,binaryStl(p.positions));exports.append(b);all.push({name,part:p});}
  }
  if(all.length>1){const b=document.createElement('button');b.className='download-all';b.textContent=t('all');b.onclick=()=>{try{download('mold-tools.zip',zipParts(all.map(({name,part})=>({name,data:binaryStl(part.positions)}))),'application/zip');}catch(e){status('moldError',e.message,true);}};exports.prepend(b);}
@@ -143,13 +173,13 @@ $('generate').onclick=async()=>{
    for(const m of models){current=m;const raw=worldPositions(m),r=await task('generate',raw,{allowOpen});results.push({...r,model:m});}
    for(const r of results){
      // Preview uses the exact same edited-world coordinates as the STL.
-     for(const p of r.parts.filter(p=>p.role!=='reference')){const obj=mesh(p.positions,0x78a9a0,.48);obj.userData.model=r.model;scene.add(obj);preview.push(obj);}
+     for(const p of r.parts.filter(p=>p.role!=='reference')){const obj=mesh(p.positions,0x78a9a0,.48),center=obj.geometry.boundingBox.getCenter(new THREE.Vector3());obj.geometry.translate(-center.x,-center.y,-center.z);obj.position.copy(center);obj.userData={model:r.model,part:p,home:center.clone()};scene.add(obj);preview.push(obj);}
    }
-   renderOutput();$('viewMold').disabled=false;view='mold';display='xray';if(!selected)select(models[0]);refreshView();fit();status('generated');
+   renderOutput();$('viewMold').disabled=false;view='mold';display='xray';if(!selected)select(models[0]);refreshView();renderParts();fit();status('generated');
  }catch(e){clearResults();status(e.cancelled?'cancelled':'moldError',e.cancelled?'':(current?current.name+': ':'')+e.message,!e.cancelled);}finally{setBusy(false);}
 };
-$('viewModel').onclick=()=>{view='model';refreshView();fit();};$('viewMold').onclick=()=>{if(results.length){view='mold';refreshView();fit();}};
+$('viewModel').onclick=()=>{view='model';refreshView();fit();};$('viewMold').onclick=()=>{if(results.length){view='mold';refreshView();renderParts();fit();}};
 $('fit').onclick=()=>fit();for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>fit(b.dataset.view);
-function localize(){document.documentElement.lang=lang;$('language').value=lang;for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);status(statusKey,statusDetail,statusError);renderModels();syncControls();if(results.length)renderOutput();}
+function localize(){document.documentElement.lang=lang;$('language').value=lang;for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);status(statusKey,statusDetail,statusError);renderModels();syncControls();if(results.length){renderOutput();renderParts();}}
 $('language').onchange=()=>{lang=$('language').value;try{localStorage.setItem('moldstudio.simple.language',lang);}catch{}localize();};
 setMode('translate');localize();status('ready');syncControls();

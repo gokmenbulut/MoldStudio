@@ -7,3 +7,5 @@ aside>*{flex-shrink:0}
 .generate-area{flex-shrink:0}
 
 .model-item{display:flex;gap:6px;min-width:0;align-items:stretch}.model-item .model-row{flex:1;min-width:0}.model-delete{flex:none;width:36px;font-size:19px;color:#a04134;padding:4px}.display-switch{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.display-switch button{border:0;border-radius:0}.display-switch button[aria-pressed=true]{background:#e4f2ec;color:var(--green)}#cancel{width:100%;margin-top:7px}
+
+.part-panel{border-top:1px solid var(--line);padding:10px 12px;max-height:160px;overflow:auto;min-height:0}.part-heading{display:flex;align-items:center;gap:6px;margin-bottom:6px}.part-heading strong{margin-right:auto}.part-heading button{padding:5px 8px}#partList{display:flex;flex-wrap:wrap;gap:5px}.part-row[aria-pressed=true]{background:#e8f4ef;border-color:#70a896}#partControls{margin-top:5px}#partControls .axes{max-width:290px}.workspace{grid-template-rows:auto minmax(240px,1fr) auto auto auto}#output{max-height:24dvh}@media(max-width:800px){.workspace{grid-template-rows:auto minmax(330px,50vh) auto auto auto}#output{max-height:none}}

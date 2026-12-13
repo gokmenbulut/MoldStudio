@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Import an STL, edit it and create a mold automatically."><title>MoldStudio</title></head>
 <body>
-<header><a class="brand" href="./"><span class="mark">M</span><strong>MoldStudio</strong></a><span class="preview-tag">Web 1.0.0-rc.3</span><div class="header-end"><span data-t="local">Files stay in your browser</span><select id="language" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select></div></header>
+<header><a class="brand" href="./"><span class="mark">M</span><strong>MoldStudio</strong></a><span class="preview-tag">Web 1.0.0-rc.4</span><div class="header-end"><span data-t="local">Files stay in your browser</span><select id="language" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select></div></header>
 <main>
 <aside aria-label="Models and editing">
 <div class="step"><span>01</span><h2 data-t="import">Import STL</h2></div>
@@ -22,7 +22,7 @@
 <section class="workspace" aria-label="3D preview">
 <div class="toolbar"><div class="views"><button data-view="iso">3D</button><button data-view="top" data-t="top">Top</button><button data-view="front" data-t="front">Front</button><button id="fit" data-t="fit">Fit</button></div><div class="display-switch" role="group" aria-label="Display mode"><button id="solidView" aria-pressed="true" data-t="solid">Solid</button><button id="xrayView" aria-pressed="false" data-t="xray">X-ray</button></div><div class="view-switch"><button id="viewModel" data-t="model" aria-pressed="true">Model</button><button id="viewMold" data-t="mold" aria-pressed="false" disabled>Mold</button></div></div>
 <div id="viewport"><div id="empty"><strong data-t="empty">Start with an STL</strong><p data-t="emptyHint">Import, edit and create your mold.</p></div><div class="viewhint" data-t="orbit">Drag to orbit · Scroll to zoom</div></div>
-<div id="status" role="status" class="status"></div>
+<div id="status" role="status" class="status"></div><section id="partPanel" class="part-panel" hidden><div class="part-heading"><strong data-t="moldParts">Mold parts</strong><button id="assembleParts" data-t="assemble">Assemble</button><button id="explodeParts" data-t="explode">Explode</button></div><div id="partList"></div><div id="partControls" hidden><span class="hint" data-t="previewMove">Preview movement only; STL assembly unchanged.</span><div class="axes"><label>X<input id="partX" type="number" step="1"></label><label>Y<input id="partY" type="number" step="1"></label><label>Z<input id="partZ" type="number" step="1"></label></div></div></section>
 <section id="output" hidden><div class="step"><span>03</span><h2 data-t="result">Your mold</h2></div><div id="report"></div><div id="exports"></div><p class="hint" data-t="physical">Print the tools, not silicone reference geometry. Check fit, release and sealing physically.</p></section>
 </section>
 </main><script type="module" src="/src/main.js"></script></body></html>

@@ -52,3 +52,10 @@ test('delete either model with row control or Delete key and switch solid/X-ray'
  await page.locator('#models .model-row').first().click();await page.keyboard.press('Delete');
  await expect(page.locator('#models .model-row')).toHaveCount(0);await expect(page.locator('#empty')).toBeVisible();await expect(page.locator('#generate')).toBeDisabled();
 });
+
+test('mold parts move independently and reassemble without changing STL exports',async({page})=>{
+ await open(page);await page.locator('#file').setInputFiles(file('tall.stl',[50,40,65]));
+ await expect(page.locator('#status')).toContainText('Model loaded');await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:110000});
+ await expect(page.locator('#partPanel')).toBeVisible();await page.locator('#partList button').first().click();await page.locator('#partX').fill('25');await page.locator('#partX').blur();await expect(page.locator('#partX')).toHaveValue('25');
+ await page.locator('#assembleParts').click();await expect(page.locator('#partX')).toHaveValue('0');await page.locator('#explodeParts').click();await expect(page.locator('#output')).toBeVisible();
+});
