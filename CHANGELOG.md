@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add two-point visible-surface 3D measurement with physical millimetre distance, signed XYZ deltas, overlay markers and assembled-view guards; no geometry or export changes.
 - Add reusable fixed-size rectangular casting box with fit guard, stable geometry specification, variable fill depth and identical-master grid compatibility.
 - Add optional rectangular silicone-box grid for 2–16 identical masters, physical separation and solid checks, per-product silicone estimate and separate layout STL export.
 - Add experimental top-face SVG logo embossing and engraving with physical dimensions, full backing checks, explicit candidate preview/apply, preserved original mesh and solid round-trip validation.
