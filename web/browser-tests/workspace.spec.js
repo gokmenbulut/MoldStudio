@@ -694,3 +694,16 @@ test('edited base requires fresh design confirmation before exports',async({page
  await page.locator('#baseTabLength').fill('20');await page.locator('#baseTabLength').blur();await expect(page.locator('#exports')).toBeEmpty();
  await page.locator('#generate').click();await expect(page.locator('#editReview')).toBeVisible({timeout:30000});await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('SVG imports local filled geometry at chosen millimetre dimensions and rejects external content',async({page})=>{
+ await page.goto('/');await page.locator('#svgImportPanel summary').click();await page.locator('#svgWidth').fill('60');await page.locator('#svgThickness').fill('3');
+ const valid='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10"><path fill-rule="evenodd" d="M0 0 H20 V10 H0 Z M5 2 H15 V8 H5 Z"/></svg>';
+ await page.locator('#file').setInputFiles({name:'logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(valid)});
+ await expect(page.locator('#status')).toContainText('Model loaded',{timeout:30000});
+ await expect(page.locator('#unit')).toHaveValue('mm');await expect(page.locator('#sizeinfo')).toContainText('60.00 × 30.00 × 3.00 mm');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
+ const invalid='<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.invalid/a.png" width="10" height="10"/></svg>';
+ await page.locator('#file').setInputFiles({name:'invalid.svg',mimeType:'image/svg+xml',buffer:Buffer.from(invalid)});
+ await expect(page.locator('#status')).toContainText('Unsupported');await expect(page.locator('#exports')).toBeEmpty();
+});
