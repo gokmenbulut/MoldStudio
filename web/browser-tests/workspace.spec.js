@@ -658,3 +658,11 @@ test('shrinkage controls update preview, export compensated model and invalidate
  await page.locator('#mode').selectOption('split');await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Direct negatives require zero silicone shrinkage');
  await page.locator('#language').selectOption('tr');await expect(page.locator('#shrinkageInfo')).toContainText('silikon çekmesi sıfır');
 });
+
+test('adaptive filler is an optional vessel workflow with automatic radius',async({page})=>{
+ await page.goto('/');await page.locator('#sampleVessel').click();await expect(page.locator('#mode')).toHaveValue('vessel');
+ await page.locator('#fillerAdaptive').check();await expect(page.locator('#fillerAdaptiveFields')).toBeVisible();await expect(page.locator('#fillerRadius')).toBeHidden();await expect(page.locator('#fillerRadius')).toHaveValue('0');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});await expect(page.locator('#report')).toContainText('Adaptive filler bands');
+ await expect(page.getByRole('button',{name:'Download vessel-filler-bridge.stl',exact:true})).toBeVisible();
+ await page.locator('#fillerAdaptive').uncheck();await expect(page.locator('#fillerRadius')).toBeVisible();await expect(page.locator('#exports')).toBeEmpty();
+});
