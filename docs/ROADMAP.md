@@ -42,7 +42,8 @@ The [adapted silicone box system](MOLD-SYSTEM-DESIGN.md) remains the engineering
 ## Workspace and release
 - [x] Local project save/open.
 - [x] Session-only design settings undo/redo, bounded history and keyboard shortcuts.
-- [ ] Mesh-edit undo/redo and localization.
+- [x] English/Turkish UI localization foundation, language preference, controls, guidance and report headings.
+- [ ] Full technical diagnostic/warning localization, localized exported instructions and mesh-edit undo/redo.
 - [ ] Responsive and accessible UI, browser compatibility, examples.
 - [ ] Source/distribution license approval and third-party notice review.
 - [ ] Stable web release with verified publish, checksums and known limitations.
