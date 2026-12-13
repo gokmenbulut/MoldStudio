@@ -20,3 +20,5 @@
 .repair-assistant{border-top:1px solid #e4d9c7;margin-top:12px;padding-top:10px}#suggestionInfo,#regionInfo{white-space:pre-line;overflow-wrap:anywhere}#defectRegions{margin:8px 0}#defectRegion{max-width:100%}
 
 #voxelInfo{white-space:pre-line;overflow-wrap:anywhere}#voxelPanel summary{font-weight:650;font-size:12px;cursor:pointer}
+
+.history-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.history-controls .quiet{margin:0}.history-controls+#historyInfo{margin:6px 0 12px}
