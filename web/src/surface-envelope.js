@@ -2,11 +2,34 @@ import {bounds,settings,transform,inspect,toSolid,expandMesh,area,hull} from './
 import {selectFootprint,quarterTurn} from './envelope-footprint.js';
 import {projectedRows} from './projection.js';
 function outline(p){const points=[];for(let i=0;i<p.length;i+=3)points.push([p[i],p[i+1]]);return hull(points);}
+// Only accept two horizontal levels, vertical side triangles and a full
+// convex cap. An open STL can have a missing face, so also check both
+// projected outlines. This selects tooling only and never repairs a mesh.
+function straightPrism(p,b){
+ const caps=[0,0],levels=new Map();
+ for(let i=0;i<p.length;i+=9){
+   const z=p[i+2];
+   for(let j=i;j<i+9;j+=3){
+     const height=p[j+2];
+     if(height!==b.lo[2]&&height!==b.hi[2])return false;
+     const key=p[j]+','+p[j+1];
+     levels.set(key,(levels.get(key)||0)|(height===b.hi[2]?2:1));
+   }
+   const cross=(p[i+3]-p[i])*(p[i+7]-p[i+1])-(p[i+4]-p[i+1])*(p[i+6]-p[i]);
+   if(z===p[i+5]&&z===p[i+8])caps[Number(z===b.hi[2])]+=Math.abs(cross)*.5;
+   else if(cross!==0)return false;
+ }
+ if(!caps[0]&&!caps[1])return false;
+ const perimeter=outline(p),a=Math.abs(area(perimeter));
+ return a>0&&caps.some(c=>Math.abs(c-a)<=a*1e-7)&&
+   perimeter.every(point=>levels.get(point.join(','))===3);
+}
+
 // Near-convex shallow masters benefit from exact smooth contour tooling
 // rather than a sampled roof and its extra offset allowance. The hull
 // contains every projected triangle; raster is used only for selection.
 export function compactFootprint(master,resolution){
- const [x,y,z]=bounds(master).size;if(z>Math.min(x,y)*.22)return false;
+ const b=bounds(master),[x,y,z]=b.size;if(z>Math.min(x,y)*.22)return straightPrism(master,b);
  const h=Math.abs(area(outline(master)));if(!(h>0))return false;
  try{return projectedRows(master,resolution).area>=h*.96;}catch{return false;}
 }

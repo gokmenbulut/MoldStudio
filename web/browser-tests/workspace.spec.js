@@ -56,6 +56,9 @@ test('delete either model with row control or Delete key and switch solid/X-ray'
 test('mold parts move independently and reassemble without changing STL exports',async({page})=>{
  await open(page);await page.locator('#file').setInputFiles(file('tall.stl',[50,40,65]));
  await expect(page.locator('#status')).toContainText('Model loaded');await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:110000});
- await expect(page.locator('#partPanel')).toBeVisible();const download=async()=>{const p=page.waitForEvent('download');await page.locator('#exports button').filter({hasText:'morph-shell-left.stl'}).click();const d=await p,stream=await d.createReadStream(),chunks=[];for await(const c of stream)chunks.push(c);return Buffer.concat(chunks);};const original=await download();await page.locator('#partList button').first().click();await page.locator('#partX').fill('25');await page.locator('#partX').blur();await expect(page.locator('#partX')).toHaveValue('25');expect((await download()).equals(original)).toBeTruthy();
+ await expect(page.locator('#partPanel')).toBeVisible();const download=async()=>{const p=page.waitForEvent('download');await page.locator('#exports button').filter({hasText:'morph-shell-left.stl'}).click();const d=await p,stream=await d.createReadStream(),chunks=[];for await(const c of stream)chunks.push(c);return Buffer.concat(chunks);};const original=await download();await page.locator('#partList button').first().click();await page.keyboard.press('Delete');
+ await expect(page.locator('#models .model-row')).toHaveCount(1);
+ await expect(page.locator('#partPanel')).toBeVisible();
+ await page.locator('#partX').fill('25');await page.locator('#partX').blur();await expect(page.locator('#partX')).toHaveValue('25');expect((await download()).equals(original)).toBeTruthy();
  await page.locator('#assembleParts').click();await expect(page.locator('#partX')).toHaveValue('0');await page.locator('#explodeParts').click();await expect(page.locator('#output')).toBeVisible();
 });

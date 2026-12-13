@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.6
+- Use smooth, open-top split tooling for straight convex prisms with matching top and bottom outlines. Keep the 3D shell path for tapered and concave tall masters.
+- Limit keyboard deletion of source models to model view and clear stale part highlights when switching models.
+
 ## 1.0.0-rc.2
 - Replace the entire user-facing workspace with STL import, independent 3D transforms, optional repair and one-click automatic mold selection and STL downloads. Remove the former configuration and expert UI. Retain proven internal geometry and regression tests. This is a new candidate; prior acceptance is historical.
 

@@ -85,3 +85,22 @@ test('shallow convex master uses exact rounded footprint rather than sampled roo
 test('anchored sweep includes the parting plane without discarding occupied samples',async()=>{
  const {sweep}=await import('../src/distance-shell.js');const mask=new Uint8Array(30);mask[4]=1;mask[6]=1;const r=sweep(mask,[5,3,2],0,2);assert.deepEqual([...r.mask.slice(0,10)],[0,0,1,1,1,0,1,1,0,0]);
 });
+
+test('straight prism uses split smooth walls and the designed open-top cavity',()=>{
+ const r=automaticMold(w,cube([50,40,65]));
+ assert.equal(r.automatic.algorithm,'rounded-exact-footprint');
+ assert.deepEqual(r.parts.map(p=>p.name),['morph-shell-left','morph-shell-right','morph-base']);
+ const gap=3.05,expected=(50*40+2*(50+40)*gap+Math.PI*gap*gap)*68/1000;
+ assert.ok(Math.abs(r.report.envelope.cavityMl-expected)<.01);
+ assert.ok(Math.abs(r.report.siliconeMl-(expected-130))<.01);
+});
+
+test('prism shortcut excludes taper and concave sections',async()=>{
+ const {compactFootprint}=await import('../src/surface-envelope.js');
+ const p=cube([50,40,65]);
+ const taper=p.map((v,i)=>i%3===0&&p[i+2]>0?v*.8:v);
+ assert.equal(compactFootprint(taper,.5),false);
+ const a=w.Manifold.cube([50,40,65]),b=w.Manifold.cube([20,20,65]),l=a.subtract(b);
+ try{assert.equal(compactFootprint(expandMesh(l.getMesh()),.5),false);}
+ finally{l.delete();b.delete();a.delete();}
+});

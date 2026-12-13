@@ -48,7 +48,7 @@ function refreshView(){
  const xray=display==='xray';
  const material=(obj,opacity)=>{const a=obj.material;a.transparent=opacity<1;a.opacity=opacity;a.depthWrite=opacity===1;a.needsUpdate=true;};
  for(const m of models){m.object.visible=view==='model'||m===selected;material(m.object,xray?.35:1);}
- for(const p of preview){p.visible=view==='mold'&&p.userData.model===selected;material(p,xray?.42:1);}
+ for(const p of preview){p.material.color.setHex(p===selectedPart?0xe9a33c:0x78a9a0);p.visible=view==='mold'&&p.userData.model===selected;material(p,xray?.42:1);}
  $('solidView').setAttribute('aria-pressed',String(!xray));$('xrayView').setAttribute('aria-pressed',String(xray));
  if(view==='model'&&selected&&!busy){gizmo.setMode(mode);gizmo.attach(selected.object);}else if(view==='mold'&&selectedPart&&!busy){gizmo.setMode('translate');gizmo.setSpace('world');gizmo.attach(selectedPart);}else gizmo.detach();
  $('partPanel').hidden=view!=='mold'||!preview.length;
@@ -100,7 +100,7 @@ function removeModel(m){
 }
  $('remove').onclick=()=>removeModel(selected);
  $('cancel').onclick=()=>cancelActive?.();
- document.addEventListener('keydown',e=>{if(e.key==='Delete'&&!busy&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();removeModel(selected);}});
+ document.addEventListener('keydown',e=>{if(view==='model'&&e.key==='Delete'&&!busy&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();removeModel(selected);}});
  $('solidView').onclick=()=>{display='solid';refreshView();};
  $('xrayView').onclick=()=>{display='xray';refreshView();};
 let pointer=null;renderer.domElement.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY,g:gizmo.dragging};});
@@ -144,7 +144,6 @@ function renderParts(){
 }
 function selectPart(p){
  selectedPart=p;
- for(const x of preview)x.material.color.setHex(x===p?0xe9a33c:0x78a9a0);
  refreshView();renderParts();
 }
 for(const id of ['partX','partY','partZ'])$(id).addEventListener('change',()=>{
