@@ -4,7 +4,7 @@ MoldStudio is a free browser-only mold design application. The goal is reliable 
 
 ## Engineering priority
 
-The next implementation target is the [adapted silicone box system](MOLD-SYSTEM-DESIGN.md): distinguish printed tooling, cured silicone and final casting; validate model-following clearance, removable shell/base, closure and fill. Then implement hollow-vessel silicone tooling and complex multipart silicone workflows. Existing direct-negative and basic box modes are experimental/basic utilities, not substitutes for these targets.
+The [adapted silicone box system](MOLD-SYSTEM-DESIGN.md) remains the engineering target. As of 0.35.0-dev, experimental Morph tooling, upright vessel filler tooling, parallel multipart silicone stages, tapered registration keys and base mounting are implemented. The next priorities are quantified local surface fidelity, independently editable parting planes, practical closure/sealing and physical casting acceptance. Existing direct-negative and basic box modes are experimental/basic utilities, not substitutes for the complete system.
 
 ## Platform and import
 - [x] ASP.NET Core MVC, Three.js and Manifold WASM.
@@ -58,13 +58,13 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [ ] Smooth concave surface reconstruction with quantified 3D clearance and wall thickness; physical release and leakage tests.
 
 - [x] Experimental rounded level-set reconstruction of conservative stepped cavity envelopes; explicit containment and resource bounds.
-- [ ] Exact source surface offsets, certified minimum thickness, broad real-model acceptance and multipart silicone stages.
+- [ ] Exact source surface offsets, certified minimum thickness, broad real-model acceptance.
 
 - [x] Experimental parallel vertical 2–4 silicone region planning, live plane preview and temporary staged divider tools for closed models.
-- [ ] Independent arbitrary planes, physical divider fixtures/extraction, registration keys, and multipart casting acceptance.
+- [ ] Independent arbitrary planes, physical divider fixtures/extraction and multipart casting acceptance.
 
 - [x] Experimental tapered silicone keys, matching temporary divider recesses and stage target preview.
-- [ ] Physical key/fixture extraction, final casting alignment, base lock and validated release.
+- [ ] Physical key/fixture extraction, final casting alignment, quick-release base lock and validated release.
 
 - [x] Experimental automatic Morph base bolt placement and matching base ears with checked access.
 - [ ] Quick-release base lock, continuous seal, physical strength/fit and real casting acceptance.
@@ -73,7 +73,7 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [ ] Large/branched holes, intersecting shell reconstruction and quantified master fidelity.
 
 - [x] Defect region focus and bounded repair profile comparison with explicit acceptance.
-- [ ] Voxel/winding-field reconstruction and measured surface fidelity; complex source recovery remains unresolved.
+- [ ] Measured surface fidelity and broader complex source recovery; bounded voxel reconstruction is available below.
 
 - [x] Experimental bounded voxel/flood-fill reconstruction with explicit acceptance and raster-coverage checks.
 - [ ] Exact bidirectional surface-distance measurement, broader real-model acceptance, preserved thin features and cavities.
