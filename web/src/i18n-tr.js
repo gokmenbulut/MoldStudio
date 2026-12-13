@@ -525,5 +525,11 @@ export const tr = {
   "Box specification": "Kutu ölçü kodu",
   "Invalid reusable box dimensions.": "Geçersiz yeniden kullanılabilir kutu ölçüleri.",
   "Reusable box requires a rectangular box and closed master.": "Yeniden kullanılabilir kutu için dikdörtgen kutu ve kapalı model gerekir.",
-  "Master and required clearances do not fit the reusable box.": "Model ve gerekli boşluklar yeniden kullanılabilir kutuya sığmıyor."
+  "Master and required clearances do not fit the reusable box.": "Model ve gerekli boşluklar yeniden kullanılabilir kutuya sığmıyor.",
+  "Measure distance": "Mesafe ölç",
+  "Clear measurement": "Ölçümü temizle",
+  "Select the first visible surface point.": "İlk görünür yüzey noktasını seçin.",
+  "Select the second visible surface point.": "İkinci görünür yüzey noktasını seçin.",
+  "No visible surface selected. Try another point.": "Görünür yüzey seçilmedi. Başka bir nokta deneyin.",
+  "Measure visible surfaces in assembled view. Disable section and separation, reset preview offsets, and confirm units.": "Montaj görünümünde görünür yüzeyleri ölçün. Kesiti ve parçaların ayrılmasını kapatın, önizleme hareketlerini sıfırlayın ve birimi doğrulayın."
 };
