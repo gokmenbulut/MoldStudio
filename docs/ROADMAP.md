@@ -30,6 +30,8 @@ The [adapted silicone box system](MOLD-SYSTEM-DESIGN.md) remains the engineering
 - [ ] Scale true 3D adapted geometry to dense models; integrated base closure, seals, vents and physical acceptance.
 - [x] Rectangular, round and convex casting boxes.
 - [x] Experimental open-face and split negatives, pins, pour and optional vent.
+- [x] Bounded automatic high-point vent placement in split direct negatives.
+- [ ] Trapped-air analysis and vent planning for final flexible silicone molds.
 - [x] Experimental supported direct negative for a single open-mouth vessel.
 - [ ] Two-stage flexible silicone tooling and physical core fixture validation.
 - [ ] Removable casting boxes and locking features.
