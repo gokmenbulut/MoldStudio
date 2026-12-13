@@ -24,7 +24,7 @@ self.onmessage=async({data})=>{
       finally{for(const x of owned.reverse())x.delete();}
     }
     else if(action==='defects'){result=defectEdges(raw);}
-    else if(action==='releaseAnalysis'){if(!inspect(raw).closed)throw Error('Release screening requires a consistently oriented closed master.');result=releaseAnalysis(raw,input);}
+    else if(action==='releaseAnalysis'){if(raw.length/9>200000)throw Error('Release analysis requires at most 200,000 triangles; optimize a copy.');if(!inspect(raw).closed)throw Error('Release screening requires a consistently oriented closed master.');result=releaseAnalysis(raw,input);}
     else if(action==='inspect'){result={report:inspect(raw)};}
     else if(action==='repair'){result=repairCandidate(raw,input,await getKernel());}
     else if(action==='optimizeSolid'){result=optimizeSolid(await getKernel(),raw,input);}
