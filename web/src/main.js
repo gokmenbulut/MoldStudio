@@ -15,6 +15,7 @@ import {workflowGuidance} from './workflow.js';
 import {partingPlan,projectedRange} from './silicone-parting.js';
 import {designHistory} from './design-history.js';
 import {planeDragOffset} from './parting-drag.js';
+import {pointDistance,isMeasurementClick,measurementAllowed} from './measurement.js';
 import {sectionPlane} from './section.js';
 import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
 import {installLocalization} from './i18n.js';
@@ -51,10 +52,70 @@ const partingOverlay=new THREE.Group();scene.add(partingOverlay);
 let partingContext=null,partingDrag=null,partingGizmo=false;
 const offsets=new WeakMap();let moveObject=null;
 const moveFields=['moveX','moveY','moveZ'];
+let measuring=false,measureDown=null,measurePoints=[],measureOverlay=null;
+const measureRay=new THREE.Raycaster();
+function canMeasure(){
+ return measurementAllowed({loaded:!!master&&[master,...molds].some(m=>m?.visible),confirmed:unitConfirmed(),busy,section:$('sectionEnabled').checked,separated:$('explode').checked,moved:[master,...molds].some(m=>m&&offsetOf(m).lengthSq()>1e-12),candidate:!!voxelPreview});
+}
+function clearMeasurement(){
+ measureDown=null;measurePoints=[];
+ if(measureOverlay){for(const obj of measureOverlay.children){obj.geometry.dispose();obj.material.dispose();}scene.remove(measureOverlay);measureOverlay=null;}
+ $('measureClear').disabled=true;
+ $('measureInfo').textContent=measuring?'Select the first visible surface point.':'';
+ invalidate();
+}
+function syncMeasurement(reset=false){
+ const allowed=canMeasure();
+ if(!allowed&&measuring){measuring=false;reset=true;}
+ if(reset)clearMeasurement();
+ $('measureToggle').disabled=!allowed;
+ $('measureToggle').setAttribute('aria-pressed',String(measuring));
+ $('measureInfo').hidden=!measuring;
+ viewport.classList.toggle('measuring',measuring);
+}
+function drawMeasurement(){
+ if(measureOverlay){for(const obj of measureOverlay.children){obj.geometry.dispose();obj.material.dispose();}scene.remove(measureOverlay);}
+ const g=new THREE.Group(),points=measurePoints.map(a=>a.point),geometry=()=>new THREE.BufferGeometry().setFromPoints(points);
+ const markers=new THREE.Points(geometry(),new THREE.PointsMaterial({color:0xb22c56,size:9,sizeAttenuation:false,depthTest:false,depthWrite:false}));markers.renderOrder=10;g.add(markers);
+ if(points.length===2){const line=new THREE.Line(geometry(),new THREE.LineBasicMaterial({color:0xb22c56,depthTest:false,depthWrite:false}));line.renderOrder=9;g.add(line);}
+ scene.add(g);measureOverlay=g;$('measureClear').disabled=false;
+ const coord=p=>p.toArray().map(v=>v.toFixed(2)).join(', ');
+ const label=a=>a.name+' ('+coord(a.point)+') mm';
+ if(points.length===1)$('measureInfo').textContent='A: '+label(measurePoints[0])+'\nSelect the second visible surface point.';
+ else{
+   const r=pointDistance(...points.map(p=>p.toArray()));
+   $('measureInfo').textContent='Distance: '+r.distanceMm.toFixed(2)+' mm · ΔX '+r.deltaMm[0].toFixed(2)+' · ΔY '+r.deltaMm[1].toFixed(2)+' · ΔZ '+r.deltaMm[2].toFixed(2)+' mm\nA: '+label(measurePoints[0])+'\nB: '+label(measurePoints[1]);
+ }
+ invalidate();
+}
+$('measureToggle').addEventListener('click',()=>{
+ if(!canMeasure())return;
+ measuring=!measuring;
+ if(measuring){$('moveEnabled').checked=false;$('dragParting').checked=false;}
+ clearMeasurement();syncMeasurement();syncMove();
+});
+$('measureClear').addEventListener('click',clearMeasurement);
+renderer.domElement.addEventListener('pointerdown',e=>{measureDown=measuring&&e.button===0&&e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;});
+renderer.domElement.addEventListener('pointercancel',()=>{measureDown=null;});
+renderer.domElement.addEventListener('pointerup',e=>{
+ const start=measureDown;measureDown=null;
+ if(!measuring||!canMeasure()||!isMeasurementClick(start,{id:e.pointerId,x:e.clientX,y:e.clientY}))return;
+ const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ camera.updateMatrixWorld(true);
+ const objects=[master,...molds].filter(m=>m?.visible);
+ for(const m of objects)m.updateMatrixWorld(true);
+ measureRay.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);
+ const hit=measureRay.intersectObjects(objects,false)[0];
+ if(!hit){$('measureInfo').textContent='No visible surface selected. Try another point.';return;}
+ if(measurePoints.length===2)clearMeasurement();
+ measurePoints.push({point:hit.point.clone(),name:hit.object===master?'Master':generated.parts[molds.indexOf(hit.object)].name});
+ drawMeasurement();
+});
 const offsetOf=m=>offsets.get(m)||new THREE.Vector3();
 const selectedMove=()=>$('moveTarget').value==='master'?master:molds[Number($('moveTarget').value)];
 function syncMove(){
  if(partingDrag||mover.dragging)return;
+ if(measuring&&($('moveEnabled').checked||$('dragParting').checked)){measuring=false;syncMeasurement(true);}
  const count=partingContext?.plan.cuts.length||0;
  const select=$('dragPlane');for(const opt of select.options){opt.disabled=Number(opt.value)>=count;opt.hidden=opt.disabled;}
  if(Number(select.value)>=count||select.value==='')select.value='0';
@@ -178,7 +239,7 @@ function navigateDesignHistory(redo){
  finally{restoringHistory=false;lock(false);}
 }
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
-function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('brandBuild').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('brandCompare').disabled=on||!pendingVoxel?.report.branding;$('brandApply').disabled=on||!pendingVoxel?.report.branding;$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('analyzeRelease').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('clearRelease').disabled=on;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('optimizeBuild').disabled=on||!raw||!quality?.closed||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();syncDesignHistory();}
+function lock(on){busy=on;syncMeasurement(on);$('generate').disabled=on||!raw||!unitConfirmed();$('brandBuild').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('brandCompare').disabled=on||!pendingVoxel?.report.branding;$('brandApply').disabled=on||!pendingVoxel?.report.branding;$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('analyzeRelease').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('clearRelease').disabled=on;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('optimizeBuild').disabled=on||!raw||!quality?.closed||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();syncDesignHistory();}
 function clearVoxel(){$('brandInfo').textContent='';$('brandCompare').hidden=true;$('brandApply').hidden=true;$('brandCompare').textContent='Preview marked model';pendingVoxel=null;remove(voxelPreview);voxelPreview=null;$('voxelInfo').textContent='';$('voxelApply').hidden=true;$('voxelCompare').hidden=true;$('voxelCompare').textContent='Toggle candidate preview';$('voxelApply').textContent='Apply voxel candidate';if(master)master.visible=$('showMaster').checked;for(const line of defectOverlay)line.visible=$('showMaster').checked;}
 function clearSuggestion(){clearVoxel();pendingRepair=null;$('suggestionInfo').textContent='';$('applySuggestion').hidden=true;$('applySuggestion').disabled=true;}
 function clearDefects(){defectRegions=[];$('defectRegions').hidden=true;$('defectRegion').replaceChildren();$('regionInfo').textContent='';for(const line of defectOverlay)remove(line);defectOverlay=[];$('defectInfo').textContent='';$('showDefects').textContent='Show mesh defects';}
@@ -225,7 +286,7 @@ function updatePartingPreview(){
  syncMove();
 }
 function updateSection(){
-  invalidate();
+  syncMeasurement(true);invalidate();
   const meshes=[master,voxelPreview,...molds].filter(Boolean),active=meshes.filter(m=>m.visible);
   const enabled=$('sectionEnabled').checked&&active.length>0;
   if(enabled){
