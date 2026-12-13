@@ -406,5 +406,15 @@ export const tr = {
   "Confirmed units are remembered for identical model files in this browser.": "Doğrulanan birimler aynı model dosyaları için bu tarayıcıda hatırlanır.",
   "Reading OBJ…": "OBJ okunuyor…",
   "Choose an STL or OBJ file.": "STL veya OBJ dosyası seçin.",
-  "Model exceeds 100 MB.": "Model 100 MB sınırını aşıyor."
+  "Model exceeds 100 MB.": "Model 100 MB sınırını aşıyor.",
+  "Integral silhouette tray · experimental": "Tek parça siluet tepsisi · deneysel",
+  "Tray / soap / flat decoration": "Tepsi / sabun / düz dekorasyon",
+  "One-piece silhouette container with integral floor for a flat-seated master.": "Düz tabanlı model için bütünleşik tabanlı tek parça siluet kabı.",
+  "Integral open-top silhouette tray for flat-seated masters. No separate base or split seam. Secure and seal the master to the base.": "Düz tabanlı modeller için tek parça açık siluet tepsisi. Ayrı taban veya birleşim yoktur. Modeli tabana sabitleyin ve sızdırmazlığını sağlayın.",
+  "Closed flat-seated master only. Bottom gap is zero. Secure and seal the master against the integral floor.": "Yalnızca kapalı, düz tabanlı model. Alt boşluk sıfırdır. Modeli bütünleşik tabana sabitleyin ve sızdırmazlığını sağlayın.",
+  "Tray requires a closed master with a flat seating face.": "Tepsi için düz oturma yüzeyli kapalı model gerekir.",
+  "Tray requires a flat seating face at Z=0. Secure and seal the master to prevent silicone underflow; release is not guaranteed.": "Tepsi için Z=0 düz oturma yüzeyi gerekir. Silikonun alta sızmasını önlemek için modeli sabitleyin ve sızdırmazlığını sağlayın; çıkarma garanti edilmez.",
+  "Follows XY outline, not the full 3D surface.": "Tam 3D yüzeyi değil XY dış hattını izler.",
+  "Flat seating area": "Düz oturma alanı",
+  "Seating footprint": "Oturma alanı oranı"
 };
