@@ -538,3 +538,15 @@ test('automatic vent controls replace manual settings only in split mode',async(
  await page.locator('#autoVents').uncheck();await expect(page.locator('#ventX')).toBeVisible();await expect(page.locator('#exports')).toBeEmpty();
  await page.locator('#mode').selectOption('morph');await expect(page.locator('#autoVentPanel')).toBeHidden();
 });
+
+test('direction screening compares pull directions without changing generated exports',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ const count=await page.locator('#exports button').count();expect(count).toBeGreaterThan(0);
+ await page.locator('#releasePanel summary').click();await page.locator('#analyzeRelease').click();
+ await expect(page.locator('#releaseInfo')).toContainText('Occluded forward samples: 0 / 2',{timeout:30000});
+ await page.locator('#releaseDirection').selectOption('-X');await expect(page.locator('#releaseInfo')).toBeEmpty();
+ await page.locator('#analyzeRelease').click();await expect(page.locator('#releaseInfo')).toContainText('-X');
+ await page.locator('#releaseDraft').fill('5');await page.locator('#releaseDraft').blur();await expect(page.locator('#releaseInfo')).toBeEmpty();
+ await expect(page.locator('#exports button')).toHaveCount(count);
+});
