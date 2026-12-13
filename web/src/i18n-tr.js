@@ -545,5 +545,13 @@ export const tr = {
   "Support fit allowance": "Destek oturma boşluğu",
   "Support bands": "Destek katmanları",
   "Support band spacing": "Destek katman aralığı",
-  "Invalid mother mold settings.": "Geçersiz destek kabuğu ayarları."
+  "Invalid mother mold settings.": "Geçersiz destek kabuğu ayarları.",
+  "Add custom seam bolt fixtures": "Özel birleşim cıvata aparatları ekle",
+  "Bolt pairs per seam": "Birleşim başına cıvata bağlantısı",
+  "Ear thickness per half (mm)": "Yarım parça kulak kalınlığı (mm)",
+  "External bolts, washers and nuts are not included. Fixture strength and preload are not verified.": "Harici cıvata, pul ve somun dahil değildir. Aparat dayanımı ve sıkma ön yükü doğrulanmamıştır.",
+  "Seam bolt connections": "Birleşim cıvata bağlantıları",
+  "Fixture bolt hole": "Aparat cıvata deliği",
+  "Fixture grip length": "Aparat sıkma uzunluğu",
+  "Invalid support fixture settings.": "Geçersiz destek aparatı ayarları."
 };
