@@ -1,0 +1,14 @@
+& {
+    $ErrorActionPreference = "Stop"
+
+    Set-Location "C:\Users\NGWUser\source\github\MoldStudio"
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass `
+        -File .\scripts\Update-Publish.ps1
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Publish FAIL. Deploy etmeyin."
+    }
+
+    explorer.exe "$PWD\publish"
+}
