@@ -212,3 +212,8 @@ Confirm units, enable Section view, hide all but the part you want to inspect, a
 ### Screen material thickness
 
 Confirm units and show only one closed model or generated part. Disable section, separated parts, preview movement and candidate comparison. Choose a thickness axis, thin threshold in mm and sampling resolution, then Screen material thickness. The report lists sampled minimum, median and maximum material chords; red segments show intervals below the threshold. Compare axes and increase sampling density where needed. Empty and ambiguous rays are counted separately. The tool does not guarantee that all thin regions are detected, nor does it calculate the shortest local thickness. Changes invalidate the overlay; no STL is modified.
+
+
+### Inspect part fit and clearance
+
+Generate a mold, open Part fit and clearance, choose two different components and set a clearance threshold. The report displays solid intersection volume and a lower/upper bound on the minimum surface distance. A lower bound at least the threshold establishes separation; a sampled upper bound below it shows a near point; other cases are unresolved. Positive solid overlap is reported independently. Turn off section, separate parts and preview movement before analysis. This tool does not guarantee physical fit, extractability, or complete minimum-clearance detection and does not change downloads.
