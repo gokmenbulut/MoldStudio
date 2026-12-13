@@ -90,3 +90,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [x] Explicit closed-solid optimization with symmetric volume and bounds checks; optional single-pour Morph rigid-tool-only workflow.
 - [x] Bidirectional sampled point-to-triangle surface deviation with bounded work and explicit optimization acceptance limit.
 - [ ] Certified/adaptive local surface fidelity, real-model multipart compatibility and broader geometry acceptance.
+
+- [x] Optional fixed-axis print-bed splitting and separate package for basic boxes/plain single-pour Morph tooling.
+- [ ] Automatic mating connectors, protected hardware-aware cuts, rotated placement and physical joint validation.
