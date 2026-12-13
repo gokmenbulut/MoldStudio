@@ -1,6 +1,7 @@
 import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import {inspect,settings,transform,toSolid,generateBox,negative,expandMesh,bounds,shrinkagePlan,checkShrinkageWorkflow} from './geometry.js';
+import {skinMold} from './skin-mold.js';
 import {ceramicMold} from './ceramic.js';
 import {motherMold} from './mother-mold.js';
 import {morphBox} from './morph.js';
@@ -57,6 +58,7 @@ self.onmessage=async({data})=>{
       else if(s.mode==='tray')result=trayBox(await getKernel(),raw,s);
       else if(s.mode==='profile')result=profileBox(await getKernel(),raw,s);
       else if(s.mode==='vessel')result=vesselTooling(await getKernel(),raw,s);
+      else if(s.mode==='skin')result=skinMold(await getKernel(),raw,s);
       else if(s.mode==='ceramic')result=ceramicMold(await getKernel(),raw,s);
       else if(s.mode==='mother')result=motherMold(await getKernel(),raw,s);
       else if(s.mode==='morph')result=morphBox(await getKernel(),raw,s);
