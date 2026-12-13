@@ -1,4 +1,5 @@
 import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
+import {vesselSupports} from './vessel-support.js';
 import {adaptiveFiller} from './adaptive-filler.js';
 import {scanCavity} from './cavity.js';
 import {vesselSeam} from './vessel-seam.js';
@@ -13,6 +14,7 @@ export function vesselTooling(w,raw,input){
  const master=transform(raw,{...s,mode:'open'});
  for(let i=2;i<master.length;i+=3)master[i]+=s.bottom;
  const q=inspect(master),b=bounds(master),h=b.hi[2];
+ if(s.vesselSupports&&(!q.closed||q.triangles>100000))throw Error('Master supports require a closed master with at most 100,000 triangles.');
  if(s.fillerAdaptive&&(!q.closed||q.triangles>100000))throw Error('Adaptive filler requires a closed master with at most 100,000 triangles.');
  if(s.fillerAdaptive&&s.fillerRadius!==0)throw Error('Adaptive filler requires automatic radius (0).');
  const f=scanCavity(master,{x:s.fillerX,y:s.fillerY,gap:s.fillerGap,radius:s.fillerRadius,depth:s.fillerDepth});
@@ -83,8 +85,13 @@ export function vesselTooling(w,raw,input){
      base=one(own(base.subtract(groove)),'Grooved base');
      gasket={width,depth,centerline:[2*(ox-s.wall/2),2*(oy-s.wall/2)],note:'Provide compatible compressible gasket or sealant separately; no leak guarantee.'};
    }
+   const supportMaster=s.vesselSupports?(adaptiveMaster||own(toSolid(w,master))):null;
+   if(supportMaster)one(supportMaster,'Supported master');
+   const supports=supportMaster?vesselSupports({w,s,master,m:supportMaster,base,domain,b,own}):null;
+   if(supports)base=supports.base;
    const displacement=own(bridge.intersect(domain)),displacementMl=displacement.volume()/1000;
-   if(hit(bridge,left)>tol||hit(bridge,right)>tol||hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol||hit(base,left)>tol||hit(base,right)>tol||hit(base,domain)>tol)throw Error('Vessel tooling assembly overlaps.');
+   if(supports&&hit(base,bridge)>tol)throw Error('Master supports overlap the filler bridge.');
+   if(hit(bridge,left)>tol||hit(bridge,right)>tol||hit(left,right)>tol||hit(left,domain)>tol||hit(right,domain)>tol||hit(base,left)>tol||hit(base,right)>tol||(!supports&&hit(base,domain)>tol))throw Error('Vessel tooling assembly overlaps.');
    const extract=(name,solid,role='tool')=>{
      const positions=expandMesh(solid.getMesh());
      if(!inspect(positions).closed)throw Error(name+' failed closed-mesh export validation.');
@@ -93,10 +100,10 @@ export function vesselTooling(w,raw,input){
    const output=[extract('vessel-shell-left',left),extract('vessel-shell-right',right),extract('vessel-base',base),extract('vessel-filler-bridge',bridge)];
    let siliconeMl=null,masterMl=null,referenceStatus='Not available: source is not a validated solid.';
    if(q.closed){
-     let m=adaptiveMaster;try{if(!m)m=own(toSolid(w,master));}catch(e){referenceStatus='Solid kernel rejected master.';}
+     let m=adaptiveMaster||supportMaster;try{if(!m)m=own(toSolid(w,master));}catch(e){referenceStatus='Solid kernel rejected master.';}
      if(m){
        if(hit(bridge,m)>tol||own(m.subtract(domain)).volume()>Math.max(tol,m.volume()*1e-7))throw Error('Filler overlaps master or master is outside fill domain.');
-       const silicone=own(own(domain.subtract(m)).subtract(displacement)),parts=silicone.decompose().map(own).filter(p=>p.volume()>1e-6);
+       const available=own(own(domain.subtract(m)).subtract(displacement)),silicone=supports?own(available.subtract(supports.displacement)):available,parts=silicone.decompose().map(own).filter(p=>p.volume()>1e-6);
        // The flat mouth rim must split the inner and outer silicone regions.
        // Do not invent a two-part reference when the mouth is irregular.
        const exterior=parts.filter(p=>{const box=p.boundingBox();return Math.abs(box.min[0]+ix)<1e-4&&Math.abs(box.max[0]-ix)<1e-4&&Math.abs(box.min[1]+iy)<1e-4&&Math.abs(box.max[1]-iy)<1e-4;});
@@ -111,7 +118,13 @@ export function vesselTooling(w,raw,input){
      const exact=own(toSolid(w,output[3].positions));
      if(hit(exact,adaptiveMaster)>tol||own(exact.subtract(bridge)).volume()+own(bridge.subtract(exact)).volume()>Math.max(tol,bridge.volume()*1e-6))throw Error('Adaptive bridge failed serialized solid validation.');
    }
+   if(supports){
+     if(siliconeMl===null)throw Error('Master supports require two validated silicone regions. Check flat rim and orientation.');
+     const exact=own(toSolid(w,output[2].positions));
+     if(hit(exact,supportMaster)>tol||own(exact.subtract(base)).volume()+own(base.subtract(exact)).volume()>Math.max(tol,base.volume()*1e-6))throw Error('Supported base failed serialized solid validation.');
+     for(const p of output.filter(p=>p.name!=='vessel-base'))if(hit(exact,own(toSolid(w,p.positions)))>tol)throw Error('Supported base overlaps another exported part.');
+   }
    const bb=base.boundingBox();
-   return {master,parts:output,report:{type:'Vessel silicone filler tooling (experimental)',model:q,dimensions:[bb.max[0]-bb.min[0],bb.max[1]-bb.min[1],bridgeTop+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl:masterMl,vessel:{...f,adaptive:adaptive?.metadata||null,displacementMl,fillHeightMm:h,grossCapacityMl:domain.volume()/1000,referenceStatus,bridgeGap:s.bridgeGap,pinRadius:s.pinRadius,pinClearance:s.pinFit,baseGap:s.bottom,fasteners,gasket,seamFasteners:seam.fasteners,seamGrooves:seam.grooves},warning:'Experimental two-region silicone mold-making fixture, not a finished production mold. Fill inside and outside separately to the mouth rim, NOT above it. Keep the raised master securely fixed using separately designed supports; seal and clamp the base and split walls. '+(fasteners.length?'Four matching base bolt holes are provided; supply suitable bolts, washers and nuts. ':'')+(gasket?'A continuous base gasket groove is provided; supply compatible seal material separately. ':'')+(seam.fasteners.length?'Four transverse seam bolt holes join the wall halves; use matching external hardware. ':'')+(seam.grooves.length?'Two vertical seam grooves accept external gasket material; independently seal the junctions with the base and test leakage. ':'')+ (adaptive?' Stepped nested filler profiles are checked against the master with clearance guards; physical removal and cured silicone deformation remain unverified. ':' Filler is intended for straight upward removal and leaves a cylindrical recess in the inner silicone. ')+'A separately validated alignment/support strategy is required for subsequent product casting. '+(q.closed?'Solid checks performed if accepted by kernel. ':'Open STL: clearance is against observed triangles only; missing surfaces may hide collisions. No net silicone estimate. ')+referenceStatus+' Check actual cavity, print tolerances, physical extraction, sealing and material suitability.'}};
+   return {master,parts:output,report:{type:'Vessel silicone filler tooling (experimental)',model:q,dimensions:[bb.max[0]-bb.min[0],bb.max[1]-bb.min[1],bridgeTop+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl:masterMl,vessel:{...f,adaptive:adaptive?.metadata||null,supports:supports?.metadata||null,displacementMl,fillHeightMm:h,grossCapacityMl:domain.volume()/1000,referenceStatus,bridgeGap:s.bridgeGap,pinRadius:s.pinRadius,pinClearance:s.pinFit,baseGap:s.bottom,fasteners,gasket,seamFasteners:seam.fasteners,seamGrooves:seam.grooves},warning:'Experimental two-region silicone mold-making fixture, not a finished production mold. Fill inside and outside separately to the mouth rim, NOT above it. Keep the raised master securely fixed; seal and clamp the base and split walls. '+(supports?'Four integral support posts are provided; they leave openings in the outer silicone and do not resist buoyancy. Use separate anti-lift restraint and plan how to seal openings for later casting. ':'Supply separately designed supports. ')+''+(fasteners.length?'Four matching base bolt holes are provided; supply suitable bolts, washers and nuts. ':'')+(gasket?'A continuous base gasket groove is provided; supply compatible seal material separately. ':'')+(seam.fasteners.length?'Four transverse seam bolt holes join the wall halves; use matching external hardware. ':'')+(seam.grooves.length?'Two vertical seam grooves accept external gasket material; independently seal the junctions with the base and test leakage. ':'')+ (adaptive?' Stepped nested filler profiles are checked against the master with clearance guards; physical removal and cured silicone deformation remain unverified. ':' Filler is intended for straight upward removal and leaves a cylindrical recess in the inner silicone. ')+'A separately validated alignment/support strategy is required for subsequent product casting. '+(q.closed?'Solid checks performed if accepted by kernel. ':'Open STL: clearance is against observed triangles only; missing surfaces may hide collisions. No net silicone estimate. ')+referenceStatus+' Check actual cavity, print tolerances, physical extraction, sealing and material suitability.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }
