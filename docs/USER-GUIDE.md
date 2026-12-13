@@ -207,3 +207,8 @@ Choose Thin silicone skin for a flat-based closed master. The current 3D offset 
 ### Calculate section contours
 
 Confirm units, enable Section view, hide all but the part you want to inspect, and reset preview offsets. Choose an axis and plane position, then Calculate section contour. The pink overlay shows the intersected triangle edges; closed oriented loops report net section area, total perimeter including holes, and loop count. If the plane passes through a mesh vertex or the contour is open/inconsistent, the area is withheld; move the plane slightly or check mesh health. Changing the view plane or visible geometry clears the result. This is inspection only; it neither cuts the STL nor certifies wall thickness or physical fit.
+
+
+### Screen material thickness
+
+Confirm units and show only one closed model or generated part. Disable section, separated parts, preview movement and candidate comparison. Choose a thickness axis, thin threshold in mm and sampling resolution, then Screen material thickness. The report lists sampled minimum, median and maximum material chords; red segments show intervals below the threshold. Compare axes and increase sampling density where needed. Empty and ambiguous rays are counted separately. The tool does not guarantee that all thin regions are detected, nor does it calculate the shortest local thickness. Changes invalidate the overlay; no STL is modified.
