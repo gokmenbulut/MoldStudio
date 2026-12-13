@@ -119,3 +119,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Optional tapered pour inlet for split direct negatives with outlet/depth settings and vent spacing checks.
 - [ ] Arbitrary angled/multiple fill paths, flexible silicone channel tools and physical flow validation.
+
+- [x] Actual parametric external mounting-tab edit on separate rigid bases and review-before-export gate.
+- [ ] General selectable component editing, direct geometry handles, multiple independent edits and physical validation.
