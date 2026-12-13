@@ -53,3 +53,12 @@ test('automatic vents cut separate valid gates and retain closed negative halves
  assert.throws(()=>negative(w,p,{mode:'split',autoVents:true,top:0}),/top cover/);
  assert.throws(()=>settings({autoVentCount:5}),/automatic vent settings/);
 });
+
+test('packed topology counters preserve defects and signed volume',()=>{
+ const p=box(),q=inspect(p);assert.equal(q.closed,true);assert.equal(q.volumeMl,24);
+ const open=inspect(p.slice(0,-9));assert.equal(open.boundary,3);assert.equal(open.closed,false);
+ const flipped=p.slice();for(let i=0;i<3;i++){const t=flipped[i+3];flipped[i+3]=flipped[i+6];flipped[i+6]=t;}
+ assert.equal(inspect(flipped).winding,3);assert.equal(inspect(flipped).closed,false);
+ const duplicate=new Float32Array([...p,...p.slice(0,9)]);assert.equal(inspect(duplicate).nonmanifold,3);
+ const degenerate=new Float32Array([...p,0,0,0,0,0,0,0,0,0]);assert.equal(inspect(degenerate).degenerate,1);
+});
