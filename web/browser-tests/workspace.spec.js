@@ -683,3 +683,14 @@ test('optional tapered funnel controls and report are limited to split negatives
  await page.locator('#pourShape').selectOption('straight');await expect(page.locator('#exports')).toBeEmpty();
  await page.locator('#mode').selectOption('box');await expect(page.locator('#pourShapePanel')).toBeHidden();
 });
+
+test('edited base requires fresh design confirmation before exports',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('profile');await page.locator('#baseEditPanel summary').click();await page.locator('#baseTabEnabled').check();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Edited base tab');await expect(page.locator('#editReview')).toBeVisible();await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#reviewBase').click();await expect(page.locator('#partSelect')).toHaveValue('2');
+ await page.locator('#confirmEdit').click();await expect(page.getByRole('button',{name:'Download profile-base.stl',exact:true})).toBeVisible();
+ await page.locator('#baseTabLength').fill('20');await page.locator('#baseTabLength').blur();await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#generate').click();await expect(page.locator('#editReview')).toBeVisible({timeout:30000});await expect(page.locator('#exports')).toBeEmpty();
+});
