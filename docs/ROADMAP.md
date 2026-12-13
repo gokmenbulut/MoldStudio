@@ -129,3 +129,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental identical-master rectangular grid, per-product material estimate and layout export.
 - [ ] Mixed master imports, optimized packing, independent cavities and physical multi-cavity validation.
+
+- [x] Reusable fixed-size rectangular box with compatible master fit and fill-depth report.
+- [ ] Modular removable walls, interchangeable inserts, reusable tooling inventory and physical reuse acceptance.
