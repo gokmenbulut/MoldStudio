@@ -10,6 +10,7 @@ import {purposes,guideStage} from './quick-guide.js';
 import {zipParts,assemblyEntries} from './assembly-zip.js';
 import {workflowGuidance} from './workflow.js';
 import {partingPlan,projectedRange} from './silicone-parting.js';
+import {planeDragOffset} from './parting-drag.js';
 import {sectionPlane} from './section.js';
 import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
 import './style.css';
@@ -41,15 +42,32 @@ const mover=new TransformControls(camera,renderer.domElement),pivot=new THREE.Ob
 mover.setMode('translate');mover.setSpace('world');mover.setSize(.75);mover.setTranslationSnap(.5);
 scene.add(pivot,mover.getHelper());
 const partingOverlay=new THREE.Group();scene.add(partingOverlay);
+let partingContext=null,partingDrag=null,partingGizmo=false;
 const offsets=new WeakMap();let moveObject=null;
 const moveFields=['moveX','moveY','moveZ'];
 const offsetOf=m=>offsets.get(m)||new THREE.Vector3();
 const selectedMove=()=>$('moveTarget').value==='master'?master:molds[Number($('moveTarget').value)];
 function syncMove(){
- const obj=selectedMove(),enabled=$('moveEnabled').checked&&!busy&&!!obj?.visible;
+ if(partingDrag||mover.dragging)return;
+ const count=partingContext?.plan.cuts.length||0;
+ const select=$('dragPlane');for(const opt of select.options){opt.disabled=Number(opt.value)>=count;opt.hidden=opt.disabled;}
+ if(Number(select.value)>=count||select.value==='')select.value='0';
+ $('dragParting').disabled=busy||!count||!$('showParting').checked;
+ if(!count||!$('showParting').checked)$('dragParting').checked=false;
+ const selected=Number(select.value);
+ partingGizmo=!busy&&$('dragParting').checked&&!!partingOverlay.children[selected];
+ select.disabled=!partingGizmo;
+ const obj=selectedMove(),enabled=!partingGizmo&&$('moveEnabled').checked&&!busy&&!!obj?.visible;
  $('moveTarget').disabled=busy||!$('moveEnabled').checked;
  for(const id of moveFields)$(id).disabled=!enabled;
- $('resetMove').disabled=busy||!master;
+ $('resetMove').disabled=busy||!master||partingGizmo;
+ mover.setSpace(partingGizmo?'local':'world');mover.showX=true;mover.showY=!partingGizmo;mover.showZ=!partingGizmo;
+ if(partingGizmo){
+   moveObject=null;pivot.position.copy(partingOverlay.children[selected].position);
+   pivot.quaternion.setFromAxisAngle(new THREE.Vector3(0,0,1),partingContext.plan.angle*Math.PI/180);
+   mover.attach(pivot);invalidate();return;
+ }
+ pivot.quaternion.identity();
  if(!enabled){mover.detach();moveObject=null;controls.enabled=true;invalidate();return;}
  moveObject=obj;
  pivot.position.copy(obj.geometry.boundingBox.getCenter(new THREE.Vector3())).add(obj.position);
@@ -64,8 +82,34 @@ function resetMoveTargets(){
  syncMove();
 }
 mover.addEventListener('change',invalidate);
-mover.addEventListener('dragging-changed',e=>{controls.enabled=!e.value;invalidate();});
+mover.addEventListener('dragging-changed',e=>{
+ controls.enabled=!e.value;
+ if(e.value&&partingGizmo&&partingContext){
+   const index=Number($('dragPlane').value),mesh=partingOverlay.children[index];
+   if(mesh)partingDrag={index,mesh,context:partingContext,start:mesh.position.clone(),candidate:null};
+ }else if(!e.value&&partingDrag){
+   const d=partingDrag;partingDrag=null;
+   if(d.candidate&&d.candidate.shift!==d.context.settings['siliconePlane'+(d.index+1)+'Shift']){
+     $('siliconePlane'+(d.index+1)+'Shift').value=String(d.candidate.shift);
+     clearMolds();updatePartingPreview();message('Parting plane moved. Generate the mold again.');
+   }else{updatePartingPreview();}
+ }
+ invalidate();
+});
 mover.addEventListener('objectChange',()=>{
+ if(partingDrag){
+   const d=partingDrag,{plan,settings:s}=d.context,n=new THREE.Vector3(...plan.normal);
+   const coordinate=plan.cuts[d.index]+pivot.position.clone().sub(d.start).dot(n);
+   try{
+     d.candidate=planeDragOffset(plan,s,d.index,coordinate);
+     d.mesh.position.copy(d.start).addScaledVector(n,d.candidate.cut-plan.cuts[d.index]);
+     $('partingInfo').textContent='Plane '+(d.index+1)+': '+d.candidate.cut.toFixed(2)+' mm · release to apply.';
+   }catch(e){
+     // An invalid final position cancels this drag rather than silently committing a previous position.
+     d.candidate=null;d.mesh.position.copy(d.start);$('partingInfo').textContent=e.message+' Release to cancel.';
+   }
+   invalidate();return;
+ }
  if(!moveObject||busy)return;
  const target=pivot.position.clone().sub(moveObject.geometry.boundingBox.getCenter(new THREE.Vector3()));
  const delta=target.clone().sub(moveObject.position),v=offsetOf(moveObject).clone().add(delta);
@@ -74,7 +118,9 @@ mover.addEventListener('objectChange',()=>{
  if(moveObject===master)for(const line of defectOverlay)line.position.copy(target);
  moveFields.forEach((id,i)=>$(id).value=v.getComponent(i).toFixed(2));updateSection();
 });
-$('moveEnabled').addEventListener('change',syncMove);
+$('moveEnabled').addEventListener('change',()=>{if($('moveEnabled').checked)$('dragParting').checked=false;syncMove();});
+$('dragParting').addEventListener('change',()=>{if($('dragParting').checked)$('moveEnabled').checked=false;syncMove();});
+$('dragPlane').addEventListener('change',syncMove);
 $('moveTarget').addEventListener('change',syncMove);
 for(const id of moveFields)$(id).addEventListener('change',()=>{
  const obj=selectedMove(),v=moveFields.map(k=>Number($(k).value));
@@ -117,15 +163,17 @@ function resetPartSelector(){
   s.disabled=!molds.length;
 }
 function updatePartingPreview(){
- invalidate();
+ if(partingDrag)return;
+ partingContext=null;invalidate();
  for(const mesh of [...partingOverlay.children]){partingOverlay.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
  $('partingInfo').textContent='';
- if(!raw||!unitConfirmed()||$('mode').value!=='morph'||Number($('siliconeCount').value)<=1)return;
+ if(!raw||!unitConfirmed()||$('mode').value!=='morph'||Number($('siliconeCount').value)<=1){syncMove();return;}
  try{
    const s=values(),p=transform(raw,{...s,mode:'open'});for(let i=2;i<p.length;i+=3)p[i]+=s.bottom;
    const b=bounds(p),plan=partingPlan(b,s,p),[lo,hi]=projectedRange(b,plan.tangent),pad=2*(s.clearance+s.wall+3),w=hi-lo+2*pad,h=b.hi[2]+s.top+s.floor;
    $('partingInfo').textContent=plan.cuts.map((cut,i)=>'Plane '+(i+1)+': '+(s.siliconeAxis==='angle'?'N @ '+plan.angle.toFixed(1)+'°':s.siliconeAxis.toUpperCase())+' = '+cut.toFixed(2)+' mm').join(' · ');
-   if(!$('showParting').checked)return;
+   if(!$('showParting').checked){syncMove();return;}
+   partingContext={plan,settings:s};
    for(const [i,cut] of plan.cuts.entries()){
      const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:[0xedae48,0x538dbb,0x9d73c7][i],transparent:true,opacity:.23,side:THREE.DoubleSide,depthWrite:false}));
      const u=new THREE.Vector3(...plan.tangent),n=new THREE.Vector3(...plan.normal);
@@ -133,7 +181,8 @@ function updatePartingPreview(){
      mesh.position.copy(n.multiplyScalar(cut).addScaledVector(u,(lo+hi)/2));mesh.position.z=(b.hi[2]+s.top-s.floor)/2;
      partingOverlay.add(mesh);
    }
- }catch(e){$('partingInfo').textContent=e.message;}
+ }catch(e){partingContext=null;$('partingInfo').textContent=e.message;}
+ syncMove();
 }
 function updateSection(){
   invalidate();
