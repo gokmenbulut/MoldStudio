@@ -17,6 +17,14 @@ test('thin silicone skin exports three distinct tools and one reference with exa
  assert.ok(a.inletMl>0);assert.ok(a.savingsPercent>0);
  assert.ok(Math.abs(a.savingsPercent-(1-r.report.siliconeMl/a.rectangularBaselineMl)*100)<1e-8);
  assert.ok(a.kernelMaxReachMm>=3);
+ assert.ok([0,17,31].includes(a.kernelAzimuthDegrees));
+ assert.ok(a.partitionCheck.volumeErrorMm3<=a.partitionCheck.volumeLimitMm3);
+ assert.ok(a.partitionCheck.outsideMm3<=.01);
+ assert.equal(a.exportChecks.length,4);
+ for(const check of a.exportChecks){
+   assert.ok(check.volumeErrorMm3<=check.limitMm3);
+   assert.ok(check.symmetricDifferenceMm3<=check.limitMm3);
+ }
  const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
  try{for(let i=0;i<solids.length;i++){assert.equal(inspect(r.parts[i].positions).closed,true);for(const other of [...solids.slice(i+1),master]){const hit=solids[i].intersect(other);try{assert.ok(hit.volume()<.01);}finally{hit.delete();}}}}finally{[...solids,master].forEach(s=>s.delete());}
  const thick=skinMold(w,raw,{...opts,skinThickness:5});assert.ok(thick.report.siliconeMl>r.report.siliconeMl);
