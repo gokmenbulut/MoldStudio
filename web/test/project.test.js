@@ -132,3 +132,10 @@ test('mother mold settings persist with backward compatible defaults',()=>{
  delete f.settings.motherGap;delete f.settings.motherStep;
  const old=decodeProject(encodeProject(f).buffer);assert.equal(old.settings.motherGap,.5);assert.equal(old.settings.motherStep,4);
 });
+
+test('mother mold fixture parameters persist and old projects remain unmodified',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'mother',motherFixtures:true,fixtureCount:2,fixtureBolt:5,fixtureFit:.3,fixtureEar:8};
+ const r=decodeProject(encodeProject(f).buffer);
+ for(const k of ['motherFixtures','fixtureCount','fixtureBolt','fixtureFit','fixtureEar']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.motherFixtures,false);
+});
