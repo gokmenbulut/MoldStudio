@@ -585,5 +585,11 @@ export const tr = {
   "Offset kernel maximum reach": "Ofset çekirdeği azami erişimi",
   "Same-margin box estimate": "Aynı boşluklu kutu tahmini",
   "Silicone saving vs box": "Kutuya göre silikon tasarrufu",
-  "Invalid skin mold settings.": "Geçersiz ince kabuk ayarları."
+  "Invalid skin mold settings.": "Geçersiz ince kabuk ayarları.",
+  "Calculate section contour": "Kesit konturunu hesapla",
+  "Show exactly one visible part with confirmed units and section view enabled; reset preview offsets.": "Birimi doğrulayın, kesiti açın, yalnızca bir parçayı görünür bırakın ve önizleme hareketlerini sıfırlayın.",
+  "Section meets mesh vertices or degenerate edges. Move the plane slightly; area unavailable.": "Kesit ağ köşelerine veya bozuk kenarlara denk geliyor. Düzlemi biraz kaydırın; alan hesaplanamadı.",
+  "Section is empty or has open/inconsistent contours. Area unavailable.": "Kesit boş veya açık/tutarsız konturlar içeriyor. Alan hesaplanamadı.",
+  "Section contours require at most 200,000 triangles and a valid plane.": "Kesit konturu için en fazla 200.000 üçgen ve geçerli bir düzlem gerekir.",
+  "Section exceeds 50,000 contour segments.": "Kesit 50.000 kontur parçası sınırını aşıyor."
 };
