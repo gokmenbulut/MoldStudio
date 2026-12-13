@@ -14,7 +14,8 @@ The [adapted silicone box system](MOLD-SYSTEM-DESIGN.md) remains the engineering
 - [x] Color-coded mesh defect edge visualization.
 - [x] Reproducible production-inspired jar, lid, tray and ornament regression fixture suite.
 - [ ] Advanced repair, source-component isolation and actual customer STL regression fixtures.
-- [ ] Measurement tools and section contours.
+- [x] Two-point measurement and single-part physical section contours, area/perimeter and loop count.
+- [ ] Automatic thickness analysis and robust handling of vertex-coincident section planes.
 
 ## Mold geometry
 - [x] Experimental open-top height-following convex loft morph tooling for dense/open STL.
@@ -134,7 +135,7 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 - [ ] Modular removable walls, interchangeable inserts, reusable tooling inventory and physical reuse acceptance.
 
 - [x] Two-point 3D surface measurement in physical assembly coordinates.
-- [ ] Vertex/edge snapping, persistent annotations, section contours, automatic wall-thickness and minimum clearance analysis.
+- [ ] Vertex/edge snapping, persistent annotations, automatic wall-thickness and minimum clearance analysis.
 
 - [x] Experimental existing-silicone mother mold, split convex height-following support walls and base.
 - [ ] Exact concave support fit, independently oriented splits, clamp hardware, certified clearance and physical load/release acceptance.
