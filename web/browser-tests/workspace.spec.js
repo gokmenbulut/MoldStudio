@@ -721,3 +721,13 @@ test('logo marking is previewed before explicit apply and original can be restor
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
  await page.locator('#restore').click();await expect(page.locator('#sizeinfo')).toContainText('65.00 mm');await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('multi-cavity grid generation reports count and exports separate master layout',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#multiEnabled').check();await expect(page.locator('#multiFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Master copies');await expect(page.locator('#report')).toContainText('Silicone per product');
+ const d=page.waitForEvent('download');await page.getByRole('button',{name:'Download master layout STL',exact:true}).click();expect((await d).suggestedFilename()).toBe('master-layout.stl');
+ await page.locator('#multiEnabled').uncheck();await expect(page.locator('#exports')).toBeEmpty();await expect(page.locator('#multiFields')).toBeHidden();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});await expect(page.getByRole('button',{name:'Download master layout STL',exact:true})).toHaveCount(0);
+});
