@@ -139,7 +139,7 @@ export function vesselTooling(w,raw,input){
        const available=own(own(domain.subtract(m)).subtract(displacement)),silicone=supports?own(available.subtract(supports.displacement)):available,parts=silicone.decompose().map(own).filter(p=>p.volume()>1e-6);
        // The flat mouth rim must split the inner and outer silicone regions.
        // Do not invent a two-part reference when the mouth is irregular.
-       const exterior=parts.filter(p=>{const box=p.boundingBox();return Math.abs(box.min[0]+ix)<1e-4&&Math.abs(box.max[0]-ix)<1e-4&&Math.abs(box.min[1]+iy)<1e-4&&Math.abs(box.max[1]-iy)<1e-4;});
+       const exterior=parts.filter(p=>{const box=p.boundingBox(),db=domain.boundingBox();return [0,1].every(k=>Math.abs(box.min[k]-db.min[k])<1e-4&&Math.abs(box.max[k]-db.max[k])<1e-4);});
        if(parts.length===2&&exterior.length===1){
          output.push(extract('vessel-silicone-outer-reference',exterior[0],'reference'),extract('vessel-silicone-inner-reference',parts.find(p=>p!==exterior[0]),'reference'));
          siliconeMl=silicone.volume()/1000;masterMl=m.volume()/1000;referenceStatus='Two separate silicone regions, flat-rim assumption checked by solid decomposition.';

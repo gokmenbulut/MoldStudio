@@ -173,7 +173,7 @@ $('generate').onclick=async()=>{
    for(const m of models){current=m;const raw=worldPositions(m),r=await task('generate',raw,{allowOpen});results.push({...r,model:m});}
    for(const r of results){
      // Preview uses the exact same edited-world coordinates as the STL.
-     for(const p of r.parts.filter(p=>p.role!=='reference')){const obj=mesh(p.positions,0x78a9a0,.48),center=obj.geometry.boundingBox.getCenter(new THREE.Vector3());obj.geometry.translate(-center.x,-center.y,-center.z);obj.position.copy(center);obj.userData={model:r.model,part:p,home:center.clone()};scene.add(obj);preview.push(obj);}
+     for(const p of r.parts.filter(p=>p.role!=='reference')){const obj=mesh(p.positions.slice(),0x78a9a0,.48),center=obj.geometry.boundingBox.getCenter(new THREE.Vector3());obj.geometry.translate(-center.x,-center.y,-center.z);obj.position.copy(center);obj.userData={model:r.model,part:p,home:center.clone()};scene.add(obj);preview.push(obj);}
    }
    renderOutput();$('viewMold').disabled=false;view='mold';display='xray';if(!selected)select(models[0]);refreshView();renderParts();fit();status('generated');
  }catch(e){clearResults();status(e.cancelled?'cancelled':'moldError',e.cancelled?'':(current?current.name+': ':'')+e.message,!e.cancelled);}finally{setBusy(false);}
