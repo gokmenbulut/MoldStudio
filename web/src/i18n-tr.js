@@ -442,5 +442,15 @@ export const tr = {
   "Flat closed underside only. Posts leave openings in the silicone and do not prevent flotation. Provide separate anti-lift restraint and seal the openings before subsequent casting.": "Yalnızca kapalı, düz alt yüzey. Pimler silikonda açıklık bırakır ve yüzmeyi önlemez. Ayrı yukarı hareket engeli sağlayın ve sonraki dökümden önce açıklıkları kapatın.",
   "Master support posts": "Model destek pimleri",
   "Support height": "Destek yüksekliği",
-  "Support silicone displacement": "Desteklerin azalttığı silikon hacmi"
+  "Support silicone displacement": "Desteklerin azalttığı silikon hacmi",
+  "Pour inlet shape": "Döküm giriş şekli",
+  "Straight channel": "Düz kanal",
+  "Tapered funnel": "Konik huni",
+  "Funnel outlet radius (mm)": "Huni giriş yarıçapı (mm)",
+  "Funnel depth (mm)": "Huni derinliği (mm)",
+  "Two-part direct negative only. Funnel enlarges the top opening without changing the throat. Keep at least 0.5 mm of cover below the funnel; check casting flow physically.": "Yalnızca iki parçalı doğrudan negatif. Huni, dar kanalı değiştirmeden üst açıklığı büyütür. Huni altında en az 0,5 mm kapak kalınlığı bırakın; döküm akışını fiziksel olarak test edin.",
+  "Pour funnel opening": "Döküm hunisi açıklığı",
+  "Pour funnel depth": "Döküm hunisi derinliği",
+  "Invalid pour funnel settings.": "Geçersiz döküm hunisi ayarları.",
+  "Pour funnel requires an outlet larger than the throat and at least 0.5 mm of cover below the funnel.": "Huni girişinin dar kanaldan büyük olması ve altında en az 0,5 mm kapak kalınlığı kalması gerekir."
 };
