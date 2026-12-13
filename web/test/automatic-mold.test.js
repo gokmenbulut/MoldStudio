@@ -43,3 +43,17 @@ test('position edits are preserved in actual STL output, not preview only',()=>{
    for(let k=0;k<3;k++)assert.ok(Math.abs(q.lo[k]-p.lo[k]-shift[k])<.001);
  }
 });
+
+test('repair grid adapts to real-model scale and bounds raster cells',async()=>{
+ const {repairGrids}=await import('../src/automatic-repair.js');
+ for(const size of [[75,75,70],[75,75,9.96],[151.424,98.547,32.254]]){
+   const grids=repairGrids(size);assert.ok(grids.length);
+   for(const g of grids){assert.ok(size.reduce((n,x)=>n*(Math.ceil(x/g)+13),1)<=1500000);assert.ok(Math.min(...size)/g>=4);}
+ }
+ assert.deepEqual(repairGrids([10,10,.5]),[]);
+});
+test('automatic repair preserves original and chooses local cleanup for duplicate triangles',async()=>{
+ const {repairForMold}=await import('../src/automatic-repair.js');
+ const p=cube([40,40,40]),broken=concat(p,p.slice(0,9)),saved=broken.slice();
+ const r=repairForMold(w,broken);assert.equal(r.method,'local');assert.ok(r.report.selected.repair.kernelValidated);assert.ok(inspect(r.positions).closed);assert.deepEqual(broken,saved);
+});
