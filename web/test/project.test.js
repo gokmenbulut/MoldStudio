@@ -97,3 +97,10 @@ test('vessel support settings persist with backward compatible defaults',()=>{
  delete f.settings.vesselSupports;delete f.settings.supportRadius;
  const old=decodeProject(encodeProject(f).buffer);assert.equal(old.settings.vesselSupports,false);assert.equal(old.settings.supportRadius,3);
 });
+
+test('pour funnel settings persist and legacy projects retain straight channels',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'split',pourShape:'funnel',pourOutletRadius:7,pourFunnelDepth:4};
+ const r=decodeProject(encodeProject(f).buffer);assert.equal(r.settings.pourShape,'funnel');assert.equal(r.settings.pourOutletRadius,7);assert.equal(r.settings.pourFunnelDepth,4);
+ for(const k of ['pourShape','pourOutletRadius','pourFunnelDepth'])delete f.settings[k];
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.pourShape,'straight');
+});
