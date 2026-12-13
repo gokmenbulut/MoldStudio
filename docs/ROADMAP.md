@@ -110,3 +110,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 - [x] Experimental dedicated integral silhouette tray for flat-seated closed masters.
 - [ ] Tray draft/closure options, physical master seating and release acceptance.
 - [ ] Material-specific measured shrinkage calibration, directional shrinkage and physical dimensional validation.
+
+- [x] Experimental nested stepped cavity-adapted vessel filler with solid clearance guards.
+- [ ] Smooth shape-adapted inner filler, broader cavity acceptance and final silicone core alignment/physical extraction validation.
