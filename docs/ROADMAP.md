@@ -15,7 +15,8 @@ The [adapted silicone box system](MOLD-SYSTEM-DESIGN.md) remains the engineering
 - [x] Reproducible production-inspired jar, lid, tray and ornament regression fixture suite.
 - [ ] Advanced repair, source-component isolation and actual customer STL regression fixtures.
 - [x] Two-point measurement and single-part physical section contours, area/perimeter and loop count.
-- [ ] Automatic thickness analysis and robust handling of vertex-coincident section planes.
+- [x] Directional sampled material thickness screening, thin interval overlay and ambiguity counts.
+- [ ] Certified minimum wall thickness and robust handling of vertex-coincident section planes.
 
 ## Mold geometry
 - [x] Experimental open-top height-following convex loft morph tooling for dense/open STL.
