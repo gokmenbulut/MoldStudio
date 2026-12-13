@@ -87,3 +87,8 @@ For a single-pour Morph where the optional silicone reference is not needed, unc
 ### Morph continuous base gasket
 
 Open Base mounting & sealing, enable Add continuous base gasket groove, and start with 1 mm width and 0.6 mm depth. Use a sufficiently thick wall and base (e.g. 3 mm each). The groove follows the actual cavity footprint. If generation rejects the geometry, increase wall or floor thickness, reduce groove dimensions, or disable the groove. The generator does not include seal material. Fit a compatible compressible seal separately, seal vertical seams and junctions, and perform a leak test before pouring silicone. Groove geometry does not establish compression, preload or leak resistance.
+
+
+### Morph vertical seam gaskets
+
+Enable the continuous base gasket first, then Add two contour-following seam gasket grooves. The same width and depth apply to two channels along the negative-X wall's mating face. The report lists each channel's overlap with the base gasket mouth. Geometry that lacks sufficient mating material, continuous channels or base-mouth overlap is rejected. Increase wall thickness or reduce groove dimensions if necessary. Fit external seal material at both junctions; the grooves do not establish physical sealing or leak resistance. Test before casting.
