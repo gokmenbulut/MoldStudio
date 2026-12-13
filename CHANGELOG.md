@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add optional continuous Morph base gasket groove derived from the actual cavity section, with adjustable width/depth, sealing-land and floor-thickness checks, bore clearance, STL validation and project persistence. External seal and separate vertical seam sealing still required.
 - Add optional removable cross-pin keepers to Morph sliding clips, with geometric lift blocking, horizontal insertion/removal sweeps, exact exported STL assembly checks and separate printable keeper parts. Physical strength, retention and fit are unverified.
 - Add selected-plane 3D translation gizmo constrained to its normal, with rounded persisted offsets, invalid-release cancellation, and generated-export invalidation. Mutually exclusive with preview-object movement. Numeric and geometry validation remain authoritative.
 - Add a common custom vertical parting angle (0 to less than 180 degrees) using projected master coordinates, with matching divider/key orientation, preview, report and project persistence. Independent tilt and direct dragging remain future work.
