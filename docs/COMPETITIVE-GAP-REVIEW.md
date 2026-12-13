@@ -42,3 +42,5 @@ All priorities remain subject to owner approval and documented acceptance. No fi
 Reusable tooling update: fixed-size rectangular box with deterministic dimension specification and compatible single/grid masters is implemented; modular walls, inserts and physical reuse remain outstanding.
 
 Inspection update: physical two-point surface distance and signed XYZ deltas implemented; snapping, section contours and certified thickness/clearance remain outstanding.
+
+Mother mold update: independent existing-cured-silicone support workflow with two convex height-following rigid halves and separate base implemented experimentally. Exact concave fit, hardware, physical load and release acceptance remain outstanding.
