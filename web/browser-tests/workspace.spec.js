@@ -18,7 +18,10 @@ test('only STL import, editing and automatic generation in the default interface
 });
 test('multiple imported STLs independently move rotate resize and regenerate',async({page})=>{
  await open(page);await page.locator('#file').setInputFiles([file('flat.stl',[60,50,8]),file('second.stl',[20,20,30])]);
- await expect(page.locator('#models button')).toHaveCount(2);await page.locator('#models button').first().click();
+ await expect(page.locator('#models button')).toHaveCount(2);
+ await expect(page.locator('#models button').first()).toBeEnabled();
+ const list=await page.locator('#models').boundingBox(),first=await page.locator('#models button').first().boundingBox();expect(list.height).toBeGreaterThanOrEqual(first.height);
+ await page.locator('#models button').first().click();
  await page.locator('#move').click();await page.locator('#valueX').fill('25');await page.locator('#valueX').blur();await expect(page.locator('#valueX')).toHaveValue('25');
  await page.locator('#resize').click();await page.locator('#valueX').fill('150');await page.locator('#valueX').blur();await expect(page.locator('#modelinfo')).toContainText('90.0 × 50.0 × 8.0');
  await page.locator('#rotate').click();await page.locator('#valueY').fill('90');await page.locator('#valueY').blur();await expect(page.locator('#modelinfo')).toContainText('8.0 × 50.0 × 90.0');
