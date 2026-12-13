@@ -520,3 +520,12 @@ test('Morph base gasket settings appear and invalidate old exports',async({page}
  await page.locator('#morphGasketWidth').fill('1.2');await page.locator('#morphGasketWidth').blur();
  await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('Morph seam gasket option requires enabled base groove in the UI',async({page})=>{
+ await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');await page.locator('#morphBasePanel summary').click();
+ await expect(page.locator('#morphSeamGasket')).toBeHidden();await page.locator('#morphBaseGasket').check();
+ await page.locator('#morphSeamGasket').check();await expect(page.locator('#morphSeamGasket')).toBeChecked();
+ await page.locator('#morphBaseGasket').uncheck();await expect(page.locator('#morphSeamGasket')).not.toBeChecked();
+ await expect(page.locator('#morphSeamGasket')).toBeHidden();
+});
