@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add optional two contour-following Morph seam gasket grooves in the negative-X wall, using the actual seam section with checked base/rim reach, mating material, bore clearance, base-mouth overlap and exported STL validation. Manual seal fitting and physical leak tests remain required.
 - Add optional continuous Morph base gasket groove derived from the actual cavity section, with adjustable width/depth, sealing-land and floor-thickness checks, bore clearance, STL validation and project persistence. External seal and separate vertical seam sealing still required.
 - Add optional removable cross-pin keepers to Morph sliding clips, with geometric lift blocking, horizontal insertion/removal sweeps, exact exported STL assembly checks and separate printable keeper parts. Physical strength, retention and fit are unverified.
 - Add selected-plane 3D translation gizmo constrained to its normal, with rounded persisted offsets, invalid-release cancellation, and generated-export invalidation. Mutually exclusive with preview-object movement. Numeric and geometry validation remain authoritative.
