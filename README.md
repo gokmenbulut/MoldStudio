@@ -128,6 +128,7 @@ Deploy **only the contents of the publish directory**. IIS requires the .NET 10 
 
 - [Web deployment guide](docs/WEB-DEPLOYMENT.md)
 - [Web user guide](docs/USER-GUIDE.md)
+- [1.0 delivery plan](docs/V1-DELIVERY-PLAN.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Release acceptance checklist](docs/RELEASE-ACCEPTANCE.md)
 - [Changelog](CHANGELOG.md)

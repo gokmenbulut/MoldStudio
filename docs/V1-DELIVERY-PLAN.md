@@ -1,0 +1,46 @@
+# MoldStudio 1.0 delivery plan — scope baseline proposed 2026-12-13
+
+This is the execution plan for a complete owner-test handoff, not an announcement of completion or approval to drop promised features. The engineering specification and reference gap review remain authoritative input. Owner approval is required for any proposed deferral of a previously agreed capability. Until then, the deferred items are proposed, not closed. No unrelated feature additions: finish the packages in order, close failures before moving on, and update this ledger with evidence. All changes on main only; owner deploys only the verified publish directory.
+
+## Starting evidence
+
+- Source baseline: 07cd25eae7049f01c7c6f8a80105d333de27e74f (development preview 0.35.0-dev).
+- Last fully green code baseline observed: 692082134dc9c7c173d56949a13ba7fe04f8b3cf, CI 49073516423, Linux and Windows successful; Linux log: 185/185 Node and 60/60 browser tests.
+- CI 49073718221 for angled/multiple pour and spread vent features: Node, MVC publish and IIS layout PASS on Linux; browser and Windows pending at planning snapshot. Do not copy previous PASS to the newest revision.
+- Existing live evidence is for v0.14.0-dev only. No physical casting acceptance or owner production-model evidence is claimed.
+
+## Fixed delivery sequence
+
+Status is OPEN, IN PROGRESS, CODE COMPLETE, VERIFIED, or OWNER TEST REQUIRED. VERIFIED requires evidence at the package commit and no remaining software blocker. Do not call a package done merely because code was committed. Every software gate below is required for the proposed 1.0 handoff; avoid adding features outside these gates.
+
+| ID | Package | Status | Exit evidence |
+|---|---|---|---|
+| R1 | Consolidate current features and stabilize baseline | IN PROGRESS | Latest Linux and Windows full CI green; audit supported modes and known failures; reconcile README, roadmap and mode capabilities. |
+| R2 | Complete model-following silicone geometry and dense-model handling | OPEN | Existing adapted/Morph workflows accept declared supported detail/density; quantify local fidelity and thickness with explicit tolerances/bounds; reject unsupported inputs. Verify irregular, concave, thin-detail and logo fixtures, resource bounds, STL reimport and material comparisons. |
+| R3 | Complete hollow-vessel workflow and master restraint | OPEN | Shape-following inner filler, seated and positively restrained master or explicitly modeled fixture, final two-region silicone seating/support and declared extraction direction. Separate printed tools, silicone and casting roles; test square/round vessels, bottoms, lids and collision/clearance. |
+| R4 | Complete multipart, filling, ventilation and assembly | OPEN | Finish bounded silicone-specific fill/vent and temporary-divider workflow, independently editable parting, registration, base/seam lock and seal integration; verify access, nominal fit, intentional overlaps, staged assembly and release screening. Existing direct-negative channels alone do not satisfy this gate. |
+| R5 | Complete design/edit/review and production workflows | OPEN | Explicit build/edit/confirm/export; supported persistent component edits, branding, master preparation, arrays and printer splitting, plus existing basic boxes/trays/direct negatives/mother/skin/ceramic modes: verify each supported path and expose restrictions. No silent geometry changes. |
+| R6 | Product usability and release candidate | OPEN | Guided first-use workflow, EN/TR critical paths and warnings, keyboard/responsive usability, browser and resource tests, privacy/dependency/license review. Real owner files: test privately if supplied; otherwise mark OWNER TEST REQUIRED, do not claim real-model acceptance. Fix all release-blocking defects. |
+| R7 | Final reproducible publish and owner test handoff | OPEN | Clean final commit, Linux and Windows full CI, publish-only artifact, manifest/checksums, version, changelog, per-mode acceptance matrix, no open software blocker, owner-approved scope decisions and step-by-step final test checklist. |
+
+R2–R5 are bounded by the agreed practical workflows; exact general-purpose CAD capabilities are not silently assumed or dropped. A specific unsupported geometry is rejected with a clear reason and an alternative when available. Physical experiments cannot be replaced with synthetic tests. Any material change in scope must be recorded with the owner's explicit approval, rather than inventing new packages at every turn.
+
+## Proposed post-1.0 backlog — NOT approved deferrals
+
+Candidates for owner scope approval: arbitrary intersecting or fully tilted plane networks, universal exact concave offsets on arbitrary meshes, certified global distances/thickness or general automatic demolding, full freeform CAD editing, arbitrary curved-surface text, mixed-master optimized nesting, modular reusable inventory, accounts/cloud storage, material-specific fluid simulation and universal repair. Existing implemented workflows must not regress. For any of these capabilities previously explicitly promised for first delivery, retain the agreed requirement unless owner approves the deferral. No claim of full Moldboxer parity based on features or published descriptions alone.
+
+## Verification and change control
+
+- Work in complete related packages; implementation + unit/geometry tests + browser regression + docs in the same package.
+- Keep the ledger current with commit/run identifiers, PASS/FAIL/NOT TESTED, blockers, and the next open gate. A pending CI run is pending, not PASS; fix failures before the next package.
+- Recheck the supported mode matrix, project backward compatibility, STL round trips, resource budgets and absence of unexpected overlap; never weaken tolerances simply to pass CI.
+- Preserve the original source mesh; do not publish private owner files. No server PowerShell requirement for owner deployment, no feature branches/PRs, no deployment by the assistant.
+- No percentage or delivery date without a defensible estimate. Count closed gates instead.
+
+## Owner acceptance boundary
+
+Software completion and physical acceptance are separate. The owner performs real printing, fit, leak, release, material and casting checks after handoff. Their real models should be used privately for software regression where available. Owner approval of distribution license and any scope deferral is explicit; it is not inferred from silence. Live status and physical results remain NOT TESTED until actual evidence exists.
+
+Only after R1–R7 software gates and agreed scope are verified, issue **TÜM PROJE BİTTİ — FİNAL TESTE HAZIR**. This means owner acceptance can begin, not that physical tests or live deployment have passed. Stable public release requires applicable owner, physical and live acceptance.
+
+See [engineering specification](MOLD-SYSTEM-DESIGN.md), [roadmap](ROADMAP.md), [reference gap review](COMPETITIVE-GAP-REVIEW.md) and [release acceptance](RELEASE-ACCEPTANCE.md).

@@ -1,5 +1,7 @@
 # Roadmap
 
+**Execution order:** [1.0 delivery plan](V1-DELIVERY-PLAN.md). This roadmap is a capability inventory, not an unbounded release task list. Scope deferrals require owner approval; use the delivery gates to determine completion.
+
 MoldStudio is a free browser-only mold design application. The goal is reliable practical casting workflows.
 
 ## Engineering priority

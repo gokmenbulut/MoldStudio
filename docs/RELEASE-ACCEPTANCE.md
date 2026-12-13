@@ -1,5 +1,7 @@
 # MoldStudio web release acceptance
 
+The [1.0 delivery plan](V1-DELIVERY-PLAN.md) tracks the fixed software handoff gates and proposed scope decisions. Do not infer owner approval or physical acceptance from green CI.
+
 Record PASS, FAIL or NOT TESTED for each version.
 
 ## Automated gate
