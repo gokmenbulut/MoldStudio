@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add reusable fixed-size rectangular casting box with fit guard, stable geometry specification, variable fill depth and identical-master grid compatibility.
 - Add optional rectangular silicone-box grid for 2–16 identical masters, physical separation and solid checks, per-product silicone estimate and separate layout STL export.
 - Add experimental top-face SVG logo embossing and engraving with physical dimensions, full backing checks, explicit candidate preview/apply, preserved original mesh and solid round-trip validation.
 - Add restricted local filled SVG extrusion with physical width/thickness, closed paths, polygon/primitives, nonzero/even-odd fill, bounded curve approximation, solid validation and existing project/mold workflow.
