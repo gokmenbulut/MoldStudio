@@ -1,6 +1,7 @@
 // Independent, purpose-first guidance. Never silently change units or infer
 // a vessel from a mesh's bounding box. Keep the existing advanced mode selector.
 export const purposes=[
+ {id:'mother',title:'Existing silicone mold support',detail:'Two rigid height-following halves and removable base around a cured silicone reference.'},
  {id:'morph',title:'Figurine / sculpted object',detail:'Height-following silicone box; smooth or detailed stepped sections.'},
  {id:'vessel',title:'Jar / hollow vessel',detail:'Removable filler to reduce silicone in an upright cavity.'},
  {id:'profile',title:'Wide / irregular object',detail:'Open-top split walls follow the XY silhouette.'},
