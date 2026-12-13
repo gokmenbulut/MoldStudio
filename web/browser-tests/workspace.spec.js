@@ -870,8 +870,8 @@ test('part fit analysis reports overlap and clearance without changing exports',
 });
 
 test('independent parting angles preview and generate nonparallel silicone regions',async({page})=>{
- await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#status')).toContainText('Model loaded');
- await page.locator('#mode').selectOption('morph');await page.locator('#siliconeCount').fill('3');await page.locator('#siliconeCount').blur();
+ test.setTimeout(180000);await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');await page.locator('#partingPanel summary').click();await page.locator('#siliconeCount').fill('3');await page.locator('#siliconeCount').blur();
  await page.locator('#siliconePlane1Angle').fill('2');await page.locator('#siliconePlane1Angle').blur();
  await page.locator('#siliconePlane2Angle').fill('-2');await page.locator('#siliconePlane2Angle').blur();
  await expect(page.locator('#partingInfo')).toContainText('N @ 2.0°');

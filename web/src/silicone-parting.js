@@ -67,7 +67,7 @@ export function siliconeParting(w,silicone,master,b,s,own,positions){
    const plane=plan.planes[i];
    let [next,previous]=rest.splitByPlane(plane.normal,cut).map(own);
    if(s.siliconeKeys){
-     const result=registrationKeys(w,rest,previous,next,plane,cut,s,own);
+     const result=registrationKeys(w,plan.independent?rest:silicone,previous,next,plane,cut,s,own);
      previous=result.previous;next=result.next;
      keys.push(...result.keys.map(k=>({...k,interface:i+1,maleRegion:i+1,femaleRegion:i+2})));
    }

@@ -155,7 +155,7 @@ export const tr = {
   "Plane 2 · blue": "Düzlem 2 · mavi",
   "Plane 3 · purple": "Düzlem 3 · mor",
   "Drag the red axis arrow along the plane normal. Release to apply; invalid positions are rejected. This changes the mold design, unlike Move preview objects.": "Kırmızı eksen okunu düzlem normali boyunca sürükleyin. Uygulamak için bırakın; geçersiz konumlar reddedilir. Önizleme taşımasından farklı olarak kalıp tasarımı değişir.",
-  "Closed STL only. Parallel vertical planes, sequential pours with removable temporary dams. Nominal fit, manual sealing and fixture required. No automatic release guarantee.": "Yalnızca kapalı STL. Paralel dikey düzlemler, çıkarılabilir geçici bölücülerle sıralı dökümler. Nominal uyum, elle sızdırmazlık ve sabitleme gerekir. Çıkarma garantisi yoktur.",
+  "Closed STL only. Ordered vertical planes, sequential pours with removable temporary dams. Nominal fit, manual sealing and fixture required. No automatic release guarantee.": "Yalnızca kapalı STL. Sıralı dikey düzlemler ve sökülebilir geçici bölücülerle aşamalı döküm. Nominal uyum; elle sızdırmazlık ve sabitleme gerekir. Otomatik çıkarma garantisi yoktur.",
   "Projection cell size (mm)": "İzdüşüm hücre boyutu (mm)",
   "Add two through-bolt ears (experimental)": "İki cıvata bağlantı kulağı ekle (deneysel)",
   "Follows XY outline, not the full 3D surface. Open STL: gross cavity capacity only.": "Tam 3D yüzeyi değil, XY dış hattını takip eder. Açık STL: yalnızca brüt boşluk kapasitesi.",

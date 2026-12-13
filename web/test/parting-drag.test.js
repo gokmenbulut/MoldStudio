@@ -26,3 +26,14 @@ test('rounded pointer coordinate is identical to generated coordinate',()=>{
  assert.equal(r.shift,Math.round(r.shift*100)/100);
  assert.equal(partingPlan(b,settings({...s,siliconePlane2Shift:r.shift})).cuts[1],r.cut);
 });
+
+test('nonparallel drag uses selected plane projection and requires full-plan validation',()=>{
+ const s=settings({mode:'morph',siliconeCount:3,siliconePlane1Angle:2,siliconePlane2Angle:-2});
+ const b={lo:[-40,-30,0],hi:[40,30,40]},plan=partingPlan(b,s),plane=plan.planes[1];
+ const target=plane.cut+plane.span*.01;
+ assert.throws(()=>planeDragOffset(plan,s,1,target),/full mold validation/);
+ const moved=planeDragOffset(plan,s,1,target,shift=>partingPlan(b,{...s,siliconePlane2Shift:shift}));
+ assert.equal(moved.shift,1);
+ assert.ok(Math.abs(moved.cut-target)<1e-8);
+ assert.throws(()=>planeDragOffset(plan,s,1,target,()=>{throw Error('crossing');}),/crossing/);
+});
