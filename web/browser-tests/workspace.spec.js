@@ -502,3 +502,11 @@ test('parting gizmo selection is exclusive with inspection movement and follows 
  await page.locator('#showParting').uncheck();await expect(page.locator('#dragParting')).toBeDisabled();
  await expect(page.locator('#dragParting')).not.toBeChecked();expect(errors).toEqual([]);
 });
+
+test('quick release keeper option is visible only with sliding clips',async({page})=>{
+ await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');await expect(page.locator('#morphKeeperRow')).toBeHidden();
+ await page.locator('#morphClips').check();await expect(page.locator('#morphKeeperRow')).toBeVisible();
+ await page.locator('#morphClipKeepers').check();await expect(page.locator('#morphKeeperHint')).toBeVisible();
+ await page.locator('#morphClips').uncheck();await expect(page.locator('#morphKeeperRow')).toBeHidden();
+});
