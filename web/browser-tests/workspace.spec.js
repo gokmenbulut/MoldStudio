@@ -510,3 +510,13 @@ test('quick release keeper option is visible only with sliding clips',async({pag
  await page.locator('#morphClipKeepers').check();await expect(page.locator('#morphKeeperHint')).toBeVisible();
  await page.locator('#morphClips').uncheck();await expect(page.locator('#morphKeeperRow')).toBeHidden();
 });
+
+test('Morph base gasket settings appear and invalidate old exports',async({page})=>{
+ await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');await page.locator('#morphBasePanel summary').click();
+ await expect(page.locator('#morphGasketFields')).toBeHidden();await page.locator('#morphBaseGasket').check();
+ await expect(page.locator('#morphGasketFields')).toBeVisible();await page.locator('#wall').fill('3');
+ await page.locator('#generate').click();await expect(page.locator('#report')).toContainText('Morph base gasket groove',{timeout:30000});
+ await page.locator('#morphGasketWidth').fill('1.2');await page.locator('#morphGasketWidth').blur();
+ await expect(page.locator('#exports')).toBeEmpty();
+});
