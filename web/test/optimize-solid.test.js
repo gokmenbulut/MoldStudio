@@ -13,6 +13,9 @@ test('explicit optimization reduces dense planar mesh, preserves source and pass
  assert.ok(r.report.after.closed);assert.ok(r.report.kernelValidated);
  assert.ok(r.report.after.triangles<r.report.before.triangles/2);
  assert.ok(r.report.optimization.changedPercent<=1);assert.deepEqual(p,saved);
+ assert.ok(r.report.optimization.surface.maxMm<1e-5);
+ assert.ok(r.report.optimization.surface.sourceToCandidate.samples>0);
+ assert.equal(r.report.optimization.surfaceLimitMm,.1);
  const m=morphBox(w,r.positions,{mode:'morph',clearance:4,wall:3,top:4});
  assert.ok(m.parts.some(p=>p.role==='reference'));assert.ok(m.report.siliconeMl>0);
 });
