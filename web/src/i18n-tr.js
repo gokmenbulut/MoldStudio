@@ -602,5 +602,16 @@ export const tr = {
   "Thickness screening completed. Inspect red sampled thin intervals.": "Kalınlık taraması tamamlandı. Kırmızı ince malzeme aralıklarını inceleyin.",
   "Invalid thickness screening settings.": "Geçersiz kalınlık tarama ayarları.",
   "Thickness screening requires a consistently oriented closed mesh of at most 200,000 triangles.": "Kalınlık taraması için en fazla 200.000 üçgenli, tutarlı yönlendirilmiş kapalı ağ gerekir.",
-  "Thickness screening exceeded its work budget. Reduce sampling resolution or simplify a copy.": "Kalınlık taraması işlem sınırını aştı. Örnekleme çözünürlüğünü azaltın veya modelin kopyasını sadeleştirin."
+  "Thickness screening exceeded its work budget. Reduce sampling resolution or simplify a copy.": "Kalınlık taraması işlem sınırını aştı. Örnekleme çözünürlüğünü azaltın veya modelin kopyasını sadeleştirin.",
+  "Part fit and clearance": "Parça uyumu ve boşluk",
+  "First part": "Birinci parça",
+  "Second part": "İkinci parça",
+  "Clearance threshold (mm)": "Boşluk eşiği (mm)",
+  "Analyze part fit": "Parça uyumunu analiz et",
+  "Assembly coordinates only. Solid overlap and sampled clearance bounds, not a physical fit certificate.": "Yalnızca montaj koordinatları. Katı çakışması ve örneklemeli boşluk sınırları; fiziksel uyum sertifikası değildir.",
+  "Enter a clearance threshold.": "Boşluk eşiğini girin.",
+  "Analyzing part fit locally…": "Parça uyumu yerel olarak analiz ediliyor…",
+  "Part fit analysis completed.": "Parça uyum analizi tamamlandı.",
+  "Invalid fit analysis settings.": "Geçersiz uyum analizi ayarları.",
+  "Fit analysis requires two closed meshes of at most 200,000 triangles each.": "Uyum analizi için her biri en fazla 200.000 üçgenli iki kapalı ağ gerekir."
 };
