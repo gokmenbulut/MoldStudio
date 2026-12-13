@@ -15,6 +15,10 @@ Immediate execution order:
 
 The R1–R7 ledger below remains a traceability inventory until scope reconciliation; this owner direction controls priority. Physical validation remains separate. No more feature expansion without owner request.
 
+## Release candidate scope
+
+The owner confirmed a simple web-based mold-making application only. Freeze new features and retain existing functions behind advanced settings. Research-level CAD, universal geometry guarantees, new specialized workflows and unimplemented mechanical/flow features are not required for this bounded owner-test candidate; they remain documented limitations/backlog, not completed features. No existing implemented capability is deleted. This scope reconciliation follows the owner's express request for simplicity, and is not a claim of full reference-product parity. The final owner checklist defines the practical software and physical acceptance boundary.
+
 ## Starting evidence
 
 - Simple workspace implementation: default progressive disclosure, compact mold names, mobile input-first layout, separate expert mode and new simple-workspace browser acceptance tests. Full CI required before marking this complete.

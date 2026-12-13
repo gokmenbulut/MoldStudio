@@ -1,6 +1,6 @@
 {
   "name": "moldstudio-web",
-  "version": "0.35.0-dev",
+  "version": "1.0.0-rc.1",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,4 +1,7 @@
 import {test,expect} from '@playwright/test';
+import Module from 'manifold-3d';
+import {productionFixture} from '../test/production-fixtures.js';
+import {binaryStl} from '../src/stl-binary.js';
 
 test('default simple workspace generates and downloads without expert settings',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
@@ -49,4 +52,28 @@ test('simple mobile workflow puts model input before preview without horizontal 
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
  await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
  await page.screenshot({path:'test-results/moldstudio-simple-mobile.png',fullPage:true});
+});
+
+test('simple workflow creates and exports the supported common mold types',async({page})=>{
+ test.setTimeout(180000);await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ for(const [mode,file] of [['tray','tray-box.stl'],['morph','morph-shell-left.stl'],['split','negative-upper.stl']]){
+   await page.locator('#mode').selectOption(mode);
+   await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:60000});
+   await expect(page.getByRole('button',{name:'Download '+file,exact:true})).toBeVisible();
+   await expect(page.locator('body')).toHaveClass(/simple-workspace/);
+   const p=page.waitForEvent('download');await page.getByRole('button',{name:'Download '+file,exact:true}).click();
+   expect((await p).suggestedFilename()).toBe(file);
+ }
+});
+
+test('simple imported hollow vessel generates printable tools and separate silicone references',async({page})=>{
+ test.setTimeout(180000);const w=await Module();w.setup();
+ const fixture=productionFixture(w,'candle-jar');
+ await page.goto('/');await page.locator('#file').setInputFiles({name:'candle-jar.stl',mimeType:'model/stl',buffer:Buffer.from(binaryStl(fixture.positions))});
+ await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#unit').selectOption('mm');await page.locator('#mode').selectOption('vessel');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});
+ await expect(page.getByRole('button',{name:'Download vessel-filler-bridge.stl',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download vessel-silicone-inner-reference.stl (reference only)',exact:true})).toBeVisible();
+ const p=page.waitForEvent('download');await page.getByRole('button',{name:'Download vessel-base.stl',exact:true}).click();expect((await p).suggestedFilename()).toBe('vessel-base.stl');
 });

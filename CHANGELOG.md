@@ -2,6 +2,11 @@
 
 All entries are development milestones, not stable releases.
 
+## 1.0.0-rc.1
+- Freeze the owner-requested simple browser mold-making scope. No new geometry features. Keep specialist features accessible in advanced mode.
+- Add simple-mode common mold workflow download checks, including a locally imported synthetic hollow vessel, and publish-only SHA-256 file inventory with source commit and version.
+- Release candidate only: full CI, real-model/physical owner acceptance and live deployment remain distinct gates.
+
 ## 0.35.0-dev
 - Fix simple-workspace initialization in the generated MVC layout; apply the default body class in the shared application entry point rather than changing the canonical body tag expected by the publish generator.
 - Make the simple mold-making workspace the default; preserve all expert controls and geometry through a session-level advanced settings toggle, use shorter mold labels, prioritize the viewport and put inputs first on mobile. Add simple desktop/mobile/export and non-destructive toggle acceptance tests.

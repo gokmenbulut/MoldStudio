@@ -45,3 +45,7 @@ From the repository root run `powershell -NoProfile -File .\scripts\Prepare-Publ
 For subsequent updates use `powershell -NoProfile -File .\scripts\Update-Publish.ps1 -BrowserTests` from the repository root. It refuses dirty tracked changes and non-main branches, uses a fast-forward pull, and only signals deployment readiness after the child publish succeeds. A failed build can leave an older publish folder intact; never deploy that folder as the new version. MVC browser tests must start the requested publish host rather than reusing an existing server on port 5187.
 
 The repository selects .NET 10 through `global.json`; installed newer major SDKs need not be removed. Browser acceptance uses a single worker and a 20-second default assertion timeout (explicit longer operation limits remain). This is intended to reduce timing failures on software-rendered WebGL hosts; failed tests still block publish.
+
+## Publish identity
+
+The tested publish directory includes `publish-manifest.json`, which records version, source commit, relative file paths, byte counts and SHA-256 checksums. The manifest excludes itself and is verified against the files when generated. GitHub CI supplies the publish directory as its standard artifact; local Windows generation creates the directory without a separate ZIP. Deploy only the directory contents, not source files.

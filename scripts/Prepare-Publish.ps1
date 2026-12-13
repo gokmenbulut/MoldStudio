@@ -46,6 +46,7 @@ try {
             Invoke-Checked 'npm.cmd' @('run','test:browser')
         } finally { Pop-Location }
     }
+    Invoke-Checked 'node' @('web/scripts/publish-manifest.mjs',$stage)
     if (Test-Path $publish) { Move-Item -LiteralPath $publish -Destination $backup }
     try { Move-Item -LiteralPath $stage -Destination $publish }
     catch {

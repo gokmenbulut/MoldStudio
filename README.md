@@ -7,12 +7,12 @@ MoldStudio is a free, local-first web application for designing 3D-printable sil
 [![Web CI](https://github.com/gokmenbulut/MoldStudio/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/gokmenbulut/MoldStudio/actions/workflows/web.yml)
 ![.NET](https://img.shields.io/badge/.NET-10-blue)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL2-black)
-![Status](https://img.shields.io/badge/status-development%20preview-orange)
+![Status](https://img.shields.io/badge/status-release%20candidate-orange)
 ![Price](https://img.shields.io/badge/price-free-brightgreen)
 
 **[Open MoldStudio](https://moldstudio.vitagratia.com/)** · [Features](#features) · [Development](#development) · [Deployment](#deployment) · [Documentation](#documentation) · [Report a bug](https://github.com/gokmenbulut/MoldStudio/issues/new?template=bug.yml)
 
-> **Web 0.35.0-dev.** This is a development preview, not production-validated CAD/CAM software. The hosted version may lag behind the source repository. Validate geometry, tolerances, material compatibility and release with physical samples.
+> **Web 1.0.0-rc.1 — owner acceptance candidate.** The default workflow is simple: import, choose mold type, set dimensions, generate, inspect and download. Advanced tools remain available. Release candidate status does not establish physical casting validation or live deployment. Check the CI result and validate fit, release and materials with real samples.
 
 ## Product direction
 
@@ -128,6 +128,7 @@ Deploy **only the contents of the publish directory**. IIS requires the .NET 10 
 
 - [Web deployment guide](docs/WEB-DEPLOYMENT.md)
 - [Web user guide](docs/USER-GUIDE.md)
+- [Owner acceptance checklist](docs/FINAL-OWNER-TEST.md)
 - [1.0 delivery plan](docs/V1-DELIVERY-PLAN.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Release acceptance checklist](docs/RELEASE-ACCEPTANCE.md)
