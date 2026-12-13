@@ -1,4 +1,5 @@
 import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
+import {motherFixtures} from './mother-fixtures.js';
 import {morphProfiles} from './morph.js';
 
 // Input is an existing cured silicone mold, not the product master.
@@ -16,10 +17,13 @@ export function motherMold(w,raw,input){
    const loft=rings=>one(own(M.union(Array.from({length:profiles.bands},(_,i)=>own(M.hull([...rings[i].map(p=>[...p,profiles.z[i]]),...rings[i+1].map(p=>[...p,profiles.z[i+1]])]))))),'Support envelope');
    const domain=loft(profiles.inner),outer=loft(profiles.outer);
    if(own(target.subtract(domain)).volume()>tol||own(domain.subtract(outer)).volume()>tol)throw Error('Mother mold envelope containment failed.');
-   const shell=one(own(outer.subtract(domain)),'Support wall'),[right,left]=shell.splitByPlane([1,0,0],0).map(own);
+   const shell=one(own(outer.subtract(domain)),'Support wall');let [right,left]=shell.splitByPlane([1,0,0],0).map(own);
    one(left,'Left support wall');one(right,'Right support wall');
    const baseProfile=own(new C([profiles.outer[0]])),baseSection=own(baseProfile.offset(Math.max(3,s.wall),'Miter'));
    const base=one(own(own(baseSection.extrude(s.floor)).translate([0,0,-s.floor])),'Support base');
+   const fixtures=s.motherFixtures?motherFixtures({M,s,left,right,domain,outside:outer,base,h:bounds(master).hi[2],own,hit,one}):null;
+   if(fixtures){left=fixtures.left;right=fixtures.right;}
+   const intended=own(left.add(right));
    const originals=[left,right,base],names=['mother-shell-left','mother-shell-right','mother-base'],verified=[];
    const parts=originals.map((solid,i)=>{
      let positions=expandMesh(solid.getMesh()),quality=inspect(positions);
@@ -32,8 +36,9 @@ export function motherMold(w,raw,input){
    });
    for(let i=0;i<verified.length;i++)for(let j=i+1;j<verified.length;j++)if(hit(verified[i],verified[j])>tol)throw Error('Mother mold tool parts overlap.');
    const union=own(M.union(verified.slice(0,2)));
-   if(own(union.subtract(shell)).volume()+own(shell.subtract(union)).volume()>Math.max(tol,shell.volume()*1e-6))throw Error('Mother mold split lost wall material.');
+   if(own(union.subtract(intended)).volume()+own(intended.subtract(union)).volume()>Math.max(tol,intended.volume()*1e-6)||own(shell.subtract(union)).volume()>tol)throw Error('Mother mold split lost wall material.');
+   if(fixtures)for(const p of fixtures.paths)for(const a of verified)if([p.bore,p.accessLeft,p.accessRight].some(b=>hit(a,b)>tol))throw Error('Exported fixture obstructs bolt access.');
    const boxes=parts.map(p=>bounds(p.positions)),dimensions=[0,1,2].map(k=>Math.max(...boxes.map(b=>b.hi[k]))-Math.min(...boxes.map(b=>b.lo[k])));
-   return {master,parts,report:{type:'Mother mold support shell (experimental)',model:q,dimensions,materialMl:parts.reduce((n,p)=>n+p.volumeMl,0),siliconeMl:null,siliconeGrams:null,mother:{inputRole:'existing cured silicone',gapMm:s.motherGap,wallMm:s.wall,baseMm:s.floor,bands:profiles.bands,stepMm:profiles.step,siliconeDimensionsMm:q.dimensions,siliconeReferenceMl:target.volume()/1000,envelopeMl:domain.volume()/1000,physicalFitVerified:false,releaseVerified:false},warning:'Experimental two-piece convex height-following rigid support for an existing cured silicone mold. Source must represent the silicone itself, not the original product. Top remains open; separate base and manual clamps required. Nominal XY allowance is not a certified contact fit, minimum thickness or load rating. Check the actual silicone exterior, bottom support, release, access and clamping physically.'}};
+   return {master,parts,report:{type:'Mother mold support shell (experimental)',model:q,dimensions,materialMl:parts.reduce((n,p)=>n+p.volumeMl,0),siliconeMl:null,siliconeGrams:null,mother:{inputRole:'existing cured silicone',gapMm:s.motherGap,wallMm:s.wall,baseMm:s.floor,bands:profiles.bands,stepMm:profiles.step,siliconeDimensionsMm:q.dimensions,siliconeReferenceMl:target.volume()/1000,envelopeMl:domain.volume()/1000,fixtures:fixtures?.mounts||[],fixtureStrengthVerified:false,physicalFitVerified:false,releaseVerified:false},warning:'Experimental two-piece convex height-following rigid support for an existing cured silicone mold. Source must represent the silicone itself, not the original product. Top remains open; separate base and external fastening required. Nominal XY allowance is not a certified contact fit, minimum thickness or load rating. Check the actual silicone exterior, bottom support, release, access and clamping physically.'+(fixtures?' Matching seam ears are included; supply compatible bolts, washers and nuts. No strength or preload rating.':'')}};
  }finally{for(const a of owned.reverse())a.delete();}
 }
