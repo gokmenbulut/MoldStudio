@@ -26,6 +26,6 @@ test('ceramic settings reject invalid stock, gate and material assumptions',()=>
  const raw=cube();
  for(const x of [{clearance:4},{top:1},{wall:1},{floor:1},{siliconeShrinkPct:1}])assert.throws(()=>ceramicMold(w,raw,{...opts,...x}),/Ceramic tooling requires/);
  assert.throws(()=>ceramicMold(w,raw.slice(0,-9),opts),/closed master/);
- assert.throws(()=>ceramicMold(w,raw,{...opts,ceramicInletY:26,ceramicInlet:2}),/misses master/);
+ assert.throws(()=>ceramicMold(w,raw,{...opts,ceramicInletY:24,ceramicInlet:2}),/misses master/);
  for(const x of [{ceramicInlet:1},{ceramicInlet:21},{ceramicDensity:0},{ceramicDensity:4},{ceramicInletY:501}])assert.throws(()=>settings(x),/ceramic mold settings/);
 });
