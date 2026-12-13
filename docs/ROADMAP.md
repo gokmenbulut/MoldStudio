@@ -102,8 +102,8 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [ ] Certified/adaptive local surface fidelity, real-model multipart compatibility and broader geometry acceptance.
 
 - [x] Optional fixed-axis print-bed splitting and separate package for basic boxes/plain single-pour Morph tooling.
-- [x] Optional paired blind sockets and loose alignment dowels for one print-bed cut per oversized source.
-- [ ] Multi-cut connector planning, protected hardware-aware cuts, rotated placement and physical joint validation.
+- [x] Optional paired blind sockets and loose alignment dowels per print-bed cut, with final-leaf adjacency and connected joint graph checks.
+- [ ] Protected hardware-aware cuts, rotated placement and physical joint validation.
 
 - [x] Lower-allocation topology inspection and direct binary STL export.
 - [ ] Browser-scale runtime and peak-memory profiling on actual dense production STLs; further optimization based on measurements.

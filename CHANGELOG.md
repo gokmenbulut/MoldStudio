@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Support guarded blind sockets and two loose alignment dowels per cut across adjacent final print pieces, including multi-axis cuts. Verify connected joint graph, per-joint clearance accounting, serialized reconstruction and piece limits; update bilingual controls, docs and unit/browser regressions. Original tooling unchanged; physical fit, clamping and sealing remain unverified.
 - Refine ambiguous pairwise clearance using bounded dual-tree triangle AABB distance; preserve conservative lower bounds and fall back to whole-mesh bounds on budget exhaustion. Display refined lower bound with Turkish translation; no exact-distance or physical-fit certification.
 - Fix desktop/mobile workspace grid tracks after adding the fit inspection panel; keep the flexible height on the 3D canvas and allow vertical overflow on constrained desktop screens. Recalculate measurement click locations after status layout changes in browser regression.
 - Retry strict Skin Mold generation using five equivalent shell construction orders and three bounded kernel azimuths. Keep original envelope partition, connectivity, STL volume, symmetric difference and overlap checks; report the selected construction and angle. CI verification required.

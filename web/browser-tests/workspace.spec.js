@@ -568,6 +568,13 @@ test('print alignment dowel controls are opt-in and update report',async({page})
  await expect(page.locator('#printConnectorFields')).toBeHidden();await page.locator('#printConnectors').check();await expect(page.locator('#printConnectorFields')).toBeVisible();
  await page.locator('#printBedX').fill('60');await page.locator('#generate').click();await expect(page.locator('#report')).toContainText('Alignment dowels',{timeout:30000});
  await expect(page.getByRole('button',{name:'Download print-bed ZIP',exact:true})).toBeVisible();
+ await page.locator('#printBedX').fill('30');await page.locator('#printBedX').blur();
+ await page.locator('#generate').click();await expect(page.locator('#report')).toContainText('Alignment dowels',{timeout:30000});
+ const cuts=await page.locator('#report .stat').filter({hasText:'Print-bed cuts'}).innerText();
+ const pins=await page.locator('#report .stat').filter({hasText:'Alignment dowels'}).innerText();
+ const n=Number(cuts.match(/\d+/)?.[0]);expect(n).toBeGreaterThan(1);expect(Number(pins.match(/\d+/)?.[0])).toBe(2*n);
+ await expect(page.getByRole('button',{name:'Download print-bed ZIP',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
 });
 
 test('design undo redo restores settings, clears exports, branches and resets on import',async({page})=>{

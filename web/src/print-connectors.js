@@ -1,4 +1,4 @@
-// Two loose alignment dowels for a single flat split. Both sockets are blind:
+// Two loose alignment dowels for one adjacent pair of final print pieces. Both sockets are blind:
 // the entire guarded socket must lie inside the original half. No geometry
 // is added outside the source tooling and the original mold stays unchanged.
 export function printConnectors({M,s,negative,positive,axis,coordinate,own}){

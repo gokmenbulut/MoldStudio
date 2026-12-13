@@ -45,6 +45,42 @@ test('optional loose dowels and blind sockets preserve the tooling envelope',()=
    for(const a of solids){const outside=a.subtract(source);try{assert.ok(outside.volume()<.002);}finally{outside.delete();}}
    for(let i=0;i<solids.length;i++)for(let k=i+1;k<solids.length;k++){const hit=solids[i].intersect(solids[k]);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}}
  }finally{source.delete();solids.forEach(x=>x.delete());}
- assert.throws(()=>printBedPlan(w,r,{...s,printBedX:40}),/exactly one split/);
+ assert.throws(()=>printBedPlan(w,r,{...s,printPinDepth:30}),/guarded blind alignment dowels/);
  assert.throws(()=>settings({printPinClearance:.5}),/print connector/);
+});
+
+test('multiple parallel cuts have two blind dowels each and a connected final assembly',()=>{
+ const s=settings({mode:'box',printBedX:40,printBedY:100,printBedZ:100,printBedMargin:2,printConnectors:true});
+ const r=generateBox(fixture(),s,120),before=r.parts[0].positions.slice();
+ const plan=printBedPlan(w,r,s),q=plan.report;
+ assert.equal(q.cutCount,3);assert.equal(q.joints.length,3);assert.equal(q.pieceCount,10);
+ assert.equal(new Set(plan.parts.map(p=>p.name)).size,10);
+ assert.equal(q.sources[0].jointCount,3);assert.deepEqual(r.parts[0].positions,before);
+ const tools=plan.parts.filter(p=>p.purpose!=='print-alignment-dowel');
+ const reached=new Set([tools[0].name]);
+ for(let i=0;i<tools.length;i++)for(const j of q.joints){
+   if(reached.has(j.negative))reached.add(j.positive);
+   if(reached.has(j.positive))reached.add(j.negative);
+ }
+ assert.equal(reached.size,tools.length);
+ for(const j of q.joints){assert.equal(j.pins.length,2);assert.ok(j.intentionalClearanceVolumeMm3>0);}
+ assert.ok(q.cuts.every(c=>c.connectorLeaves.length===2));
+ assert.ok(plan.parts.every(p=>inspect(p.positions).closed&&splitAxis(bounds(p.positions).size,bedLimits(s))<0));
+ const source=toSolid(w,before),solids=plan.parts.map(p=>toSolid(w,p.positions));
+ try{
+   for(let i=0;i<solids.length;i++){
+     const out=solids[i].subtract(source);try{assert.ok(out.volume()<.002);}finally{out.delete();}
+     for(let k=i+1;k<solids.length;k++){const hit=solids[i].intersect(solids[k]);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}}
+   }
+ }finally{source.delete();solids.forEach(x=>x.delete());}
+});
+test('multi-axis cuts choose final adjacent leaves and preserve the original envelope',()=>{
+ const stock=w.Manifold.cube([90,90,30],true);let p;try{p=expandMesh(stock.getMesh());}finally{stock.delete();}
+ const s=settings({mode:'box',printBedX:55,printBedY:55,printBedZ:100,printBedMargin:2,printConnectors:true});
+ const plan=printBedPlan(w,{parts:[{name:'mold-box',positions:p}]},s),q=plan.report;
+ assert.equal(q.cutCount,3);assert.equal(q.joints.length,3);assert.equal(q.pieceCount,10);
+ assert.deepEqual(new Set(q.cuts.map(c=>c.axis)),new Set(['X','Y']));
+ assert.ok(q.sources[0].symmetricDifferenceMm3<.1);
+ assert.ok(plan.parts.every(p=>inspect(p.positions).closed&&splitAxis(bounds(p.positions).size,bedLimits(s))<0));
+ for(const j of q.joints)assert.ok(j.pins.every(p=>p.axis===q.cuts.find(c=>c.node===j.cutNode).axis));
 });
