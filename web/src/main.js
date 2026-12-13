@@ -568,5 +568,18 @@ document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase(),redo=key==='y'||(key==='z'&&e.shiftKey);if(key!=='z'&&key!=='y')return;
  if($(redo?'redoDesign':'undoDesign').disabled)return;e.preventDefault();navigateDesignHistory(redo);
 });
+// Workspace focus is view-only; preserve all design controls and generated data.
+function setWorkspaceFocus(on){
+ const panel=$('designPanel'),button=$('focusWorkspace');
+ $('designWorkspace').classList.toggle('focus-view',on);
+ panel.inert=on;button.setAttribute('aria-expanded',String(!on));button.textContent=on?'Show design settings':'Focus view';
+}
+$('focusWorkspace').addEventListener('click',()=>setWorkspaceFocus(!$('designWorkspace').classList.contains('focus-view')));
+for(const button of document.querySelectorAll('[data-workspace-jump]'))button.addEventListener('click',()=>{
+ const target=$(button.dataset.workspaceJump);if(!target)return;
+ if($('designPanel').contains(target))setWorkspaceFocus(false);
+ target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ target.focus({preventScroll:true});
+});
 resetPartSelector();resetMoveTargets();updateSection();modeUI();lock(false);
 installLocalization({root:document.documentElement,selector:$('language'),storage:unitStorage()});
