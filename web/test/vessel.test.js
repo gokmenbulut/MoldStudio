@@ -105,3 +105,26 @@ test('adaptive rectangular cavity filler saves silicone with nested checked band
  assert.throws(()=>vesselTooling(w,raw,{...opts,fillerAdaptive:true,fillerRadius:5}),/automatic radius/);
  assert.throws(()=>settings({fillerStep:1}),/adaptive filler settings/);
 });
+
+test('integral master supports seat on flat underside and reduce silicone volume',()=>{
+ const raw=jar(),before=raw.slice(),plain=vesselTooling(w,raw,opts),r=vesselTooling(w,raw,{...opts,vesselSupports:true,supportRadius:3,vesselMounts:true,vesselGasket:true});
+ const s=r.report.vessel.supports;
+ assert.equal(s.count,4);assert.equal(s.supportHeightMm,5);assert.equal(s.antiLiftVerified,false);assert.equal(s.physicalFitVerified,false);
+ assert.equal(r.parts.length,6);assert.ok(s.displacementMl>.5&&s.displacementMl<.6);
+ assert.ok(Math.abs(plain.report.siliconeMl-r.report.siliconeMl-s.displacementMl)<.002);
+ assert.deepEqual(raw,before);
+ for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+ const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
+ try{
+   for(let i=0;i<solids.length;i++)for(const other of [...solids.slice(i+1),master]){
+     const hit=solids[i].intersect(other);try{assert.ok(hit.volume()<.001);}finally{hit.delete();}
+   }
+   for(const p of s.posts){
+     const cylinder=w.Manifold.cylinder(4.8,2.8,2.8,48),probe=cylinder.translate([p.x,p.y,.1]);
+     try{const missing=probe.subtract(solids[2]);try{assert.ok(missing.volume()<.001);}finally{missing.delete();}}
+     finally{probe.delete();cylinder.delete();}
+   }
+ }finally{[...solids,master].forEach(x=>x.delete());}
+ assert.throws(()=>vesselTooling(w,raw.slice(0,-9),{...opts,vesselSupports:true}),/closed master/);
+ assert.throws(()=>settings({supportRadius:9}),/vessel support settings/);
+});
