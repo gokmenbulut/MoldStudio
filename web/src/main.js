@@ -54,7 +54,7 @@ let partingContext=null,partingDrag=null,partingGizmo=false;
 const offsets=new WeakMap();let moveObject=null;
 const moveFields=['moveX','moveY','moveZ'];
 let measuring=false,measureDown=null,measurePoints=[],measureOverlay=null;
-let sectionContourOverlay=null,thicknessOverlay=null,thicknessRevision=0;
+let sectionContourOverlay=null,thicknessOverlay=null,thicknessRevision=0,fitRevision=0;
 const measureRay=new THREE.Raycaster();
 function canMeasure(){
  return measurementAllowed({loaded:!!master&&[master,...molds].some(m=>m?.visible),confirmed:unitConfirmed(),busy,section:$('sectionEnabled').checked,separated:$('explode').checked,moved:[master,...molds].some(m=>m&&offsetOf(m).lengthSq()>1e-12),candidate:!!voxelPreview});
@@ -117,7 +117,7 @@ const offsetOf=m=>offsets.get(m)||new THREE.Vector3();
 const selectedMove=()=>$('moveTarget').value==='master'?master:molds[Number($('moveTarget').value)];
 function syncMove(){
  if(partingDrag||mover.dragging)return;
- syncSectionContour();syncThickness();
+ syncSectionContour();syncThickness();syncFit();
  if(measuring&&($('moveEnabled').checked||$('dragParting').checked)){measuring=false;syncMeasurement(true);}
  const count=partingContext?.plan.cuts.length||0;
  const select=$('dragPlane');for(const opt of select.options){opt.disabled=Number(opt.value)>=count;opt.hidden=opt.disabled;}
@@ -242,7 +242,7 @@ function navigateDesignHistory(redo){
  finally{restoringHistory=false;lock(false);}
 }
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
-function lock(on){busy=on;syncMeasurement(on);syncSectionContour(on);syncThickness(on);$('generate').disabled=on||!raw||!unitConfirmed();$('brandBuild').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('brandCompare').disabled=on||!pendingVoxel?.report.branding;$('brandApply').disabled=on||!pendingVoxel?.report.branding;$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('analyzeRelease').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('clearRelease').disabled=on;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('optimizeBuild').disabled=on||!raw||!quality?.closed||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();syncDesignHistory();}
+function lock(on){busy=on;syncMeasurement(on);syncSectionContour(on);syncThickness(on);syncFit(on);$('generate').disabled=on||!raw||!unitConfirmed();$('brandBuild').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('brandCompare').disabled=on||!pendingVoxel?.report.branding;$('brandApply').disabled=on||!pendingVoxel?.report.branding;$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('analyzeRelease').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('clearRelease').disabled=on;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('optimizeBuild').disabled=on||!raw||!quality?.closed||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();syncDesignHistory();}
 function clearVoxel(){$('brandInfo').textContent='';$('brandCompare').hidden=true;$('brandApply').hidden=true;$('brandCompare').textContent='Preview marked model';pendingVoxel=null;remove(voxelPreview);voxelPreview=null;$('voxelInfo').textContent='';$('voxelApply').hidden=true;$('voxelCompare').hidden=true;$('voxelCompare').textContent='Toggle candidate preview';$('voxelApply').textContent='Apply voxel candidate';if(master)master.visible=$('showMaster').checked;for(const line of defectOverlay)line.visible=$('showMaster').checked;}
 function clearSuggestion(){clearVoxel();pendingRepair=null;$('suggestionInfo').textContent='';$('applySuggestion').hidden=true;$('applySuggestion').disabled=true;}
 function clearDefects(){defectRegions=[];$('defectRegions').hidden=true;$('defectRegion').replaceChildren();$('regionInfo').textContent='';for(const line of defectOverlay)remove(line);defectOverlay=[];$('defectInfo').textContent='';$('showDefects').textContent='Show mesh defects';}
@@ -265,7 +265,7 @@ function resetPartSelector(){
   if(generated?.report.ceramic)s.add(new Option('All plaster references','silicone'));
   if(generated?.report.morph?.parting){s.add(new Option('All silicone regions','silicone'));for(const stage of generated.report.morph.parting.stages)s.add(new Option('Pour stage '+stage.pourRegion+' (target preview)','stage-'+stage.pourRegion));}
   if(generated)for(const [i,p] of generated.parts.entries())s.add(new Option(p.name.replaceAll('-',' ')+(p.role==='reference'?' (reference only)':''),String(i)));
-  s.disabled=!molds.length;
+  s.disabled=!molds.length;resetFitParts();
 }
 function updatePartingPreview(){
  if(partingDrag)return;
@@ -289,6 +289,39 @@ function updatePartingPreview(){
  }catch(e){partingContext=null;$('partingInfo').textContent=e.message;}
  syncMove();
 }
+function fitPair(){
+ if(busy||!generated||!master||!unitConfirmed()||voxelPreview||$('sectionEnabled').checked||$('explode').checked||$('moveEnabled').checked||$('dragParting').checked||[master,...molds].some(m=>m&&offsetOf(m).lengthSq()>1e-12))return null;
+ const a=$('fitA').value,b=$('fitB').value;
+ const obj=id=>id==='master'?master:id!==''?molds[Number(id)]:null;
+ const first=obj(a),second=obj(b);
+ return first&&second&&first!==second?{first,second}:null;
+}
+function clearFit(){fitRevision++;$('fitInfo').hidden=true;$('fitInfo').textContent='';}
+function syncFit(reset=false){
+ const pair=fitPair();if(reset||(!busy&&!pair))clearFit();
+ $('analyzeFit').disabled=!pair;
+ for(const id of ['fitA','fitB','fitThreshold'])$(id).disabled=busy||!generated;
+}
+function resetFitParts(){
+ const a=$('fitA'),b=$('fitB');
+ for(const s of [a,b]){s.replaceChildren(new Option('Master','master'));if(generated)for(const [i,p] of generated.parts.entries())s.add(new Option(p.name+(p.role==='reference'?' (reference only)':''),String(i)));}
+ if(generated&&generated.parts.length)b.value='0';
+ syncFit(true);
+}
+for(const id of ['fitA','fitB','fitThreshold'])$(id).addEventListener('change',()=>syncFit(true));
+$('analyzeFit').addEventListener('click',async()=>{
+ const pair=fitPair();if(!pair)return;
+ const threshold=$('fitThreshold').value.trim();if(!threshold){message('Enter a clearance threshold.',true);return;}
+ const thresholdMm=Number(threshold);
+ lock(true);const revision=fitRevision;message('Analyzing part fit locally…');let result;
+ try{result=await task('fitAnalysis',pair.first.geometry.attributes.position.array,{second:pair.second.geometry.attributes.position.array,thresholdMm});}
+ catch(e){message(e.message,true);}
+ finally{lock(false);}
+ const current=fitPair();if(!result||revision!==fitRevision||current?.first!==pair.first||current?.second!==pair.second)return;
+ const r=result.report,labels={overlap:'Solid overlap detected.','sampled-near':'Sampled surfaces below threshold.','bounds-separated':'Bounding boxes certify separation at threshold.','unresolved':'Clearance threshold unresolved by sampling.'};
+ $('fitInfo').textContent=labels[r.status]+' Overlap: '+r.overlapMm3.toFixed(4)+' mm³ · Bounding-box lower bound: '+r.aabbLowerBoundMm.toFixed(3)+' mm · Sampled surface upper bound: '+r.sampledMinimumMm.toFixed(3)+' mm. No physical fit certification.';
+ $('fitInfo').hidden=false;message('Part fit analysis completed.');invalidate();
+});
 function thicknessTarget(){
  const active=[master,...molds].filter(m=>m?.visible);
  if(busy||!unitConfirmed()||$('sectionEnabled').checked||$('explode').checked||voxelPreview||$('moveEnabled').checked||$('dragParting').checked||active.length!==1||[master,...molds].some(m=>m&&offsetOf(m).lengthSq()>1e-12))return null;
@@ -354,7 +387,7 @@ $('sectionContours').addEventListener('click',()=>{
  $('sectionContourInfo').hidden=false;invalidate();
 });
 function updateSection(){
-  syncMeasurement(true);syncSectionContour(true);syncThickness(true);invalidate();
+  syncMeasurement(true);syncSectionContour(true);syncThickness(true);syncFit(true);invalidate();
   const meshes=[master,voxelPreview,...molds].filter(Boolean),active=meshes.filter(m=>m.visible);
   const enabled=$('sectionEnabled').checked&&active.length>0;
   if(enabled){
