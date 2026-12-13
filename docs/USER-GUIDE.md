@@ -187,3 +187,8 @@ Confirm units, show the model or mold part to measure, and turn off Section view
 ### Mother mold support shell
 
 Load the existing cured silicone mold geometry (not the product master), orient its intended casting opening upward, confirm units and set both shrinkage rates to zero. Select Existing silicone mold support, set the fit allowance, band spacing, wall and base thickness, and generate. Print mother-shell-left.stl, mother-shell-right.stl and mother-base.stl. The reference silicone is not a printing tool. The shell follows a conservative convex height envelope and may leave extra gaps on concave areas. Use external clamps, check actual contact and bottom support, ensure unobstructed access and verify physical release before pouring. The software does not certify deformation resistance or strength.
+
+
+### Custom seam fixtures for Mother Mold
+
+Enable Add custom seam bolt fixtures. Choose the number per seam, nominal bolt diameter, radial fit and thickness per ear. Generate and review both shell halves and the hardware dimensions in the report. The hole diameter equals nominal diameter plus twice radial clearance; grip length equals twice ear thickness, before washers and nuts. The geometry rejects blocked access and unsuitable dimensions. Print the two modified shells and separate base; obtain compatible external hardware and independently validate the fastening strength and preload. The ears hold the wall halves together, not the master or base. No physical load rating is supplied.
