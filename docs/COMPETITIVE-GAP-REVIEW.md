@@ -11,7 +11,7 @@ Sources:
 | Capability | Moldboxer documented | Moldmaker documented | MoldStudio / gap |
 |---|---|---|---|
 | Local processing | Desktop | Browser | Browser, free guest |
-| Import | STL, OBJ, other formats | STL/OBJ/SVG | STL and bounded geometry-only OBJ; SVG missing |
+| Import | STL, OBJ, other formats | STL/OBJ/SVG | STL, bounded geometry-only OBJ and restricted local filled SVG extrusion; broad SVG compatibility remains |
 | Adapted tooling | Model-adapted | 2D silhouette | Silhouette, bounded 3D offset, approximate Morph; dense exact clearance not certified |
 | Tray | Dedicated mode | Dedicated mode | Experimental dedicated integral silhouette tray now implemented; flat contact and solid checks; physical seating/release acceptance outstanding |
 | Multipart silicone | Custom planes, curved lines described as upcoming on plan page | Horizontal two-part | 2–4 parallel vertical stages and keys; independent plane orientation and final support missing |
@@ -33,7 +33,7 @@ Sources:
 
 P0 — current reference workflows: dedicated flat tray implemented experimentally (physical acceptance remains); explicit casting shrinkage compensation implemented (physical calibration remains); stepped shape-following cavity filler implemented experimentally; smooth adaptation and final casting registration; integral vessel seating posts implemented experimentally; positive fixation and general foundation outstanding; configurable fill/vent paths; independently editable parting planes; explicit build/edit/confirm; quantified geometric checks, actual-model and physical acceptance.
 
-P1 — productivity: SVG import (safe bounded paths); branding with owner-supplied logo/text; multi-master grid; support box reuse; multi-cut connectors and printer orientation; measurement and section contours.
+P1 — productivity: restricted SVG import implemented (broader compatibility remains); branding with owner-supplied logo/text; multi-master grid; support box reuse; multi-cut connectors and printer orientation; measurement and section contours.
 
 P2 — specialized systems: protective shell and fixtures; hollowing; skin and ceramic-specific workflows. Separate process constraints and test matrices. Do not equate marketed upcoming features with released features, or promise parity based on a feature count.
 
