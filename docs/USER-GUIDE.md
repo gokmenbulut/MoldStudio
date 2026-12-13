@@ -182,3 +182,8 @@ Choose Basic silicone casting box and Rectangular, enable Use fixed internal dim
 ### Measure in 3D
 
 Confirm units, show the model or mold part to measure, and turn off Section view and Separate parts. Reset preview offsets and exit candidate preview. Select Measure distance, click point A and point B on visible surfaces, then read the distance, signed axis differences and point coordinates in mm. Hide obstructing tooling even in X-ray view: the closest visible surface is picked. A third click starts a fresh measurement. Clear measurement removes markers, and selecting Measure distance again exits the tool. Measurements are not saved or exported and are cleared when the assembly changes. This is a point-to-point measurement, not an automatic thickness or closest-distance calculation.
+
+
+### Mother mold support shell
+
+Load the existing cured silicone mold geometry (not the product master), orient its intended casting opening upward, confirm units and set both shrinkage rates to zero. Select Existing silicone mold support, set the fit allowance, band spacing, wall and base thickness, and generate. Print mother-shell-left.stl, mother-shell-right.stl and mother-base.stl. The reference silicone is not a printing tool. The shell follows a conservative convex height envelope and may leave extra gaps on concave areas. Use external clamps, check actual contact and bottom support, ensure unobstructed access and verify physical release before pouring. The software does not certify deformation resistance or strength.
