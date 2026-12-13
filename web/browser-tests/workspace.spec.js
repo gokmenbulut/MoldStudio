@@ -707,3 +707,17 @@ test('SVG imports local filled geometry at chosen millimetre dimensions and reje
  await page.locator('#file').setInputFiles({name:'invalid.svg',mimeType:'image/svg+xml',buffer:Buffer.from(invalid)});
  await expect(page.locator('#status')).toContainText('Unsupported');await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('logo marking is previewed before explicit apply and original can be restored',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await page.locator('#brandingPanel summary').click();const svg='<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M0 0 H20 V10 H0 Z M5 2 H15 V8 H5 Z"/></svg>';
+ await page.locator('#brandFile').setInputFiles({name:'logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+ await expect(page.locator('#status')).toContainText('Logo marking candidate ready',{timeout:30000});
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
+ await page.locator('#brandCompare').click();await expect(page.locator('#status')).toContainText('Showing marked model preview');
+ await page.locator('#brandApply').click();await expect(page.locator('#status')).toContainText('Logo marking applied');
+ await expect(page.locator('#exports')).toBeEmpty();await expect(page.locator('#sizeinfo')).toContainText('66.00 mm');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await page.locator('#restore').click();await expect(page.locator('#sizeinfo')).toContainText('65.00 mm');await expect(page.locator('#exports')).toBeEmpty();
+});
