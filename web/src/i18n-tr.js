@@ -571,5 +571,19 @@ export const tr = {
   "Ceramic inlet diameter": "Seramik giriş çapı",
   "Invalid ceramic mold settings.": "Geçersiz seramik kalıp ayarları.",
   "All plaster references": "Tüm alçı referansları",
-  "Plaster side and bottom stock": "Alçı yan ve alt kalınlığı"
+  "Plaster side and bottom stock": "Alçı yan ve alt kalınlığı",
+  "Thin poured silicone skin · experimental": "İnce döküm silikon kabuk · deneysel",
+  "Thin silicone skin": "İnce silikon kabuk",
+  "Poured thin silicone layer around a closed flat-seated master; separate support may be needed.": "Kapalı, düz oturan model etrafında ince döküm silikon katmanı; ayrı destek gerekebilir.",
+  "Nominal silicone skin (mm)": "Nominal silikon kabuk kalınlığı (mm)",
+  "Skin inlet radius (mm)": "Kabuk giriş yarıçapı (mm)",
+  "Closed flat-seated master, at most 1,200 triangles. Thin poured silicone reference and three printable tools; clamp and seal manually. Check trapped air, tearing and physical release. Separate support may be required for the cured skin.": "Düz oturan kapalı model, en fazla 1.200 üçgen. İnce silikon referansı ve üç basılabilir parça; elle sıkıştırın ve sızdırmazlık sağlayın. Hava hapsi, yırtılma ve fiziksel çıkarılabilirliği kontrol edin. Kürlenmiş kabuk için ayrı destek gerekebilir.",
+  "Thin poured silicone layer using a bounded faceted 3D offset. Three removable tools and a silicone reference. Flat base, manual sealing and release checks.": "Sınırlı çok yüzlü 3D ofset ile ince döküm silikon katmanı. Üç sökülebilir parça ve silikon referansı. Düz taban, elle sızdırmazlık ve çıkarma kontrolleri.",
+  "Skin mold requires a closed master with at most 1,200 triangles.": "İnce kabuk için en fazla 1.200 üçgenli kapalı model gerekir.",
+  "Thin poured skin uses a faceted 3D offset, not certified constant thickness. Check flat seating, trapped air, tearing and release.": "İnce döküm kabuk çok yüzlü 3D ofset kullanır; sabit kalınlık sertifikası değildir. Düz oturma, hava hapsi, yırtılma ve çıkarmayı kontrol edin.",
+  "Nominal skin thickness": "Nominal kabuk kalınlığı",
+  "Offset kernel maximum reach": "Ofset çekirdeği azami erişimi",
+  "Same-margin box estimate": "Aynı boşluklu kutu tahmini",
+  "Silicone saving vs box": "Kutuya göre silikon tasarrufu",
+  "Invalid skin mold settings.": "Geçersiz ince kabuk ayarları."
 };
