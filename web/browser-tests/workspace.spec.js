@@ -782,3 +782,15 @@ test('mother mold fixture controls build matched fastening ears and invalidate p
  await expect(page.getByRole('button',{name:'Download mother-shell-left.stl',exact:true})).toBeVisible();
  await page.locator('#motherFixtures').uncheck();await expect(page.locator('#fixtureFields')).toBeHidden();await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('ceramic workflow separates plaster references from printable frame',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('ceramic');await expect(page.locator('#ceramicFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Mixed plaster volume');
+ await expect(page.getByRole('button',{name:'Download ceramic-base.stl',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download plaster-half-left.stl (reference only)',exact:true})).toBeVisible();
+ await page.locator('#partSelect').selectOption('silicone');await expect(page.locator('#partSelect option:checked')).toHaveText('All plaster references');
+ await page.locator('#ceramicInletY').fill('499');await page.locator('#ceramicInletY').blur();await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('surrounding stock',{timeout:30000});
+});
