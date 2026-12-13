@@ -531,5 +531,19 @@ export const tr = {
   "Select the first visible surface point.": "İlk görünür yüzey noktasını seçin.",
   "Select the second visible surface point.": "İkinci görünür yüzey noktasını seçin.",
   "No visible surface selected. Try another point.": "Görünür yüzey seçilmedi. Başka bir nokta deneyin.",
-  "Measure visible surfaces in assembled view. Disable section and separation, reset preview offsets, and confirm units.": "Montaj görünümünde görünür yüzeyleri ölçün. Kesiti ve parçaların ayrılmasını kapatın, önizleme hareketlerini sıfırlayın ve birimi doğrulayın."
+  "Measure visible surfaces in assembled view. Disable section and separation, reset preview offsets, and confirm units.": "Montaj görünümünde görünür yüzeyleri ölçün. Kesiti ve parçaların ayrılmasını kapatın, önizleme hareketlerini sıfırlayın ve birimi doğrulayın.",
+  "Mother mold support shell · experimental": "Sert destek kabuğu · deneysel",
+  "Existing silicone mold support": "Mevcut silikon kalıp desteği",
+  "Two rigid height-following halves and removable base around a cured silicone reference.": "Kürlenmiş silikon referansı etrafında yüksekliği takip eden iki sert parça ve sökülebilir taban.",
+  "Support fit allowance (mm)": "Destek oturma boşluğu (mm)",
+  "Support band spacing (mm)": "Destek katman aralığı (mm)",
+  "Import the existing cured silicone mold itself, upright with its opening at the top. Set shrinkage compensation to zero. Two rigid halves and a removable base; manual clamps and physical fit checks required.": "Mevcut kürlenmiş silikon kalıbı açıklığı yukarı bakacak şekilde yükleyin. Çekme telafisini sıfırlayın. İki sert yarım ve sökülebilir taban; elle kelepçeleme ve fiziksel uyum kontrolü gerekir.",
+  "Rigid support shell around existing cured silicone, not the original product. Open top, two halves and removable base.": "Orijinal ürün değil mevcut kürlenmiş silikon çevresinde sert destek kabuğu. Açık üst, iki yarım ve sökülebilir taban.",
+  "Mother mold requires a closed silicone reference with at most 100,000 triangles.": "Destek kabuğu için en fazla 100.000 üçgenli kapalı silikon referansı gerekir.",
+  "Use the existing cured silicone geometry, not the product. Confirm dimensions and verify physical support and removal.": "Ürün değil mevcut kürlenmiş silikon geometrisini kullanın. Ölçüleri, fiziksel desteği ve çıkarılabilirliği doğrulayın.",
+  "Silicone reference dimensions": "Silikon referans ölçüleri",
+  "Support fit allowance": "Destek oturma boşluğu",
+  "Support bands": "Destek katmanları",
+  "Support band spacing": "Destek katman aralığı",
+  "Invalid mother mold settings.": "Geçersiz destek kabuğu ayarları."
 };
