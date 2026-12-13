@@ -177,3 +177,8 @@ Choose Basic silicone casting box and Rectangular, confirm units, then enable Mu
 ### Reuse a rectangular casting box
 
 Choose Basic silicone casting box and Rectangular, enable Use fixed internal dimensions, and enter the actual internal width, length and height. Keep wall and floor settings unchanged to reproduce the same box. Generate with each new master or grid: if the master and required margins fit, the same tool geometry is produced. Check the box specification and measure the physical box before reusing it. Pour only to the fill depth measured from the inside floor; gross capacity includes unfilled headspace. Reuse is not physically certified; inspect the tool, seal and secure the masters.
+
+
+### Measure in 3D
+
+Confirm units, show the model or mold part to measure, and turn off Section view and Separate parts. Reset preview offsets and exit candidate preview. Select Measure distance, click point A and point B on visible surfaces, then read the distance, signed axis differences and point coordinates in mm. Hide obstructing tooling even in X-ray view: the closest visible surface is picked. A third click starts a fresh measurement. Clear measurement removes markers, and selecting Measure distance again exits the tool. Measurements are not saved or exported and are cleared when the assembly changes. This is a point-to-point measurement, not an automatic thickness or closest-distance calculation.
