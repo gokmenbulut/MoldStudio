@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.2
+- Replace the entire user-facing workspace with STL import, independent 3D transforms, optional repair and one-click automatic mold selection and STL downloads. Remove the former configuration and expert UI. Retain proven internal geometry and regression tests. This is a new candidate; prior acceptance is historical.
+
+
 All entries are development milestones, not stable releases.
 
 ## 1.0.0-rc.1

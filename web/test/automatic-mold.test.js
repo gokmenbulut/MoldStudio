@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import Module from 'manifold-3d';
+import {productionFixture} from './production-fixtures.js';
+import {expandMesh,inspect,bounds} from '../src/geometry.js';
+import {importParts,automaticPlan,automaticMold} from '../src/automatic-mold.js';
+const w=await Module();w.setup();
+function cube(size,offset=[0,0,0]){const a=w.Manifold.cube(size),b=a.translate(offset);try{return expandMesh(b.getMesh());}finally{b.delete();a.delete();}}
+function concat(...p){return new Float32Array(p.flatMap(x=>Array.from(x)));}
+test('STL import separates only disjoint closed parts and preserves source coordinates',()=>{
+ const a=cube([20,20,20]),b=cube([10,10,10],[40,0,0]),p=concat(a,b),parts=importParts(p);
+ assert.equal(parts.length,2);assert.deepEqual(parts.map(x=>bounds(x.positions).lo),[[0,0,0],[40,0,0]]);
+ assert.equal(parts.reduce((n,x)=>n+x.positions.length,0),p.length);
+ const overlap=concat(a,cube([10,10,10],[5,5,5]));assert.equal(importParts(overlap).length,1);
+ assert.equal(importParts(a.slice(9)).length,1);
+});
+test('automatic planner distinguishes a flat tray, upright hollow vessel and tall master',()=>{
+ assert.equal(automaticPlan(cube([60,50,8])).mode,'tray');
+ assert.equal(automaticPlan(productionFixture(w,'candle-jar').positions).mode,'vessel');
+ assert.equal(automaticPlan(cube([40,40,65])).mode,'morph');
+ const a=cube([60,50,8]),rotated=Float32Array.from(a);
+ for(let i=0;i<a.length;i+=3){rotated[i]=a[i+2];rotated[i+2]=-a[i];}
+ assert.equal(automaticPlan(rotated).mode,'morph');
+ assert.throws(()=>automaticPlan(a.slice(9)),/not closed/);
+});
+for(const [kind,source] of [['tray',()=>cube([60,50,8])],['morph',()=>cube([40,40,65])],['vessel',()=>productionFixture(w,'candle-jar').positions]]){
+ test('automatic '+kind+' produces printable closed parts',()=>{
+   const p=source(),original=p.slice(),r=automaticMold(w,p);
+   assert.equal(r.automatic.mode,kind);assert.ok(r.parts.some(x=>x.role!=='reference'));assert.ok(r.parts.every(x=>inspect(x.positions).closed));assert.ok(r.report.siliconeMl>0);assert.deepEqual(p,original);
+ });
+}
+test('automatic mold uses resized geometry rather than original dimensions',()=>{
+ const p=cube([40,50,8]),scaled=Float32Array.from(p,(x,i)=>x*(i%3===0?2:1));
+ const r=automaticMold(w,scaled);assert.deepEqual(bounds(r.master).size,[80,50,8]);
+});
