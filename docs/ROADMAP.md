@@ -105,3 +105,6 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [ ] Browser-scale runtime and peak-memory profiling on actual dense production STLs; further optimization based on measurements.
 
 See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented reference capabilities, open gaps and priority order.
+
+- [x] Experimental dedicated integral silhouette tray for flat-seated closed masters.
+- [ ] Tray draft/closure options, physical master seating and release acceptance.
