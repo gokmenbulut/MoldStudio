@@ -62,3 +62,22 @@ test('packed topology counters preserve defects and signed volume',()=>{
  const duplicate=new Float32Array([...p,...p.slice(0,9)]);assert.equal(inspect(duplicate).nonmanifold,3);
  const degenerate=new Float32Array([...p,0,0,0,0,0,0,0,0,0]);assert.equal(inspect(degenerate).degenerate,1);
 });
+
+test('tapered pour funnel enlarges the outlet while retaining a straight throat and closed mold',()=>{
+ const p=box(),plain=negative(w,p,{mode:'split'}),r=negative(w,p,{mode:'split',pourShape:'funnel',pourOutletRadius:6,pourFunnelDepth:5});
+ const pour=r.report.channels[0];assert.equal(pour.shape,'funnel');assert.equal(pour.radius,3);assert.equal(pour.outletRadiusMm,6);assert.equal(pour.funnelDepthMm,5);
+ assert.equal(r.report.castingMl,plain.report.castingMl);assert.deepEqual(r.report.dimensions,plain.report.dimensions);
+ assert.ok(r.report.materialMl<plain.report.materialMl);
+ for(const part of r.parts)assert.equal(inspect(part.positions).closed,true);
+ const upper=toSolid(w,r.parts[1].positions);
+ try{
+   const a=w.Manifold.cylinder(.1,5.5,5.5,48),probe=a.translate([0,0,49.8]);
+   try{const hit=upper.intersect(probe);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}}finally{a.delete();probe.delete();}
+ }finally{upper.delete();}
+ const auto=negative(w,p,{mode:'split',pourShape:'funnel',autoVents:true,autoVentCount:2});
+ assert.ok(auto.report.autoVents.placed>0);
+ assert.ok(auto.report.channels.slice(1).every(c=>Math.hypot(c.x,c.y)>6+c.radius+.5));
+ for(const extra of [{pourOutletRadius:3},{pourFunnelDepth:10},{pourOutletRadius:18},{ventRadius:1,ventX:6}])
+   assert.throws(()=>negative(w,p,{mode:'split',pourShape:'funnel',...extra}));
+ assert.throws(()=>settings({pourShape:'other'}),/funnel settings/);
+});
