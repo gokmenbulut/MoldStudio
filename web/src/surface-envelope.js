@@ -52,7 +52,10 @@ export function surfaceEnvelope(w,raw,input,{flat=false}={}){
    const baseProfile=oneSection(own(outer.offset(Math.max(2,s.wall*.5),'Round',2,64)),'Base');
    const base=one(own(own(baseProfile.extrude(s.floor)).translate([0,0,-s.floor])),'Base');
    if(flat){
-     const full=one(own(shell.add(base)),'Integral tray');extract('tray-box',full);
+     // Avoid a coplanar wall/base union. Extrude the rounded outer profile
+     // through the floor, then subtract the cavity as one solid.
+     const stockWithFloor=own(own(outer.extrude(h+s.floor)).translate([0,0,-s.floor]));
+     const full=one(own(stockWithFloor.subtract(domain)),'Integral tray');extract('tray-box',full);
    }else{
      const [right,left]=shell.splitByPlane([1,0,0],0).map(own);
      one(left,'Left wall');one(right,'Right wall');
