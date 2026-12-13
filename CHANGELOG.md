@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add bounded session-only design settings Undo/Redo with unit and orientation restoration, completed parting-drag tracking, keyboard shortcuts, redo branching and stale export invalidation. History resets on mesh replacement; no geometry snapshot storage.
 - Add optional loose alignment dowels for a single print-bed cut per oversized source, paired blind sockets, guarded material checks and STL reconstruction checks against intended modified tooling. Multi-cut connectors and physical clamping/sealing remain future work.
 - Add optional separate print-bed package with bounded recursive splitting of basic boxes and plain single-pour Morph tooling, fixed-axis size checks, exact serialized-solid reconstruction and cut-tree reporting. Original assembly unchanged; no automatic connector or seal geometry.
 - Add local directional draft/occlusion screening of closed masters for six axis directions, bounded centroid sampling, area indicators and red blocked-face overlay. Inspection only, not a demolding guarantee.
