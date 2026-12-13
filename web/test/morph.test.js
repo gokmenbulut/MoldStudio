@@ -158,8 +158,8 @@ test('multipart silicone rejects open master and invalid parting settings',()=>{
 
 test('tapered silicone keys transfer volume and carve matching staged divider recesses',()=>{
  const p=adaptedSample(w);
- for(const axis of ['x','y']){
-   const r=morphBox(w,p,{mode:'morph',clearance:9,wall:3,top:8,siliconeCount:3,siliconeAxis:axis,siliconeKeys:true,siliconeKeyCount:2});
+ for(const axis of ['x','y','angle']){
+   const r=morphBox(w,p,{mode:'morph',clearance:9,wall:3,top:8,siliconeCount:3,siliconeAxis:axis,siliconeAngle:35,siliconeKeys:true,siliconeKeyCount:2});
    const info=r.report.morph.parting,refs=r.parts.filter(p=>p.role==='reference'),dams=r.parts.filter(p=>p.purpose==='temporary-divider');
    assert.equal(info.registrationKeys.length,4);assert.equal(refs.length,3);
    assert.ok(Math.abs(info.regionVolumesMl.reduce((a,b)=>a+b,0)-r.report.siliconeMl)<1e-5);
@@ -168,7 +168,8 @@ test('tapered silicone keys transfer volume and carve matching staged divider re
      for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
      for(const k of info.registrationKeys){
        assert.ok(k.transferredMm3>0);
-       const center=k.centerMm.slice();center[axis==='x'?0:1]+=k.depthMm*.5;
+       const center=k.centerMm.map((v,i)=>v+k.releaseNormal[i]*k.depthMm*.5);
+       assert.ok(Math.abs(k.centerMm.reduce((sum,v,i)=>sum+v*info.normal[i],0)-info.cutsMm[k.interface-1])<1e-7);
        const c=w.Manifold.sphere(.15,12),probe=c.translate(center);
        try{
          const male=solids[r.parts.indexOf(refs[k.maleRegion-1])],female=solids[r.parts.indexOf(refs[k.femaleRegion-1])];
