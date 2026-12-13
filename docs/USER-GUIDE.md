@@ -192,3 +192,8 @@ Load the existing cured silicone mold geometry (not the product master), orient 
 ### Custom seam fixtures for Mother Mold
 
 Enable Add custom seam bolt fixtures. Choose the number per seam, nominal bolt diameter, radial fit and thickness per ear. Generate and review both shell halves and the hardware dimensions in the report. The hole diameter equals nominal diameter plus twice radial clearance; grip length equals twice ear thickness, before washers and nuts. The geometry rejects blocked access and unsuitable dimensions. Print the two modified shells and separate base; obtain compatible external hardware and independently validate the fastening strength and preload. The ears hold the wall halves together, not the master or base. No physical load rating is supplied.
+
+
+### Ceramic / plaster mold planning
+
+Load a closed product master and select Ceramic / plaster mold. Set side/bottom stock, top stock, frame wall and base, inlet radius and Y center, and your measured mixed plaster density. Generate and inspect both plaster references using All plaster references. Print the two frame walls and base only. The plaster halves describe intended geometry, not printable slip-casting molds. Prepare a parting bed, inlet former, registration keys, supports, release and seals separately for sequential pours with appropriate porous casting plaster. The mass report is based on mixed slurry density and is not a recipe. Confirm rigid extraction, actual shrinkage, drainage and firing behavior before production.
