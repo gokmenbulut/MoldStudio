@@ -197,3 +197,8 @@ Enable Add custom seam bolt fixtures. Choose the number per seam, nominal bolt d
 ### Ceramic / plaster mold planning
 
 Load a closed product master and select Ceramic / plaster mold. Set side/bottom stock, top stock, frame wall and base, inlet radius and Y center, and your measured mixed plaster density. Generate and inspect both plaster references using All plaster references. Print the two frame walls and base only. The plaster halves describe intended geometry, not printable slip-casting molds. Prepare a parting bed, inlet former, registration keys, supports, release and seals separately for sequential pours with appropriate porous casting plaster. The mass report is based on mixed slurry density and is not a recipe. Confirm rigid extraction, actual shrinkage, drainage and firing behavior before production.
+
+
+### Thin silicone skin
+
+Choose Thin silicone skin for a flat-based closed master. The current 3D offset engine is limited to 1,200 triangles; use validated simplification of a copy if needed. Set nominal skin thickness, inlet radius (at most half thickness), wall and base thickness. Generate and inspect the two shell halves, base and skin silicone reference. Print only the three tools and seal/clamp around the physical master. The report compares silicone including the inlet with a rectangular box using the same nominal margin; it does not promise material savings or uniform wall thickness. Verify filling, trapped air, release and tear resistance; use a separately validated support for the cured flexible skin during casting.
