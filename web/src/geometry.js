@@ -8,7 +8,7 @@ export function settings(input={}){
   }
   for(const k of ['bottom','top','ventRadius'])if(!Number.isFinite(s[k])||s[k]<0)throw Error(k+' must be nonnegative.');
   for(const k of ['rx','ry','rz','pourX','pourY','ventX','ventY'])if(!Number.isFinite(s[k]))throw Error('Invalid '+k);
-  if(!['rect','round','hull'].includes(s.shape)||!['box','open','split','core','adapted','profile','vessel','morph'].includes(s.mode))throw Error('Unknown mold type.');
+  if(!['rect','round','hull'].includes(s.shape)||!['box','open','split','core','adapted','profile','vessel','morph','tray'].includes(s.mode))throw Error('Unknown mold type.');
   if(!Number.isFinite(s.profileResolution)||s.profileResolution<.25||s.profileResolution>5||typeof s.profileBolts!=='boolean')throw Error('Invalid profile settings.');
   if(![s.fillerRadius,s.fillerDepth,s.fillerGap,s.fillerX,s.fillerY,s.bridgeGap].every(Number.isFinite)||s.fillerRadius<0||s.fillerDepth<0||s.fillerGap<1||s.bridgeGap<2)throw Error('Invalid vessel filler settings.');
   if(typeof s.vesselSeamBolts!=='boolean'||typeof s.vesselSeamGasket!=='boolean'||typeof s.vesselMounts!=='boolean'||typeof s.vesselGasket!=='boolean'||!Number.isFinite(s.mountDiameter)||s.mountDiameter<2||s.mountDiameter>8||!Number.isFinite(s.mountClearance)||s.mountClearance<.1||s.mountClearance>1)throw Error('Invalid vessel mounting settings.');
