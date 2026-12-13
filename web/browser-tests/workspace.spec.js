@@ -731,3 +731,12 @@ test('multi-cavity grid generation reports count and exports separate master lay
  await page.locator('#multiEnabled').uncheck();await expect(page.locator('#exports')).toBeEmpty();await expect(page.locator('#multiFields')).toBeHidden();
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});await expect(page.getByRole('button',{name:'Download master layout STL',exact:true})).toHaveCount(0);
 });
+
+test('fixed reusable box reports fill depth and rejects oversized models',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#reusePanel summary').click();await page.locator('#reuseBox').check();await expect(page.locator('#reuseFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Fill depth from floor');await expect(page.locator('#report')).toContainText('RECT:100x100x80:W3:F3');
+ await page.locator('#reuseHeight').fill('40');await page.locator('#reuseHeight').blur();await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('do not fit the reusable box',{timeout:30000});
+});
