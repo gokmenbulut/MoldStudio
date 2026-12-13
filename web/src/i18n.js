@@ -3,6 +3,7 @@ export const languages=['en','tr'];
 export const languageKey='moldstudio.language';
 export function readLanguage(storage){try{const v=storage?.getItem(languageKey);return languages.includes(v)?v:'en';}catch{return 'en';}}
 export function saveLanguage(storage,lang){try{if(languages.includes(lang))storage?.setItem(languageKey,lang);}catch{}}
+const localizeImportSuffix=rest=>rest.replace(' Check physical size before generation.',' Oluşturmadan önce fiziksel boyutu kontrol edin.').replace(' Select the STL source unit before generation or repair.',' Oluşturma veya onarımdan önce STL kaynak birimini seçin.');
 const dynamic=[
  [/^Step (\d+) of 4$/,(_,n)=>'Adım '+n+' / 4'],
  [/^Design history: (\d+) \/ (\d+) · up to 50 states\.$/,(_,a,b)=>'Tasarım geçmişi: '+a+' / '+b+' · en çok 50 durum.'],
@@ -11,7 +12,8 @@ const dynamic=[
  [/^Download assembly ZIP$/,()=> 'Montaj ZIP paketini indir'],
  [/^Download print-bed ZIP$/,()=> 'Baskı ZIP paketini indir'],
  [/^Pour stage (\d+)(.*)$/,(_,n,rest)=>'Döküm aşaması '+n+rest],
- [/^Model loaded\.(.*)$/,(_,rest)=>'Model yüklendi.'+translate(rest,'tr')],
+ [/^Model loaded\.(.*)$/,(_,rest)=>'Model yüklendi.'+localizeImportSuffix(rest)],
+ [/^Model displayed\. Try mesh repair, or use box-only for a container without a silicone estimate\.(.*)$/,(_,rest)=>'Model görüntülendi. Ağ onarımını deneyin veya silikon tahmini olmadan kap oluşturmak için yalnızca kutuyu kullanın.'+localizeImportSuffix(rest)],
  [/^Physical size: (.+) · Source unit: (.+)$/,(_,size,unit)=>'Fiziksel boyut: '+size+' · Kaynak birim: '+unit],
  [/^Unconfirmed preview: (.+) if source is mm\. Choose the actual STL unit\.$/,(_,size)=>'Doğrulanmamış önizleme: '+size+' (kaynak mm ise). Gerçek STL birimini seçin.'],
  [/^(\d+) \/ (\d+) placed$/,(_,a,b)=>a+' / '+b+' yerleştirildi'],
