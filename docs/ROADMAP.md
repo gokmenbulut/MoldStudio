@@ -44,7 +44,8 @@ The [adapted silicone box system](MOLD-SYSTEM-DESIGN.md) remains the engineering
 - [x] Session-only design settings undo/redo, bounded history and keyboard shortcuts.
 - [x] English/Turkish UI localization foundation, language preference, controls, guidance and report headings.
 - [ ] Full technical diagnostic/warning localization, localized exported instructions and mesh-edit undo/redo.
-- [ ] Responsive and accessible UI, browser compatibility, examples.
+- [x] Responsive workspace foundation, focus view, quick section navigation and compact reports.
+- [ ] Manual accessibility, browser compatibility, examples and novice usability acceptance.
 - [ ] Source/distribution license approval and third-party notice review.
 - [ ] Stable web release with verified publish, checksums and known limitations.
 - [ ] Optional accounts and database only when needed; guest workflows stay free and local.
@@ -60,7 +61,8 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [x] Two contour-following Morph seam grooves with checked base-mouth overlap and mating material.
 - [ ] Physical base/seam junction continuity, continuous contour-following rails, clamping/preload, base locking, physical clip fit and sealing tests.
 - [ ] OBJ/SVG import, print-bed-aware part splitting, shrinkage compensation and full guided design/confirmation stages.
-- [ ] Turkish/English interface and manual novice usability acceptance.
+- [x] Turkish/English interface foundation.
+- [ ] Manual novice usability acceptance.
 
 - [x] Experimental concave height-dependent raster slabs with checked connected cavities and optional clip assembly.
 - [ ] Smooth concave surface reconstruction with quantified 3D clearance and wall thickness; physical release and leakage tests.
