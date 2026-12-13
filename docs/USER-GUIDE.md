@@ -142,3 +142,8 @@ Open Material shrinkage compensation and enter measured linear percentages for s
 ### Shape-adapted vessel filler
 
 Choose Vessel and enable Shape-adapted stepped filler. The vessel must be a closed connected upright solid, with a flat rim, accessible central cavity and automatic radius. Set inner silicone gap, depth (0 = automatic), center and band spacing. The algorithm nests lower contours inside upper contours and tests expanded clearance guards against the master. If it rejects the shape, change orientation, depth or gap, or explicitly select cylindrical mode. The report lists the actual bands and guard clearance, and the central probe diameter is not the filler outer diameter. Print the registered filler bridge with the other tools. This feature does not guarantee silicone release, master support or final casting alignment.
+
+
+### Integral master support posts
+
+In Vessel mode, enable Add four integral master support posts for a closed flat-bottom vessel. Set the post radius and the desired bottom silicone gap. If four guarded symmetric contact points cannot be placed, reduce the radius or use separate supports. The posts are part of vessel-base.stl and reduce the silicone volume. They leave four openings in the outer silicone. Use an independently verified anti-lift fixture during silicone pouring and plan the sealing of the openings before final casting. The posts do not hold the master against buoyancy.
