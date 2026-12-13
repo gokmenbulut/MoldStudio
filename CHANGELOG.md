@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Retry strict Skin Mold generation using five equivalent shell construction orders and three bounded kernel azimuths. Keep original envelope partition, connectivity, STL volume, symmetric difference and overlap checks; report the selected construction and angle. CI verification required.
 - Add two-part assembly fit inspection: actual solid intersection volume, AABB clearance lower bound, sampled surface minimum upper bound and explicit unresolved status.
 - Build strict Skin Mold halves by independent stock/cavity subtraction and check exported outer-envelope partition; preserve previous strict volume and overlap limits.
 - Add worker-based directional material chord screening, sampled thickness statistics and thin interval overlay with explicit uncertainty and work limits.

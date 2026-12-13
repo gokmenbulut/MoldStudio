@@ -22,21 +22,22 @@ function ballBounds(p){
  return {inner,outer};
 }
 export function adaptedBox(w,raw,input,{strictExport=false}={}){
- if(!strictExport)return buildAdaptedBox(w,raw,input,false,0);
+ if(!strictExport)return buildAdaptedBox(w,raw,input,false,0,'split-shell');
  // A different azimuth of the same circumscribed ball preserves its
  // nominal reach and containment guarantees, but avoids coincident facets
  // in the fixed X=0 parting plane. Retry only geometry/export failures.
  const failures=[];
- for(const phase of [0,17,31]){
-   try{return buildAdaptedBox(w,raw,input,true,phase);}
+ const methods=['independent-half-stock-subtraction','split-shell','half-stock-full-cutter','shell-half-intersection','canonical-domain-cutter'];
+ for(const method of methods)for(const phase of [0,17,31]){
+   try{return buildAdaptedBox(w,raw,input,true,phase,method);}
    catch(e){
      if(!/strict STL validation failed|Strict skin |Shell split lost material|disconnected nonzero-volume components/i.test(e.message))throw e;
-     failures.push(phase+' degrees: '+e.message);
+     failures.push(method+' / '+phase+' degrees: '+e.message);
    }
  }
- throw Error('Strict skin geometry failed all bounded kernel orientations: '+failures.join('; '));
+ throw Error('Strict skin geometry failed all bounded construction strategies: '+failures.join('; '));
 }
-function buildAdaptedBox(w,raw,input,strictExport,phase){
+function buildAdaptedBox(w,raw,input,strictExport,phase,method){
  const s=settings(input);
  if(s.mode!=='adapted'||s.envelope)throw Error('Adapted tooling requires a closed master.');
  const master=transform(raw,s),q=inspect(master),b=bounds(master);
@@ -103,7 +104,44 @@ function buildAdaptedBox(w,raw,input,strictExport,phase){
      const cavityHalf=own(inner.intersect(clipHalf));
      return own(own(stockHalf.subtract(cavityHalf)).subtract(gate));
    };
-   const [rightRaw,leftRaw]=strictExport?[buildHalf(1),buildHalf(-1)]:shell.splitByPlane([1,0,0],0).map(own);
+   // Boolean operations on coincident seams can be numerically sensitive.
+   // Equivalent construction orders are tried with the same physical seam,
+   // nominal offsets and inlet. Every candidate must pass the same gates.
+   let rightRaw,leftRaw;
+   if(method==='independent-half-stock-subtraction'){
+     [rightRaw,leftRaw]=[buildHalf(1),buildHalf(-1)];
+   }else if(method==='split-shell'){
+     [rightRaw,leftRaw]=shell.splitByPlane([1,0,0],0).map(own);
+   }else if(method==='shell-half-intersection'){
+     [rightRaw,leftRaw]=[1,-1].map(sign=>own(shell.intersect(halfStock(sign))));
+   }else{
+     // Canonicalize only closed, quantitatively equivalent intermediate
+     // solids. The original envelope remains the independent final target.
+     const canonical=(solid,label)=>{
+       const limit=Math.max(.01,solid.volume()*1e-4);
+       for(const t of [0,.0001,.001,.005]){
+         const candidate=t?own(solid.simplify(t)):solid;
+         const raw=expandMesh(candidate.getMesh());
+         for(const reface of [false,true]){
+           const p=reface?refaceCollinear(raw).positions:raw;
+           const quality=inspect(p);
+           if(!quality.closed)continue;
+           let exact;
+           try{exact=own(toSolid(w,p));}catch{continue;}
+           if(Math.abs(exact.volume()-solid.volume())>limit||
+              Math.abs(exact.volume()-quality.volumeMl*1000)>Math.max(.01,quality.volumeMl*.001)||
+              exact.decompose().map(own).filter(p=>Math.abs(p.volume())>1e-6).length!==1)continue;
+           const delta=own(exact.subtract(solid)).volume()+own(solid.subtract(exact)).volume();
+           if(delta<=limit)return exact;
+         }
+       }
+       throw Error('Strict skin intermediate STL validation failed: '+label);
+     };
+     const stock=method==='canonical-domain-cutter'?canonical(outer,'outer envelope'):outer;
+     const cavity=method==='canonical-domain-cutter'?canonical(inner,'silicone domain'):inner;
+     const cutter=own(cavity.add(gate));
+     [rightRaw,leftRaw]=[1,-1].map(sign=>own(own(stock.intersect(halfStock(sign))).subtract(cutter)));
+   }
    // Exact plane contact can leave a zero-volume numerical fragment.
    // Remove only negligible-volume split artifacts, never master triangles
    // or substantive disconnected tool components. Account for all removals.
@@ -168,7 +206,7 @@ function buildAdaptedBox(w,raw,input,strictExport,phase){
      const difference=Math.abs(combinedVolume-outerVolume);
      const outside=assembly.reduce((n,a)=>n+own(a.subtract(outer)).volume(),0);
      if(difference>limit||outside>.01)throw Error('Strict skin outer envelope conservation failed: volume delta '+difference.toFixed(6)+' mm³, exterior '+outside.toFixed(6)+' mm³.');
-     partitionCheck={method:'independent-half-stock-subtraction',outerVolumeMm3:outerVolume,combinedVolumeMm3:combinedVolume,volumeErrorMm3:difference,volumeLimitMm3:limit,outsideMm3:outside};
+     partitionCheck={method,outerVolumeMm3:outerVolume,combinedVolumeMm3:combinedVolume,volumeErrorMm3:difference,volumeLimitMm3:limit,outsideMm3:outside};
    }
    const boxMl=((b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*(b.size[2]+s.clearance)-m.volume())/1000;
    const bodyMl=body.volume()/1000,volume=silicone.volume()/1000;

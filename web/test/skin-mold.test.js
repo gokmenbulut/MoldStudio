@@ -18,6 +18,7 @@ test('thin silicone skin exports three distinct tools and one reference with exa
  assert.ok(Math.abs(a.savingsPercent-(1-r.report.siliconeMl/a.rectangularBaselineMl)*100)<1e-8);
  assert.ok(a.kernelMaxReachMm>=3);
  assert.ok([0,17,31].includes(a.kernelAzimuthDegrees));
+ assert.ok(['independent-half-stock-subtraction','split-shell','half-stock-full-cutter','shell-half-intersection','canonical-domain-cutter'].includes(a.partitionCheck.method));
  assert.ok(a.partitionCheck.volumeErrorMm3<=a.partitionCheck.volumeLimitMm3);
  assert.ok(a.partitionCheck.outsideMm3<=.01);
  assert.equal(a.exportChecks.length,4);
@@ -28,6 +29,10 @@ test('thin silicone skin exports three distinct tools and one reference with exa
  const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
  try{for(let i=0;i<solids.length;i++){assert.equal(inspect(r.parts[i].positions).closed,true);for(const other of [...solids.slice(i+1),master]){const hit=solids[i].intersect(other);try{assert.ok(hit.volume()<.01);}finally{hit.delete();}}}}finally{[...solids,master].forEach(s=>s.delete());}
  const thick=skinMold(w,raw,{...opts,skinThickness:5});assert.ok(thick.report.siliconeMl>r.report.siliconeMl);
+ const thickChecks=thick.report.skin;
+ assert.ok(thickChecks.partitionCheck.volumeErrorMm3<=thickChecks.partitionCheck.volumeLimitMm3);
+ assert.ok(thickChecks.partitionCheck.outsideMm3<=.01);
+ for(const check of thickChecks.exportChecks)assert.ok(check.symmetricDifferenceMm3<=check.limitMm3);
 });
 test('thin skin rejects invalid parameters, open and dense masters',()=>{
  const raw=adaptedSample(w);
