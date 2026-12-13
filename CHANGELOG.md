@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add independent silicone and casting linear shrinkage compensation, exact compound inverse factor, compensated model preview/export, unchanged physical tooling settings, target-size report and project/history integration. Direct negatives require zero silicone shrinkage.
 - Add experimental integral silhouette tray for closed flat-seated masters, connected one-piece tool, separate silicone reference, flat contact threshold, serialized solid checks, purpose-first UI and bilingual report headings.
 - Add local geometry-only OBJ import with bounded convex polygon triangulation, explicit units and existing topology checks. Add independent reference product gap matrix; no parity claim.
 - Reduce topology inspection allocations with exact packed numeric edge counters, direct coordinate writes and a binary STL writer that bypasses temporary render geometry. Preserve geometry and resource limits; add defect and export regressions.
