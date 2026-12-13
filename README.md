@@ -284,3 +284,7 @@ Automated tests generate four original synthetic masters in millimetres: an open
 ### Performance safeguards
 
 Topology inspection packs exact integer edge identifiers and counts into numeric map entries, avoiding per-face arrays and string edge keys. Coordinate transforms write directly to Float32 storage. Binary STL exports write triangle positions and face normals directly without temporary render geometries. Existing mesh limits, worker timeouts and geometric acceptance criteria are unchanged. A development microbenchmark on 120,000 synthetic triangles (10,000 disconnected cubes, three runs per implementation) gave median inspection times of 649 ms before and 327 ms after in the same JavaScript execution environment, with identical reports. This is not a browser latency, peak memory or real-model benchmark.
+
+### Geometry-only OBJ import
+
+Import STL or UTF-8 Wavefront OBJ locally. OBJ accepts XYZ vertices, triangles and strictly convex planar polygons (3–64 vertices), including relative vertex indices. Materials, normals and texture coordinates are ignored; no external assets are loaded. Concave, self-intersecting, nonplanar or ambiguous polygons must be triangulated in source CAD first. Units require explicit confirmation. Existing STL topology and generation rules apply. See [reference gap review](docs/COMPETITIVE-GAP-REVIEW.md) for the remaining scope.
