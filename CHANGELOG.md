@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add optional removable cross-pin keepers to Morph sliding clips, with geometric lift blocking, horizontal insertion/removal sweeps, exact exported STL assembly checks and separate printable keeper parts. Physical strength, retention and fit are unverified.
 - Add selected-plane 3D translation gizmo constrained to its normal, with rounded persisted offsets, invalid-release cancellation, and generated-export invalidation. Mutually exclusive with preview-object movement. Numeric and geometry validation remain authoritative.
 - Add a common custom vertical parting angle (0 to less than 180 degrees) using projected master coordinates, with matching divider/key orientation, preview, report and project persistence. Independent tilt and direct dragging remain future work.
 - Add independent offsets for each of up to three parallel silicone parting planes, with color-coded preview, physical cut coordinates, spacing validation, project compatibility and report metadata. Arbitrary angles and direct gizmo dragging remain future work.
