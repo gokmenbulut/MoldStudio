@@ -15,7 +15,7 @@ Sources:
 | Adapted tooling | Model-adapted | 2D silhouette | Silhouette, bounded 3D offset, approximate Morph; dense exact clearance not certified |
 | Tray | Dedicated mode | Dedicated mode | Experimental dedicated integral silhouette tray now implemented; flat contact and solid checks; physical seating/release acceptance outstanding |
 | Multipart silicone | Custom planes, curved lines described as upcoming on plan page | Horizontal two-part | 2–4 parallel vertical stages and keys; independent plane orientation and final support missing |
-| Hollow vessels | Shape-adapted cores | Explicitly out of MVP | Cylindrical filler and bridge, direct core; general shape-adapted filler/final casting alignment missing |
+| Hollow vessels | Shape-adapted cores | Explicitly out of MVP | Cylindrical and experimental stepped shape-adapted filler with registered bridge; smooth adaptation and final casting alignment outstanding |
 | Direct negatives | Open base, top funnel, extraction assistance | Out of MVP | Open/split/core, high-point vents; configurable funnels and verified extraction missing |
 | Base and closure | Seals, keys, clamps | Keys, clamps, pins | Bolts, grooves, clips and keepers; master fixture, compression, physical leakage and fit outstanding |
 | Channels | Custom flow/support channels | Funnel/channel parameters | Manual pour/vent and heuristic automatic vents for split direct negative; flexible silicone paths and support pillars missing |
@@ -31,7 +31,7 @@ Sources:
 
 ## Priority order for remaining development
 
-P0 — current reference workflows: dedicated flat tray implemented experimentally (physical acceptance remains); explicit casting shrinkage compensation implemented (physical calibration remains); shape-following cavity filler and final casting registration; master seating/foundation; configurable fill/vent paths; independently editable parting planes; explicit build/edit/confirm; quantified geometric checks, actual-model and physical acceptance.
+P0 — current reference workflows: dedicated flat tray implemented experimentally (physical acceptance remains); explicit casting shrinkage compensation implemented (physical calibration remains); stepped shape-following cavity filler implemented experimentally; smooth adaptation and final casting registration; master seating/foundation; configurable fill/vent paths; independently editable parting planes; explicit build/edit/confirm; quantified geometric checks, actual-model and physical acceptance.
 
 P1 — productivity: SVG import (safe bounded paths); branding with owner-supplied logo/text; multi-master grid; support box reuse; multi-cut connectors and printer orientation; measurement and section contours.
 
