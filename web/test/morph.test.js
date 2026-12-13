@@ -265,3 +265,18 @@ test('Morph base gasket is a closed continuous groove without changing silicone 
  assert.throws(()=>morphBox(w,p,{...opts,morphBaseGasket:true,wall:1,morphGasketWidth:2}),/wall footprint/);
  assert.throws(()=>settings({morphGasketWidth:.1}),/gasket settings/);
 });
+
+test('Morph seam gasket channels meet base groove and preserve cavity',()=>{
+ const rawSolid=w.Manifold.cube([50,40,65],true);let p;try{p=expandMesh(rawSolid.getMesh());}finally{rawSolid.delete();}
+ const opts={mode:'morph',clearance:4,wall:3,top:4,floor:3,morphBaseGasket:true};
+ const plain=morphBox(w,p,opts),r=morphBox(w,p,{...opts,morphSeamGasket:true});
+ const g=r.report.morph.seamGasket;
+ assert.equal(g.count,2);assert.equal(g.physicalSealVerified,false);assert.equal(g.externalSealRequired,true);
+ assert.equal(g.junctions.length,2);assert.ok(g.junctions.every(j=>j.overlapPercent>=50&&j.baseOverlapMm2>=.05));
+ assert.ok(g.grooveVolumeMl>0);assert.ok(Math.abs(plain.report.siliconeMl-r.report.siliconeMl)<1e-8);
+ assert.deepEqual(plain.parts[1].positions,r.parts[1].positions);assert.deepEqual(plain.parts[2].positions,r.parts[2].positions);
+ assert.ok(Math.abs(plain.parts[0].volumeMl-r.parts[0].volumeMl-g.grooveVolumeMl)<1e-6);
+ for(const part of r.parts)assert.equal(inspect(part.positions).closed,true,part.name);
+ assert.throws(()=>morphBox(w,p,{...opts,morphBaseGasket:false,morphSeamGasket:true}),/requires the continuous base gasket/);
+ assert.throws(()=>settings({morphSeamGasket:1}),/gasket settings/);
+});
