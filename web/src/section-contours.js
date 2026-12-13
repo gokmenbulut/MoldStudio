@@ -32,7 +32,7 @@ export function sectionContours(p,axis,position){
    const from=register(q[0]),to=register(q[1]);
    if(edges.length>=maxSegments)throw Error('Section exceeds 50,000 contour segments.');
    edges.push([from,to]);
-   out.set(from,(out.get(from)||[]).concat(to));incoming.set(to,(incoming.get(to)||0)+1);
+   if(out.has(from))ambiguous++;else out.set(from,to);incoming.set(to,(incoming.get(to)||0)+1);
  }
  const segments=new Float32Array(edges.length*6);
  let perimeter=0;
@@ -40,7 +40,7 @@ export function sectionContours(p,axis,position){
    const [a,b]=edges[i].map(k=>vertices.get(k));segments.set(a,i*6);segments.set(b,i*6+3);
    perimeter+=Math.hypot(b[u]-a[u],b[v]-a[v]);
  }
- const closed=ambiguous===0&&vertices.size>0&&[...vertices.keys()].every(id=>out.get(id)?.length===1&&incoming.get(id)===1);
+ const closed=ambiguous===0&&vertices.size>0&&[...vertices.keys()].every(id=>out.has(id)&&incoming.get(id)===1);
  let area=null,loops=null;
  if(closed){
    let signedArea=0,count=0;const visited=new Set();
@@ -49,7 +49,7 @@ export function sectionContours(p,axis,position){
      count++;let next=id;const origin=vertices.get(id);
      do{
        if(visited.has(next))throw Error('Invalid section loop.');
-       visited.add(next);const a=vertices.get(next),end=out.get(next)[0],b=vertices.get(end);
+       visited.add(next);const a=vertices.get(next),end=out.get(next),b=vertices.get(end);
        signedArea+=((a[u]-origin[u])*(b[v]-origin[v])-(b[u]-origin[u])*(a[v]-origin[v]))/2;
        next=end;
      }while(next!==id);
