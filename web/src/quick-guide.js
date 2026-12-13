@@ -4,6 +4,7 @@ export const purposes=[
  {id:'morph',title:'Figurine / sculpted object',detail:'Height-following silicone box; smooth or detailed stepped sections.'},
  {id:'vessel',title:'Jar / hollow vessel',detail:'Removable filler to reduce silicone in an upright cavity.'},
  {id:'profile',title:'Wide / irregular object',detail:'Open-top split walls follow the XY silhouette.'},
+ {id:'tray',title:'Tray / soap / flat decoration',detail:'One-piece silhouette container with integral floor for a flat-seated master.'},
  {id:'box',title:'Simple silicone container',detail:'Rectangular, round or convex-outline box.'},
  {id:'adapted',title:'Closed, simple master',detail:'Experimental full 3D offset; up to 1,200 triangles.'},
  {id:'split',title:'Direct printed negative',detail:'Rigid two-part negative; not a flexible silicone mold.'}
