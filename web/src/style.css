@@ -22,3 +22,5 @@
 #voxelInfo{white-space:pre-line;overflow-wrap:anywhere}#voxelPanel summary{font-weight:650;font-size:12px;cursor:pointer}
 
 .history-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.history-controls .quiet{margin:0}.history-controls+#historyInfo{margin:6px 0 12px}
+
+#language{font:inherit;font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:white;color:#243746;max-width:110px}@media(max-width:600px){.header-end{gap:8px}#language{padding:5px;max-width:85px}}
