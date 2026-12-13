@@ -40,3 +40,5 @@ P2 — specialized systems: protective shell and fixtures; hollowing; skin and c
 All priorities remain subject to owner approval and documented acceptance. No final completion notice until agreed scope is reconciled, CI and release gates are satisfied, and owner handoff is ready. Physical or live tests not performed remain NOT TESTED.
 
 Reusable tooling update: fixed-size rectangular box with deterministic dimension specification and compatible single/grid masters is implemented; modular walls, inserts and physical reuse remain outstanding.
+
+Inspection update: physical two-point surface distance and signed XYZ deltas implemented; snapping, section contours and certified thickness/clearance remain outstanding.
