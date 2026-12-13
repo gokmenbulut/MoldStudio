@@ -740,3 +740,26 @@ test('fixed reusable box reports fill depth and rejects oversized models',async(
  await page.locator('#reuseHeight').fill('40');await page.locator('#reuseHeight').blur();await expect(page.locator('#exports')).toBeEmpty();
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('do not fit the reusable box',{timeout:30000});
 });
+
+test('two surface picks measure model in millimetres and preserve generated exports',async({page})=>{
+ await page.goto('/');await expect(page.locator('#measureToggle')).toBeDisabled();
+ await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await page.locator('#showMold').uncheck();await page.locator('[data-view="top"]').click();
+ await page.locator('#measureToggle').click();await expect(page.locator('#measureInfo')).toContainText('Select the first');
+ const canvas=page.locator('#viewport canvas');const b=await canvas.boundingBox();
+ const dx=Math.min(b.width,b.height)*.035;
+ await page.mouse.click(b.x+b.width/2-dx,b.y+b.height/2);
+ await expect(page.locator('#measureInfo')).toContainText('Select the second');
+ await page.mouse.click(b.x+b.width/2+dx,b.y+b.height/2);
+ await expect(page.locator('#measureInfo')).toContainText('Distance:');
+ const value=await page.locator('#measureInfo').textContent(),match=value.match(/Distance: ([\d.]+) mm/);
+ expect(Number(match[1])).toBeGreaterThan(0);expect(Number(match[1])).toBeLessThan(50);
+ expect(value).toMatch(/ΔZ -?0\.00 mm/);
+ await page.locator('#language').selectOption('tr');await expect(page.locator('#measureInfo')).toContainText('Mesafe:');
+ await page.locator('#language').selectOption('en');
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
+ await page.locator('#sectionEnabled').check();await expect(page.locator('#measureToggle')).toBeDisabled();await expect(page.locator('#measureInfo')).toBeHidden();
+ await page.locator('#sectionEnabled').uncheck();await expect(page.locator('#measureToggle')).toBeEnabled();
+ await page.locator('#measureToggle').click();await page.locator('#moveEnabled').check();await expect(page.locator('#measureToggle')).toHaveAttribute('aria-pressed','false');
+});
