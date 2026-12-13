@@ -7,6 +7,7 @@ import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
+import {printBedPlan} from './print-bed.js';
 import {releaseAnalysis} from './release-analysis.js';
 import {optimizeSolid} from './optimize-solid.js';
 import {voxelRemesh} from './voxel-remesh.js';
@@ -47,8 +48,9 @@ self.onmessage=async({data})=>{
       else if(s.mode==='vessel')result=vesselTooling(await getKernel(),raw,s);
       else if(s.mode==='morph')result=morphBox(await getKernel(),raw,s);
       else result=negative(await getKernel(),raw,s);
+      if(s.printBedEnabled){try{const plan=printBedPlan(await getKernel(),result,s);result.printBedParts=plan.parts;result.report.printBed=plan.report;}catch(e){result.report.printBed={status:'unavailable',reason:String(e?.message||e)};}}
     }
-    const transfer=result.parts?[result.master.buffer,...result.parts.map(p=>p.positions.buffer)]:result.positions?[result.positions.buffer]:result.lines?Object.values(result.lines).map(p=>p.buffer):[];
+    const transfer=result.parts?[result.master.buffer,...result.parts.map(p=>p.positions.buffer),...(result.printBedParts||[]).map(p=>p.positions.buffer)]:result.positions?[result.positions.buffer]:result.lines?Object.values(result.lines).map(p=>p.buffer):[];
     self.postMessage({id,ok:true,result},transfer);
   }catch(e){self.postMessage({id,ok:false,error:String(e?.message||e)});}
 };
