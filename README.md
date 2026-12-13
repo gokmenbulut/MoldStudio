@@ -268,3 +268,7 @@ Enable Create separate print-bed package and enter XYZ dimensions (20–1500 mm)
 ### Design undo/redo
 
 The active model has a session-only history of up to 50 validated design settings snapshots, including source unit, mode, dimensions, orientation, parting plane settings (including completed 3D plane drags), closure, sealing, vents and print-bed settings. Undo/Redo clears generated molds and requires regeneration. A new valid edit after undo discards the redo branch. Invalid numeric edits can be discarded with Undo. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y work outside editable controls. Importing a new model, opening a project or changing the mesh (repair, remesh, optimization, restore) resets the history. No geometry copies, inspection offsets, camera views, unapplied candidates or generated exports are kept in history; history is not persisted in project files.
+
+### Language selection (English / Türkçe)
+
+Use the header selector to switch English and Turkish without resetting the model, settings, history or generated files. The preference is stored locally in the browser; English is the default. The Turkish presentation covers static controls, workflow guidance, report headings and common dynamic status messages. Untranslated technical diagnostics and detailed geometry warnings remain in English; exported file names, JSON reports, manifests, project settings and package instructions stay in their original technical format. Localization does not modify geometry or exported data.
