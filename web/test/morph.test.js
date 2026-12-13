@@ -247,3 +247,21 @@ test('removable keeper pins block clip lift and have clear horizontal removal',(
  }finally{solids.forEach(x=>x.delete());}
  assert.throws(()=>morphBox(w,p,{...opts,scale:.1,top:1,morphClipKeepers:true}),/16 mm/);
 });
+
+test('Morph base gasket is a closed continuous groove without changing silicone capacity',()=>{
+ const rawSolid=w.Manifold.cube([50,40,65],true);let p;try{p=expandMesh(rawSolid.getMesh());}finally{rawSolid.delete();}
+ const opts={mode:'morph',clearance:4,wall:3,top:4,floor:3};
+ for(const morphDetail of ['convex','concave']){
+   const plain=morphBox(w,p,{...opts,morphDetail}),r=morphBox(w,p,{...opts,morphDetail,morphBaseGasket:true});
+   const g=r.report.morph.baseGasket;
+   assert.equal(g.continuous,true);assert.equal(g.externalSealRequired,true);
+   assert.equal(g.widthMm,1);assert.equal(g.depthMm,.6);assert.ok(g.grooveVolumeMl>0);
+   assert.ok(Math.abs(plain.report.siliconeMl-r.report.siliconeMl)<1e-8);
+   assert.deepEqual(plain.parts[0].positions,r.parts[0].positions);assert.deepEqual(plain.parts[1].positions,r.parts[1].positions);
+   assert.ok(Math.abs(plain.parts[2].volumeMl-r.parts[2].volumeMl-g.grooveVolumeMl)<1e-6);
+   for(const part of r.parts)assert.equal(inspect(part.positions).closed,true,part.name);
+ }
+ assert.throws(()=>morphBox(w,p,{...opts,morphBaseGasket:true,floor:1,morphGasketDepth:.6}),/remaining base thickness/);
+ assert.throws(()=>morphBox(w,p,{...opts,morphBaseGasket:true,wall:1,morphGasketWidth:2}),/wall footprint/);
+ assert.throws(()=>settings({morphGasketWidth:.1}),/gasket settings/);
+});
