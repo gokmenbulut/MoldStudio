@@ -169,3 +169,10 @@ test('Morph base alignment settings round trip and default off for older project
  for(const k of ['morphBaseAlignment','morphAlignRadius','morphAlignDepth','morphAlignClearance'])delete f.settings[k];
  p=decodeProject(encodeProject(f).buffer).settings;assert.equal(p.morphBaseAlignment,false);assert.equal(p.morphAlignRadius,.6);
 });
+
+test('Morph base lock round trip and legacy default',()=>{
+ const f=fixture();Object.assign(f.settings,{mode:'morph',morphBaseLock:true,morphLockRadius:2,morphLockFit:.3});
+ let p=decodeProject(encodeProject(f).buffer).settings;assert.equal(p.morphBaseLock,true);assert.equal(p.morphLockRadius,2);assert.equal(p.morphLockFit,.3);
+ for(const k of ['morphBaseLock','morphLockRadius','morphLockFit'])delete f.settings[k];
+ p=decodeProject(encodeProject(f).buffer).settings;assert.equal(p.morphBaseLock,false);assert.equal(p.morphLockRadius,1.5);
+});

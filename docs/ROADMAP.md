@@ -156,3 +156,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental Morph base registration with four loose dowels and guarded blind sockets, serialized assembly verification and persisted settings.
 - [ ] Physical base registration fit, positive quick-release locking and full hardware motion validation.
+
+- [x] Experimental removable horizontal Morph base locks with external fork/lug joints, checked nominal vertical lift blocking and pin travel, separate STL pins and bilingual controls.
+- [ ] Physical base lock strength, preload, lateral restraint and leakage acceptance.

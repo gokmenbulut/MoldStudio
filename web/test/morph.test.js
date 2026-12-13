@@ -315,3 +315,27 @@ test('Morph removable base alignment uses four loose pins and preserves silicone
  }finally{parts.forEach(p=>p.delete());}
  assert.throws(()=>morphBox(w,raw,{...s,floor:1,morphBaseAlignment:true}),/backing/);
 });
+
+test('Morph horizontal base locks block nominal lift, preserve fill capacity and export separate pins',()=>{
+ const cube=w.Manifold.cube([60,50,40]);let raw;try{raw=expandMesh(cube.getMesh());}finally{cube.delete();}
+ const s={mode:'morph',clearance:6,wall:5,floor:4,top:5,morphStep:5};
+ const before=morphBox(w,raw,s),r=morphBox(w,raw,{...s,morphBaseLock:true}),q=r.report.morph.baseLock;
+ assert.equal(q.count,2);assert.equal(q.nominalLiftBlocked,true);assert.equal(q.preloadVerified,false);
+ assert.ok(Math.abs(r.report.siliconeMl-before.report.siliconeMl)<1e-8);
+ const solids=r.parts.map(p=>toSolid(w,p.positions));
+ try{
+   for(let i=0;i<solids.length;i++){
+     assert.ok(inspect(r.parts[i].positions).closed);
+     for(let j=i+1;j<solids.length;j++){const hit=solids[i].intersect(solids[j]);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}}
+   }
+   for(const pin of q.pins){
+     const i=r.parts.findIndex(p=>p.name===pin.name),side=pin.shell==='left'?0:1;
+     assert.equal(r.parts[i].purpose,'base-lock-pin');
+     const moved=solids[side].translate([0,0,pin.liftProbeMm]),hit=moved.intersect(solids[i]);
+     try{assert.ok(hit.volume()>.01);}finally{hit.delete();moved.delete();}
+     const removed=solids[i].translate([0,pin.travelMm,0]);
+     try{for(const a of solids){const o=removed.intersect(a);try{assert.ok(o.volume()<.002);}finally{o.delete();}}}finally{removed.delete();}
+   }
+ }finally{solids.forEach(x=>x.delete());}
+ assert.throws(()=>settings({...s,morphLockRadius:0}),/base lock settings/);
+});

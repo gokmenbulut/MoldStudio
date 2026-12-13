@@ -221,3 +221,7 @@ Generate a mold, open Part fit and clearance, choose two different components an
 ### Morph removable base alignment
 
 In Base mounting & sealing, enable Add four removable base alignment dowels. Two pins per half seat in paired blind sockets in the base and shell. Start with 0.6 mm pin radius, 1.5 mm socket depth and 0.15 mm radial clearance; at least 0.5 mm backing is required. Increase wall or base thickness if safe placement fails. Print the four loose pins separately, insert them in the base, and seat the shell halves before applying separate clamps/bolts and seals. Inspect actual fit and assembly access. The pins align the parts, but do not lock the shell, exert clamping pressure or certify leakage. Existing hardware and cavity intersections are rejected; automatic cutting of oversized registered shells is disabled.
+
+### Morph removable horizontal base locks
+
+Enable Add removable horizontal base locks in Base mounting & sealing. Two external fork-and-lug joints connect the removable base to the two shell halves using separately printed horizontal headed pins. Seat shells first, insert pins from +Y, and remove pins before lifting the shells. Start with 1.5 mm radius and 0.25 mm radial clearance. Geometry checks verify the pin travel and nominal vertical lift blocking, not physical clamping strength, preload, lateral restraint or leakage. Supply separate sealing and clamping as needed. Failed placements are rejected.

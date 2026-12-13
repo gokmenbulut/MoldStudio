@@ -15,7 +15,7 @@ export function printBedPlan(w,result,s){
  const limit=bedLimits(s),owned=[],own=x=>(owned.push(x),x),parts=[],sources=[],cuts=[],joints=[];
  const tol=.002,maxParts=64;
  const fit=p=>splitAxis(bounds(p).size,limit)<0;
- const splitAllowed=p=>s.mode==='box'&&p.name==='mold-box'||s.mode==='morph'&&['morph-shell-left','morph-shell-right','morph-base'].includes(p.name)&&!s.morphClips&&!s.morphBaseBolts&&!s.morphBaseAlignment&&!s.morphBaseGasket&&!s.morphSeamGasket&&s.siliconeCount===1;
+ const splitAllowed=p=>s.mode==='box'&&p.name==='mold-box'||s.mode==='morph'&&['morph-shell-left','morph-shell-right','morph-base'].includes(p.name)&&!s.morphClips&&!s.morphBaseBolts&&!s.morphBaseAlignment&&!s.morphBaseLock&&!s.morphBaseGasket&&!s.morphSeamGasket&&s.siliconeCount===1;
  let work=0;
  try{
    for(const p of result.parts.filter(p=>p.role!=='reference')){

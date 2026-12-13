@@ -1,5 +1,12 @@
 // English source strings remain stable; Turkish is an optional presentation layer.
 export const tr = {
+  "Add removable horizontal base locks": "Sökülebilir yatay taban kilitleri ekle",
+  "Base lock pin radius (mm)": "Taban kilit pimi yarıçapı (mm)",
+  "Base lock radial clearance (mm)": "Taban kilidi radyal boşluğu (mm)",
+  "Two external fork joints and removable horizontal pins. Remove pins before lifting the shells. Nominal lift blocking only; no physical load or seal guarantee.": "İki dış çatal bağlantısı ve sökülebilir yatay pimler. Kabukları kaldırmadan önce pimleri çıkarın. Nominal kalkma engeli; fiziksel yük veya sızdırmazlık garantisi yoktur.",
+  "Morph base lock pins": "Morph taban kilit pimleri",
+  "Base lock pin diameter": "Taban kilit pimi çapı",
+  "Invalid Morph base lock settings.": "Geçersiz Morph taban kilidi ayarları.",
   "Add four removable base alignment dowels": "Dört sökülebilir taban hizalama pimi ekle",
   "Base alignment pin radius (mm)": "Taban hizalama pimi yarıçapı (mm)",
   "Base alignment socket depth (mm)": "Taban hizalama yuvası derinliği (mm)",

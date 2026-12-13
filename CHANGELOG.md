@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add experimental removable horizontal Morph base locks, with two external fork/lug joints, headed pins, checked nominal vertical lift blocking and insertion paths, separate STL exports, bilingual settings and regression coverage. No physical load or seal guarantee.
 - Add optional four removable Morph base alignment dowels with paired blind sockets, backing/cavity/hardware guards, serialized reconstruction checks, bilingual controls and project/unit/browser coverage. Registration only; external clamps and physical verification remain required.
 - Add independent vertical parting angle offsets (±15 degrees), conservative full-width separation checks, per-plane geometry/preview/translation and backward-compatible project settings. Add geometry, planning, project and browser regressions. Intersecting seams, horizontal tilt and physical divider extraction remain unsupported.
 - Reserve intrinsic-height tracks for workspace controls so an expanded fit panel cannot overlap the canvas when the desktop viewport is constrained. Assert non-overlapping panel/canvas bounds in the browser regression.

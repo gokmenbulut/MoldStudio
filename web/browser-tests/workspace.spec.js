@@ -891,3 +891,14 @@ test('Morph base alignment controls generate removable pins and invalidate expor
  for(const side of ['left','right'])for(const i of [1,2])await expect(page.getByRole('button',{name:'Download morph-base-dowel-'+side+'-'+i+'.stl',exact:true})).toBeVisible();
  await page.locator('#morphAlignDepth').fill('2');await page.locator('#morphAlignDepth').blur();await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('Morph base locks export separate horizontal pins and invalidate on settings change',async({page})=>{
+ await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');await page.locator('#wall').fill('5');await page.locator('#floor').fill('4');
+ await page.locator('#morphBasePanel summary').click();await page.locator('#morphBaseLock').check();
+ await expect(page.locator('#morphLockFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:60000});
+ await expect(page.locator('#report')).toContainText('Morph base lock pins');
+ for(const side of ['left','right'])await expect(page.getByRole('button',{name:'Download morph-base-lock-'+side+'.stl',exact:true})).toBeVisible();
+ await page.locator('#morphLockFit').fill('.3');await page.locator('#morphLockFit').blur();await expect(page.locator('#exports')).toBeEmpty();
+});
