@@ -83,3 +83,10 @@ test('print dowel settings persist and are disabled in legacy projects',()=>{
  for(const k of ['printConnectors','printPinRadius','printPinDepth','printPinClearance'])delete f.settings[k];
  assert.equal(decodeProject(encodeProject(f).buffer).settings.printConnectors,false);
 });
+
+test('adaptive filler settings survive project round trip and legacy defaults',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'vessel',fillerAdaptive:true,fillerStep:3,bottom:5};
+ const r=decodeProject(encodeProject(f).buffer);assert.equal(r.settings.fillerAdaptive,true);assert.equal(r.settings.fillerStep,3);
+ delete f.settings.fillerAdaptive;delete f.settings.fillerStep;
+ const old=decodeProject(encodeProject(f).buffer);assert.equal(old.settings.fillerAdaptive,false);assert.equal(old.settings.fillerStep,5);
+});
