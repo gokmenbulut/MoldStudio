@@ -123,3 +123,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Actual parametric external mounting-tab edit on separate rigid bases and review-before-export gate.
 - [ ] General selectable component editing, direct geometry handles, multiple independent edits and physical validation.
+
+- [x] Experimental top-face SVG logo and outlined-text emboss/engrave with preview and explicit apply.
+- [ ] Built-in text typesetting, arbitrary surface placement, curved-face branding, editable branding history and physical detail acceptance.
