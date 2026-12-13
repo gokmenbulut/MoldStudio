@@ -635,3 +635,13 @@ test('local OBJ import confirms units and generates STL tooling',async({page})=>
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
  await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
 });
+
+test('tray purpose produces integral tool and separate silicone reference',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#purposeCards button[data-mode="tray"]').click();await expect(page.locator('#mode')).toHaveValue('tray');
+ await expect(page.locator('#profileResolution')).toBeVisible();await expect(page.locator('#profileBolts')).toBeHidden();await expect(page.locator('#bottom')).toBeHidden();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Flat seating area');await expect(page.getByRole('button',{name:'Download tray-box.stl',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Download tray-silicone-reference.stl/})).toBeVisible();
+ await page.locator('#language').selectOption('tr');await expect(page.locator('#report')).toContainText('Düz oturma alanı');
+});
