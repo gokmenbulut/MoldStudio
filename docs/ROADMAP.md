@@ -61,7 +61,8 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [x] Continuous Morph base gasket groove with actual footprint and mounting-bore checks.
 - [x] Two contour-following Morph seam grooves with checked base-mouth overlap and mating material.
 - [ ] Physical base/seam junction continuity, continuous contour-following rails, clamping/preload, base locking, physical clip fit and sealing tests.
-- [ ] OBJ/SVG import, print-bed-aware part splitting, shrinkage compensation and full guided design/confirmation stages.
+- [x] Bounded geometry-only OBJ import with explicit source units.
+- [ ] SVG import, shrinkage compensation and full guided design/confirmation stages.
 - [x] Turkish/English interface foundation.
 - [ ] Manual novice usability acceptance.
 
@@ -102,3 +103,5 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 
 - [x] Lower-allocation topology inspection and direct binary STL export.
 - [ ] Browser-scale runtime and peak-memory profiling on actual dense production STLs; further optimization based on measurements.
+
+See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented reference capabilities, open gaps and priority order.
