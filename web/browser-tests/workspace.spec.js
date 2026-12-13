@@ -485,3 +485,20 @@ test('Morph tool-only reference option is explicit and invalidates exports',asyn
  await page.screenshot({path:'test-results/moldstudio-tool-only-morph.png'});
  await page.locator('#morphReference').check();await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('parting gizmo selection is exclusive with inspection movement and follows region count',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');
+ await page.locator('#sampleAdapted').click();await expect(page.locator('#mode')).toHaveValue('adapted');
+ await page.locator('#mode').selectOption('morph');await page.locator('#partingPanel summary').click();
+ await page.locator('#siliconeCount').fill('4');await page.locator('#siliconeCount').blur();
+ await expect(page.locator('#partingInfo')).toContainText('Plane 3:');
+ await page.locator('#dragParting').check();await expect(page.locator('#dragPlane')).toBeEnabled();
+ await page.locator('#dragPlane').selectOption('2');
+ await page.locator('#moveEnabled').check();await expect(page.locator('#dragParting')).not.toBeChecked();
+ await page.locator('#dragParting').check();await expect(page.locator('#moveEnabled')).not.toBeChecked();
+ await page.locator('#siliconeCount').fill('2');await page.locator('#siliconeCount').blur();
+ await expect(page.locator('#dragPlane')).toHaveValue('0');
+ await expect(page.locator('#dragPlane option[value="2"]')).toBeDisabled();
+ await page.locator('#showParting').uncheck();await expect(page.locator('#dragParting')).toBeDisabled();
+ await expect(page.locator('#dragParting')).not.toBeChecked();expect(errors).toEqual([]);
+});
