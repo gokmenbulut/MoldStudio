@@ -30,3 +30,24 @@ test('mother mold rejects open source and incompatible dimensions or shrinkage',
  for(const extra of [{wall:1},{floor:1},{siliconeShrinkPct:1},{castShrinkPct:1}])assert.throws(()=>motherMold(w,raw,{...opts,...extra}),/zero shrinkage/);
  for(const extra of [{motherGap:.1},{motherGap:4},{motherStep:0},{motherStep:16},{motherGap:NaN}])assert.throws(()=>settings(extra),/mother mold settings/);
 });
+
+test('custom seam ears preserve original walls and provide clear through-bolt paths',()=>{
+ const raw=silicone(),plain=motherMold(w,raw,opts),r=motherMold(w,raw,{...opts,motherFixtures:true,fixtureCount:2,fixtureBolt:3,fixtureEar:5,fixtureFit:.25});
+ assert.equal(r.report.mother.fixtures.length,4);assert.equal(r.report.mother.fixtureStrengthVerified,false);
+ assert.equal(r.report.mother.fixtures[0].holeDiameterMm,3.5);
+ assert.equal(r.report.mother.fixtures[0].gripLengthMm,10);
+ assert.ok(r.report.materialMl>plain.report.materialMl);
+ assert.deepEqual(r.parts[2].positions,plain.parts[2].positions);
+ const solids=r.parts.map(p=>toSolid(w,p.positions)),old=plain.parts.slice(0,2).map(p=>toSolid(w,p.positions));
+ try{
+   for(let i=0;i<2;i++){
+     assert.equal(inspect(r.parts[i].positions).closed,true);
+     const missing=old[i].subtract(solids[i]);try{assert.ok(missing.volume()<.002);}finally{missing.delete();}
+   }
+   for(const p of r.report.mother.fixtures){
+     const cylinder=w.Manifold.cylinder(30,1.6,1.6,48),rot=cylinder.rotate([0,90,0]),probe=rot.translate([-15,p.centerMm[1],p.centerMm[2]]);
+     try{for(const solid of solids){const collision=solid.intersect(probe);try{assert.ok(collision.volume()<.002);}finally{collision.delete();}}}finally{[probe,rot,cylinder].forEach(a=>a.delete());}
+   }
+ }finally{[...old,...solids].forEach(a=>a.delete());}
+ assert.throws(()=>motherMold(w,raw,{...opts,motherFixtures:true,fixtureCount:3,fixtureBolt:8}),/too short/);
+});
