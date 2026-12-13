@@ -55,3 +55,9 @@ test('Morph base gasket parameters persist with compatible defaults for legacy p
  const legacy=decodeProject(encodeProject(f).buffer).settings;
  assert.equal(legacy.morphBaseGasket,false);assert.equal(legacy.morphGasketWidth,1);assert.equal(legacy.morphGasketDepth,.6);
 });
+
+test('Morph seam gasket option round trips and defaults off for old projects',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'morph',morphBaseGasket:true,morphSeamGasket:true};
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.morphSeamGasket,true);
+ delete f.settings.morphSeamGasket;assert.equal(decodeProject(encodeProject(f).buffer).settings.morphSeamGasket,false);
+});
