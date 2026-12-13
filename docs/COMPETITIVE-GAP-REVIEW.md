@@ -54,3 +54,5 @@ Skin workflow update: dedicated experimental thin poured silicone layer using ex
 Inspection gap update: explicit single-part X/Y/Z section contours, oriented loop area and perimeter are implemented. Vertex-coincident planes, self-intersection certification, minimum thickness, snapping and persistent measurement annotations remain outstanding.
 
 Thickness inspection update: directional sampled material chords and thin interval overlays implemented. Certified minimum thickness, complete surface coverage and exact clearance analysis remain outstanding.
+
+Fit inspection update: pairwise closed-solid intersection and AABB/sampled surface clearance bounds implemented; exact global distance, physical fit and extraction verification remain outstanding.
