@@ -7,6 +7,7 @@ import {defaults,bounds,settings,transform} from './geometry.js';
 import {unitFactor} from './repair.js';
 import {fileUnitKey,readUnit,saveUnit,requireUnit,sourceUnits} from './source-units.js';
 import {purposes,guideStage} from './quick-guide.js';
+import {binaryStl} from './stl-binary.js';
 import {zipParts,assemblyEntries} from './assembly-zip.js';
 import {workflowGuidance} from './workflow.js';
 import {partingPlan,projectedRange} from './silicone-parting.js';
@@ -276,7 +277,7 @@ function task(action,p,input){if(worker)worker.terminate();const id=++request;re
 function stat(label,value){const d=document.createElement('div');d.className='stat';d.append(document.createTextNode(label));const s=document.createElement('strong');s.textContent=value;d.append(s);return d;}
 const mm=a=>a.map(x=>Number(x).toFixed(2)).join(' × ')+' mm';
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function stlBytes(part){const m=meshOf(part.positions,0x999999);try{const data=exporter.parse(m,{binary:true});return new Uint8Array(data.buffer,data.byteOffset,data.byteLength);}finally{m.geometry.dispose();m.material.dispose();}}
+function stlBytes(part){return binaryStl(part.positions);}
 function exportPart(part){download(part.name+'.stl',stlBytes(part),'model/stl');}
 function exportAssembly(result,report){
  if(busy||generated!==result)return;
