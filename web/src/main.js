@@ -331,7 +331,7 @@ $('analyzeRelease').addEventListener('click',async()=>{
      const mat=new THREE.MeshBasicMaterial({color:0xe74237,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
      releaseOverlay=new THREE.Mesh(g,mat);releaseOverlay.renderOrder=5;master.add(releaseOverlay);
    }
-   $('showMaster').checked=true;clearVoxel();updateVisibility();
+   $('showMaster').checked=true;if(voxelPreview){remove(voxelPreview);voxelPreview=null;$('voxelCompare').textContent='Toggle candidate preview';}updateVisibility();
    $('releaseInfo').textContent=r.direction+' · Back-facing area: '+r.backFacingAreaPercent.toFixed(1)+'% · Low-draft area: '+r.lowDraftAreaPercent.toFixed(1)+'% · Occluded forward samples: '+r.occludedSamples+' / '+r.sampledFaces+'. '+(r.sampledFaces<r.forwardFaces?'Only a bounded subset was tested. ':'')+'No release certification; model unchanged.';
    $('clearRelease').hidden=false;message('Directional release screening completed. Inspect red sampled faces and compare directions.');
  }catch(e){clearRelease();message(e.message,true);}finally{lock(false);}
