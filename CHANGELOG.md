@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add optional loose alignment dowels for a single print-bed cut per oversized source, paired blind sockets, guarded material checks and STL reconstruction checks against intended modified tooling. Multi-cut connectors and physical clamping/sealing remain future work.
 - Add optional separate print-bed package with bounded recursive splitting of basic boxes and plain single-pour Morph tooling, fixed-axis size checks, exact serialized-solid reconstruction and cut-tree reporting. Original assembly unchanged; no automatic connector or seal geometry.
 - Add local directional draft/occlusion screening of closed masters for six axis directions, bounded centroid sampling, area indicators and red blocked-face overlay. Inspection only, not a demolding guarantee.
 - Add optional automatic high-point vents in split direct negatives, with bounded surface sampling, separated gate placement, solid contact and exported STL clearance checks, project persistence and actual count reporting. No flow simulation or silicone vent design claim.
