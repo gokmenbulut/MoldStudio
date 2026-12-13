@@ -113,3 +113,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental nested stepped cavity-adapted vessel filler with solid clearance guards.
 - [ ] Smooth shape-adapted inner filler, broader cavity acceptance and final silicone core alignment/physical extraction validation.
+
+- [x] Experimental integral vessel base posts and corresponding silicone displacement.
+- [ ] Positive anti-lift restraint, general master foundation, support opening plugs and physical fixture acceptance.
