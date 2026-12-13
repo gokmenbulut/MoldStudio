@@ -11,3 +11,4 @@ publish-stage-*/
 publish-backup-*/
 .vs/
 *.user
+web/package-lock.json
