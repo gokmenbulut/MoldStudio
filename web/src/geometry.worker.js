@@ -8,6 +8,7 @@ import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
+import {brandMaster} from './branding.js';
 import {svgSolid} from './svg-solid.js';
 import {editBase} from './base-edit.js';
 import {printBedPlan} from './print-bed.js';
@@ -21,7 +22,8 @@ self.onmessage=async({data})=>{
   const {id,action,raw,input}=data;
   try{
     let result;
-    if(action==='svgSolid'){result=svgSolid(await getKernel(),input.shapes,input);}
+    if(action==='brandMaster'){result=brandMaster(await getKernel(),raw,input);}
+    else if(action==='svgSolid'){result=svgSolid(await getKernel(),input.shapes,input);}
     else if(action==='sampleAdapted'){result={positions:adaptedSample(await getKernel())};}
     else if(action==='sampleJar'){
       const w=await getKernel(),owned=[],own=x=>(owned.push(x),x);
