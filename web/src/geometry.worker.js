@@ -16,6 +16,7 @@ import {brandMaster} from './branding.js';
 import {svgSolid} from './svg-solid.js';
 import {editBase} from './base-edit.js';
 import {printBedPlan} from './print-bed.js';
+import {thicknessScreen} from './thickness.js';
 import {releaseAnalysis} from './release-analysis.js';
 import {optimizeSolid} from './optimize-solid.js';
 import {voxelRemesh} from './voxel-remesh.js';
@@ -35,6 +36,7 @@ self.onmessage=async({data})=>{
       finally{for(const x of owned.reverse())x.delete();}
     }
     else if(action==='defects'){result=defectEdges(raw);}
+    else if(action==='thicknessScreen'){if(raw.length/9>200000||!inspect(raw).closed)throw Error('Thickness screening requires a consistently oriented closed mesh of at most 200,000 triangles.');const solid=toSolid(await getKernel(),raw);try{result=thicknessScreen(raw,input);}finally{solid.delete();}}
     else if(action==='releaseAnalysis'){if(raw.length/9>200000)throw Error('Release analysis requires at most 200,000 triangles; optimize a copy.');if(!inspect(raw).closed)throw Error('Release screening requires a consistently oriented closed master.');result=releaseAnalysis(raw,input);}
     else if(action==='inspect'){result={report:inspect(raw)};}
     else if(action==='repair'){result=repairCandidate(raw,input,await getKernel());}
