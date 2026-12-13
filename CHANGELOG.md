@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Reduce topology inspection allocations with exact packed numeric edge counters, direct coordinate writes and a binary STL writer that bypasses temporary render geometry. Preserve geometry and resource limits; add defect and export regressions.
 - Add production-inspired jar, embossed lid, asymmetric tray and tapered ornament regression fixtures with binary STL/project round trips, topology, intersections, material estimates and manifest checks. Physical/customer model acceptance remains open.
 - Refine responsive CAD workspace with quick navigation, full-width focus view, independently scrollable desktop panels, compact report cards and keyboard focus indicators. Add desktop/mobile browser regression coverage.
 - Add English/Turkish language selection with reversible presentation-layer translation, browser preference, localized controls, guidance, report headings and common statuses. Technical diagnostic fallback and exports remain English/stable.
