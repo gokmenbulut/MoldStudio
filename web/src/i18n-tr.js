@@ -510,5 +510,20 @@ export const tr = {
   "Silicone per product": "Ürün başına silikon",
   "Download master layout STL": "Model yerleşimi STL dosyasını indir",
   "Invalid multi-cavity grid settings.": "Geçersiz çoklu model yerleşim ayarları.",
-  "Multi-cavity requires a rectangular silicone box with a closed master.": "Çoklu model için kapalı model ve dikdörtgen silikon kutusu gerekir."
+  "Multi-cavity requires a rectangular silicone box with a closed master.": "Çoklu model için kapalı model ve dikdörtgen silikon kutusu gerekir.",
+  "Reusable fixed-size box": "Yeniden kullanılabilir sabit ölçülü kutu",
+  "Use fixed internal dimensions": "Sabit iç ölçüler kullan",
+  "Internal width (mm)": "İç genişlik (mm)",
+  "Internal length (mm)": "İç uzunluk (mm)",
+  "Internal height (mm)": "İç yükseklik (mm)",
+  "Rectangular closed-master box only. Keep the same inner dimensions, wall and floor to reuse the tool. Fill to the reported depth, not the rim. Oversized masters are rejected.": "Yalnızca kapalı modeller için dikdörtgen kutu. Tekrar kullanmak için iç ölçüleri, duvarı ve tabanı aynı tutun. Kenara kadar değil, rapordaki dolum yüksekliğine kadar doldurun. Sığmayan modeller reddedilir.",
+  "Reusable box internal size": "Tekrar kullanılabilir kutunun iç ölçüleri",
+  "Required internal size": "Gerekli iç ölçüler",
+  "Fill depth from floor": "Tabandan dolum yüksekliği",
+  "Unfilled headspace": "Boş üst mesafe",
+  "Gross box capacity": "Brüt kutu kapasitesi",
+  "Box specification": "Kutu ölçü kodu",
+  "Invalid reusable box dimensions.": "Geçersiz yeniden kullanılabilir kutu ölçüleri.",
+  "Reusable box requires a rectangular box and closed master.": "Yeniden kullanılabilir kutu için dikdörtgen kutu ve kapalı model gerekir.",
+  "Master and required clearances do not fit the reusable box.": "Model ve gerekli boşluklar yeniden kullanılabilir kutuya sığmıyor."
 };
