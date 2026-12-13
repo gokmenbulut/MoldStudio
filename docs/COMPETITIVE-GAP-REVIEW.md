@@ -52,3 +52,5 @@ Ceramic workflow update: experimental two-part plaster reference and printable e
 Skin workflow update: dedicated experimental thin poured silicone layer using existing bounded 3D dilation (1,200 triangle limit), with separate casting tools/reference and same-margin volume comparison. Brush-on workflow, dense 3D offsets, venting and physical flexible release/support remain outstanding.
 
 Inspection gap update: explicit single-part X/Y/Z section contours, oriented loop area and perimeter are implemented. Vertex-coincident planes, self-intersection certification, minimum thickness, snapping and persistent measurement annotations remain outstanding.
+
+Thickness inspection update: directional sampled material chords and thin interval overlays implemented. Certified minimum thickness, complete surface coverage and exact clearance analysis remain outstanding.
