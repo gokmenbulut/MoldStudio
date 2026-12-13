@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add local directional draft/occlusion screening of closed masters for six axis directions, bounded centroid sampling, area indicators and red blocked-face overlay. Inspection only, not a demolding guarantee.
 - Add optional automatic high-point vents in split direct negatives, with bounded surface sampling, separated gate placement, solid contact and exported STL clearance checks, project persistence and actual count reporting. No flow simulation or silicone vent design claim.
 - Add optional two contour-following Morph seam gasket grooves in the negative-X wall, using the actual seam section with checked base/rim reach, mating material, bore clearance, base-mouth overlap and exported STL validation. Manual seal fitting and physical leak tests remain required.
 - Add optional continuous Morph base gasket groove derived from the actual cavity section, with adjustable width/depth, sealing-land and floor-thickness checks, bore clearance, STL validation and project persistence. External seal and separate vertical seam sealing still required.
