@@ -68,12 +68,18 @@ function setBusy(on){busy=on;refreshView();renderModels();syncControls();}
 function renderModels(){
  const el=$('models');el.replaceChildren();for(const m of models){const item=document.createElement('div');item.className='model-item';item.setAttribute('role','listitem');const b=document.createElement('button');b.type='button';b.className='model-row';b.setAttribute('aria-pressed',String(m===selected));b.disabled=busy;b.dataset.model=m.id;const n=document.createElement('span');n.textContent=m.name;const d=document.createElement('span');d.className='dot'+(m.quality.closed?' ok':'');b.append(n,d);b.onclick=()=>select(m);const del=document.createElement('button');del.type='button';del.className='model-delete';del.textContent='×';del.title=t('remove')+' '+m.name;del.setAttribute('aria-label',del.title);del.disabled=busy;del.onclick=()=>removeModel(m);item.append(b,del);el.append(item);}
 }
+// A rotated local bounding box can overstate the actual STL dimensions.
+// Axis-aligned models can still use their cached local bounds.
+function expandModelBounds(box,object){
+ const {x,y,z}=object.quaternion;
+ return box.expandByObject(object,x!==0||y!==0||z!==0);
+}
 function syncControls(){
  $('editPanel').hidden=!selected;$('empty').hidden=!!models.length;$('generate').disabled=busy||!models.length;
  $('cancel').hidden=!busy;
  for(const id of ['file','unit','repair','restore','reset','remove','move','rotate','resize','valueX','valueY','valueZ'])$(id).disabled=busy;
  if(!selected)return;
- const s=selected,q=s.quality,bb=new THREE.Box3().setFromObject(s.object),dim=bb.getSize(new THREE.Vector3());
+ const s=selected,q=s.quality,bb=expandModelBounds(new THREE.Box3(),s.object),dim=bb.getSize(new THREE.Vector3());
  $('modelinfo').textContent=t(q.closed?'closed':'invalid')+(s.repairMethod==='voxel'?' · '+t('approxRepair'):'')+' · '+q.triangles.toLocaleString(lang)+' · '+dim.toArray().map(x=>x.toFixed(1)).join(' × ')+' mm'+(!q.closed?' · '+(q.boundary+q.nonmanifold+q.winding+q.degenerate)+' '+(lang==='tr'?'hata':'defects'):'');
  $('repairPanel').hidden=q.closed&&!s.repaired;$('repair').hidden=q.closed;$('restore').hidden=!s.repaired;
  const obj=s.object,v=mode==='translate'?obj.position.toArray():mode==='rotate'?[obj.rotation.x,obj.rotation.y,obj.rotation.z].map(THREE.MathUtils.radToDeg):obj.scale.toArray().map(x=>x*100);
@@ -111,7 +117,7 @@ async function addRaw(raw,name,factor=1){
  const groups=await task('import',raw),total=models.reduce((n,m)=>n+m.quality.triangles,0)+groups.reduce((n,p)=>n+p.quality.triangles,0);
  if(models.length+groups.length>MAX_PARTS||total>MAX_TRIANGLES)throw Error(t('limit'));
  const b=bounds(raw),center=b.lo.map((x,i)=>(x+b.hi[i])/2),offset=[-center[0],-center[1],-b.lo[2]];
- if(models.length){const bb=new THREE.Box3();for(const m of models)bb.expandByObject(m.object);offset[0]=bb.max.x+15-b.lo[0];}
+ if(models.length){const bb=new THREE.Box3();for(const m of models)expandModelBounds(bb,m.object);offset[0]=bb.max.x+15-b.lo[0];}
  clearResults();
  for(const [i,p] of groups.entries()){
    const bb=bounds(p.positions),c=bb.lo.map((x,k)=>(x+bb.hi[k])/2),local=Float32Array.from(p.positions,(x,k)=>x-c[k%3]),obj=mesh(local,0x829a96);

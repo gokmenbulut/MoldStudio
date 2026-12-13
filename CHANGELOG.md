@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.9
+- Measure rotated STL vertices for displayed dimensions and placement of the next import. Preserve the existing mold generation and export geometry.
+- Verify that moving a preview part leaves its individual and archived STL bytes unchanged.
+
 ## 1.0.0-rc.8
 - Smooth the sampled 3D shell distance field and increase its target resolution to 145 cells along the longest axis. Retain the previous two strategies as fallbacks.
 - Add regression tests for planar ramps, isolated peaks and the one-sided distance bound.

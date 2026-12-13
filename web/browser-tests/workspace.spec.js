@@ -60,6 +60,21 @@ test('mold parts move independently and reassemble without changing STL exports'
  await expect(page.locator('#models .model-row')).toHaveCount(1);
  await expect(page.locator('#partPanel')).toBeVisible();
  await page.locator('#partX').fill('25');await page.locator('#partX').blur();await expect(page.locator('#partX')).toHaveValue('25');expect((await download()).equals(original)).toBeTruthy();
+ const archive=page.waitForEvent('download');
+ await page.locator('#exports .download-all').click();
+ const zip=await archive,chunks=[];
+ expect(zip.suggestedFilename()).toBe('mold-tools.zip');
+ for await(const chunk of await zip.createReadStream())chunks.push(chunk);
+ const bytes=Buffer.concat(chunks),entries=new Map();
+ let pos=0;
+ while(bytes.readUInt32LE(pos)===0x04034b50){
+   const size=bytes.readUInt32LE(pos+18),nameEnd=pos+30+bytes.readUInt16LE(pos+26);
+   const name=bytes.toString('utf8',pos+30,nameEnd),start=nameEnd+bytes.readUInt16LE(pos+28);
+   entries.set(name,bytes.subarray(start,start+size));
+   pos=start+size;
+ }
+ expect(entries.size).toBe(3);
+ expect(entries.get('model-1-morph-shell-left.stl').equals(original)).toBe(true);
  await page.locator('#assembleParts').click();await expect(page.locator('#partX')).toHaveValue('0');await page.locator('#explodeParts').click();await expect(page.locator('#output')).toBeVisible();
 });
 
@@ -75,9 +90,20 @@ test('round taper imported from STL uses open-top tooling in both languages',asy
  await page.locator('#file').setInputFiles({name:'taper.stl',mimeType:'model/stl',buffer});
  await expect(page.locator('#status')).toContainText('Model loaded');
  await expect(page.locator('#modelinfo')).toContainText('Closed mesh');
+ // A 45-degree turn is eight whole segments of this 64-sided circle.
+ // Rotating the bounding box instead would incorrectly show 70.7 mm.
+ await page.locator('#rotate').click();
+ await page.locator('#valueZ').fill('45');
+ await page.locator('#valueZ').blur();
+ await expect(page.locator('#modelinfo')).toContainText('50.0 × 50.0 × 60.0 mm',{timeout:3000});
  await page.locator('#generate').click();
  await expect(page.locator('#report')).toContainText('tapered circular wall, open top');
  await expect(page.locator('#partList button')).toHaveCount(3);
  await page.locator('#language').selectOption('tr');
  await expect(page.locator('#report')).toContainText('eğimli dairesel duvar, açık üst');
+ await page.locator('#file').setInputFiles(file('next.stl',[20,20,20]));
+ await expect(page.locator('#models .model-row')).toHaveCount(2);
+ await page.locator('#move').click();
+ // Right edge at 25 mm + 15 mm spacing + half of the new model.
+ await expect(page.locator('#valueX')).toHaveValue('50');
 });
