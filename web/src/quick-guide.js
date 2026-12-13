@@ -1,6 +1,7 @@
 // Independent, purpose-first guidance. Never silently change units or infer
 // a vessel from a mesh's bounding box. Keep the existing advanced mode selector.
 export const purposes=[
+ {id:'skin',title:'Thin silicone skin',detail:'Poured thin silicone layer around a closed flat-seated master; separate support may be needed.'},
  {id:'ceramic',title:'Ceramic / plaster mold',detail:'Removable casting frame and two plaster reference halves for sequential pouring.'},
  {id:'mother',title:'Existing silicone mold support',detail:'Two rigid height-following halves and removable base around a cured silicone reference.'},
  {id:'morph',title:'Figurine / sculpted object',detail:'Height-following silicone box; smooth or detailed stepped sections.'},
