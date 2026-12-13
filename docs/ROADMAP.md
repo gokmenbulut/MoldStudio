@@ -132,3 +132,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Reusable fixed-size rectangular box with compatible master fit and fill-depth report.
 - [ ] Modular removable walls, interchangeable inserts, reusable tooling inventory and physical reuse acceptance.
+
+- [x] Two-point 3D surface measurement in physical assembly coordinates.
+- [ ] Vertex/edge snapping, persistent annotations, section contours, automatic wall-thickness and minimum clearance analysis.
