@@ -102,3 +102,8 @@ Select Two-part negative, enable Automatically place high-point air vents, set c
 ### Demolding direction screening
 
 With a confirmed-unit closed master, open Mesh health & repair > Demolding direction screening. Choose a pull direction (+/- X, Y, Z) and low-draft threshold (default 3°), then Analyze pull direction. Red triangles mark sampled forward-facing centroids obstructed by another surface in that direction. Back-facing and low-draft surface-area percentages are independent and may overlap; they do not represent a failure probability. Compare directions and inspect the result; changing analysis settings clears the overlay without changing the mold. A zero blocked-sample result is not proof of release. Mold split assignment, fixtures, motion, friction and flexible silicone deformation remain outside this screening. Optimize a copy if the work budget is exceeded.
+
+
+### Printer build volume
+
+Open Printer build volume, enable Create separate print-bed package, enter your printer XYZ build limits and safety margin, then generate. The default 220 × 220 × 250 mm with 2 mm margin is an example, not your printer profile. The original assembly downloads remain unchanged. The separate ZIP contains only printable tooling and a cut tree with plane coordinates. Oversized basic boxes and plain single-pour Morph shells/bases without hardware or seals may be cut; other oversized tools are reported unavailable. Place each piece in the slicer, design external fixtures, and seal the flat joints before pouring. Do not print both original and split sets. Rotation, packing, automatic connectors and physical fit are not included.
