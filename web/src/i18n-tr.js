@@ -569,5 +569,7 @@ export const tr = {
   "Left plaster half": "Sol alçı yarımı",
   "Right plaster half": "Sağ alçı yarımı",
   "Ceramic inlet diameter": "Seramik giriş çapı",
-  "Invalid ceramic mold settings.": "Geçersiz seramik kalıp ayarları."
+  "Invalid ceramic mold settings.": "Geçersiz seramik kalıp ayarları.",
+  "All plaster references": "Tüm alçı referansları",
+  "Plaster side and bottom stock": "Alçı yan ve alt kalınlığı"
 };
