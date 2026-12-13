@@ -1,29 +1,14 @@
-import {bounds,inspect} from './geometry.js';
-import {suggestRepair} from './repair-assistant.js';
-import {voxelRemesh} from './voxel-remesh.js';
+import {inspect,toSolid} from './geometry.js';
+import {repairMesh} from './repair.js';
 
-// First try original-vertex-preserving cleanup. Reconstruction is a separate,
-// approximate candidate, never an automatic replacement without consent.
-export function repairGrids(size){
- const min=Math.min(...size);
- return [.25,.35,.5,.75,1,1.25,1.5,2,2.5,3].filter(g=>
-   min/g>=4&&size.reduce((n,x)=>n*(Math.ceil(x/g)+13),1)<=1500000);
-}
+// No vertex movement, hole filling, voxelization or reconstructed surfaces.
+// Remove exact duplicate/zero-area triangles and correct winding only.
+// An unsuccessful attempt never replaces the source.
+export function repairGrids(){return [];}
 export function repairForMold(w,raw){
- const before=inspect(raw);
- let local=null,localError='';
- try{local=suggestRepair(raw,raw,1,w);}catch(e){localError=String(e?.message||e);}
- if(local?.positions&&local.report.selected?.repair.after.closed&&local.report.selected.repair.kernelValidated)
-   return {...local,method:'local'};
- const attempts=[],grids=repairGrids(bounds(raw).size);
- // Prefer the finest eligible resolution; no unbounded retry loop.
- for(const gridMm of grids.slice(0,3)){
-   try{
-     const r=voxelRemesh(w,raw,{factor:1,gridMm,closeSteps:1});
-     if(!r.report.after.closed||!r.report.kernelValidated||r.report.after.triangles>300000)throw Error('Reconstruction exceeds mesh limits.');
-     return {positions:r.positions,method:'voxel',report:{baseline:before,selected:{repair:r.report},attempts,warning:r.report.warning}};
-   }catch(e){attempts.push({gridMm,error:String(e?.message||e)});}
- }
- if(local?.positions)return {...local,method:'local',voxelAttempts:attempts};
- return {positions:null,method:null,report:{baseline:before,attempts,localError}};
+ const before=inspect(raw),r=repairMesh(raw,0),after=r.report.after;
+ let validated=false;
+ if(after.closed){try{const solid=toSolid(w,r.positions);solid.delete();validated=true;}catch{}}
+ if(!validated||before.closed)return {positions:null,method:null,report:{baseline:before,selected:null}};
+ return {positions:r.positions,method:'local',report:{baseline:before,selected:{repair:{...r.report,kernelValidated:true}}}};
 }

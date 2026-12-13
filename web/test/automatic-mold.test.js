@@ -44,14 +44,6 @@ test('position edits are preserved in actual STL output, not preview only',()=>{
  }
 });
 
-test('repair grid adapts to real-model scale and bounds raster cells',async()=>{
- const {repairGrids}=await import('../src/automatic-repair.js');
- for(const size of [[75,75,70],[75,75,9.96],[151.424,98.547,32.254]]){
-   const grids=repairGrids(size);assert.ok(grids.length);
-   for(const g of grids){assert.ok(size.reduce((n,x)=>n*(Math.ceil(x/g)+13),1)<=1500000);assert.ok(Math.min(...size)/g>=4);}
- }
- assert.deepEqual(repairGrids([10,10,.5]),[]);
-});
 test('automatic repair preserves original and chooses local cleanup for duplicate triangles',async()=>{
  const {repairForMold}=await import('../src/automatic-repair.js');
  const p=cube([40,40,40]),broken=concat(p,p.slice(0,9)),saved=broken.slice();
@@ -67,4 +59,15 @@ test('open hollow vessel is still recognized but never given a solid silicone es
  const raw=productionFixture(w,'candle-jar').positions.slice(9);
  const r=automaticMold(w,raw,{allowOpen:true});
  assert.equal(r.automatic.mode,'vessel');assert.equal(r.automatic.surfaceOnly,true);assert.equal(r.report.siliconeMl,null);assert.ok(r.parts.every(p=>p.role!=='reference'&&inspect(p.positions).closed));
+});
+
+test('damaged sculpted source is not reconstructed or modified by the silhouette engine',()=>{
+ const raw=productionFixture(w,'tapered-ornament').positions.slice(9),saved=raw.slice();
+ const result=automaticMold(w,raw,{allowOpen:true});assert.equal(result.automatic.algorithm,'conservative-projection-sweep');assert.equal(result.automatic.surfaceOnly,true);assert.equal(result.report.siliconeMl,null);assert.deepEqual(raw,saved);
+ assert.ok(result.parts.every(p=>inspect(p.positions).closed));
+});
+test('non-destructive repair does not close missing faces or create new vertices',async()=>{
+ const {repairForMold}=await import('../src/automatic-repair.js');
+ const raw=cube([40,40,40]).slice(9),saved=raw.slice();
+ const r=repairForMold(w,raw);assert.equal(r.positions,null);assert.deepEqual(raw,saved);
 });

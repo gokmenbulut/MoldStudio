@@ -8,7 +8,7 @@ async function open(page){await page.goto('/');await page.locator('#language').s
 test('only STL import, editing and automatic generation in the default interface',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await open(page);
  await expect(page.locator('#generate')).toBeDisabled();await expect(page.locator('#mode')).toHaveCount(0);await expect(page.locator('#advancedSettings')).toHaveCount(0);
- await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');await expect(page.locator('#modelinfo')).toContainText('50.0 × 40.0 × 65.0 mm');
+ await expect(page.locator('#sample')).toHaveCount(0);await page.locator('#file').setInputFiles(file('tall.stl',[50,40,65]));await expect(page.locator('#status')).toContainText('Model loaded');await expect(page.locator('#modelinfo')).toContainText('50.0 × 40.0 × 65.0 mm');
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});await expect(page.locator('#report')).toContainText('Shape-following silicone tooling');
  const button=page.locator('#exports button').filter({hasText:'morph-shell-left.stl'});await expect(button).toBeVisible();
  const pending=page.waitForEvent('download');await button.click();const d=await pending;
@@ -18,15 +18,15 @@ test('only STL import, editing and automatic generation in the default interface
 });
 test('multiple imported STLs independently move rotate resize and regenerate',async({page})=>{
  await open(page);await page.locator('#file').setInputFiles([file('flat.stl',[60,50,8]),file('second.stl',[20,20,30])]);
- await expect(page.locator('#models button')).toHaveCount(2);
- await expect(page.locator('#models button').first()).toBeEnabled();
- const list=await page.locator('#models').boundingBox(),first=await page.locator('#models button').first().boundingBox();expect(list.height).toBeGreaterThanOrEqual(first.height);
- await page.locator('#models button').first().click();
+ await expect(page.locator('#models .model-row')).toHaveCount(2);
+ await expect(page.locator('#models .model-row').first()).toBeEnabled();
+ const list=await page.locator('#models').boundingBox(),first=await page.locator('#models .model-row').first().boundingBox();expect(list.height).toBeGreaterThanOrEqual(first.height);
+ await page.locator('#models .model-row').first().click();
  await page.locator('#move').click();await page.locator('#valueX').fill('25');await page.locator('#valueX').blur();await expect(page.locator('#valueX')).toHaveValue('25');
  await page.locator('#resize').click();await page.locator('#valueX').fill('150');await page.locator('#valueX').blur();await expect(page.locator('#modelinfo')).toContainText('90.0 × 50.0 × 8.0');
  await page.locator('#rotate').click();await page.locator('#valueY').fill('90');await page.locator('#valueY').blur();await expect(page.locator('#modelinfo')).toContainText('8.0 × 50.0 × 90.0');
- await page.locator('#models button').nth(1).click();await expect(page.locator('#modelinfo')).toContainText('20.0 × 20.0 × 30.0');
- await page.locator('#models button').first().click();await page.locator('#reset').click();await expect(page.locator('#modelinfo')).toContainText('60.0 × 50.0 × 8.0');
+ await page.locator('#models .model-row').nth(1).click();await expect(page.locator('#modelinfo')).toContainText('20.0 × 20.0 × 30.0');
+ await page.locator('#models .model-row').first().click();await page.locator('#reset').click();await expect(page.locator('#modelinfo')).toContainText('60.0 × 50.0 × 8.0');
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});await expect(page.locator('#report')).toContainText('Flat tray mold');await expect(page.locator('#report')).toContainText('Shape-following silicone tooling');await expect(page.getByRole('button',{name:'Download all STL tools'})).toBeVisible();
  await page.locator('#viewModel').click();await page.locator('#move').click();await page.locator('#valueX').fill('10');await page.locator('#valueX').blur();await expect(page.locator('#output')).toBeHidden();
 });
@@ -34,11 +34,21 @@ test('invalid mesh can be repaired and original restored',async({page})=>{
  await open(page);const raw=stl([40,40,40]);const dup=Buffer.concat([raw,raw.subarray(84,134)]);dup.writeUInt32LE(raw.readUInt32LE(80)+1,80);
  await page.locator('#file').setInputFiles({name:'duplicate.stl',mimeType:'model/stl',buffer:dup});await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');await expect(page.locator('#repair')).toBeVisible();
  await page.locator('#repair').click();await expect(page.locator('#modelinfo')).toContainText('Closed mesh',{timeout:60000});await expect(page.locator('#restore')).toBeVisible();
- await page.locator('#restore').click();await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');page.once('dialog',d=>d.dismiss());await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold could not be created');await expect(page.locator('#output')).toBeHidden();
+ await page.locator('#restore').click();await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});await expect(page.locator('#report')).toContainText('Surface-only tooling');
 });
 
 test('user may explicitly create surface-only tooling without modifying a damaged STL',async({page})=>{
  await open(page);const raw=stl([40,40,65]),cut=raw.subarray(0,raw.length-50);cut.writeUInt32LE(raw.readUInt32LE(80)-1,80);
  await page.locator('#file').setInputFiles({name:'open.stl',mimeType:'model/stl',buffer:cut});await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');
- page.once('dialog',d=>d.accept());await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});await expect(page.locator('#report')).toContainText('Surface-only tooling');await expect(page.locator('#report')).not.toContainText('Estimated silicone');await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});await expect(page.locator('#report')).toContainText('Surface-only tooling');await expect(page.locator('#report')).not.toContainText('Estimated silicone');await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');
+});
+
+test('delete either model with row control or Delete key and switch solid/X-ray',async({page})=>{
+ await open(page);await page.locator('#file').setInputFiles([file('first.stl',[40,30,20]),file('second.stl',[20,20,20])]);
+ await expect(page.locator('#models .model-row')).toHaveCount(2);await expect(page.locator('#models .model-row').first()).toBeEnabled();
+ await page.locator('#xrayView').click();await expect(page.locator('#xrayView')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#solidView').click();await expect(page.locator('#solidView')).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Remove first.stl',exact:true}).click();await expect(page.locator('#models .model-row')).toHaveCount(1);
+ await page.locator('#models .model-row').first().click();await page.keyboard.press('Delete');
+ await expect(page.locator('#models .model-row')).toHaveCount(0);await expect(page.locator('#empty')).toBeVisible();await expect(page.locator('#generate')).toBeDisabled();
 });

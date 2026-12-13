@@ -1,0 +1,67 @@
+import {bounds,settings,transform,inspect,toSolid,expandMesh,area} from './geometry.js';
+import {selectFootprint,quarterTurn} from './envelope-footprint.js';
+
+// Printable silicone container derived from the observed triangle footprint.
+// No signed-distance evaluation of a damaged master, no hole filling or
+// remeshing. All 3D Boolean operations are on clean generated primitives.
+export function surfaceEnvelope(w,raw,input,{flat=false}={}){
+ const s=settings(input),master=transform(raw,{...s,mode:'open'}),q=inspect(master),b=bounds(master);
+ const selected=selectFootprint(master,s.profileResolution),p=selected.footprint,h=b.hi[2]+s.top;
+ const owned=[],own=x=>(owned.push(x),x),M=w.Manifold,C=w.CrossSection,tol=.002;
+ try{
+   const section=polys=>own(new C(polys));
+   const oneSection=(cs,label)=>{if(cs.isEmpty()||cs.decompose().map(own).length!==1)throw Error(label+' is disconnected.');return cs;};
+   const one=(solid,label)=>{if(solid.isEmpty()||solid.decompose().map(own).length!==1)throw Error(label+' is disconnected.');return solid;};
+   const filled=cs=>section(cs.toPolygons().filter(p=>area(p)>0));
+   const raster=oneSection(section(p.polygons),'Sweep footprint');
+   const observed=section(p.originalPolygons);
+   const inner=oneSection(filled(own(raster.offset(s.clearance,'Miter'))),'Cavity');
+   const outer=oneSection(filled(own(inner.offset(s.wall,'Miter'))),'Outer wall');
+   if(own(observed.subtract(inner)).area()>1e-5||own(inner.subtract(outer)).area()>1e-5)throw Error('Footprint coverage failed.');
+   const domain=one(own(inner.extrude(h)),'Cavity');
+   const stock=one(own(outer.extrude(h)),'Stock');
+   const hit=(a,b)=>own(a.intersect(b)).volume();
+   const shell=one(own(stock.subtract(domain)),'Shell');
+   const output=[];
+   const extract=(name,solid)=>{
+     // Simplify only a generated tool if STL float32 serialization collapses
+     // a tiny edge. Never simplify the uploaded model.
+     let positions=expandMesh(solid.getMesh()),quality=inspect(positions);
+     if(!quality.closed)for(const e of [.0001,.001]){
+       const candidate=own(solid.simplify(e)),p=expandMesh(candidate.getMesh()),q=inspect(p);
+       if(!q.closed)continue;
+       const exact=own(toSolid(w,p));
+       if(own(exact.subtract(solid)).volume()+own(solid.subtract(exact)).volume()>Math.max(tol,solid.volume()*1e-6))continue;
+       positions=p;quality=q;solid=exact;break;
+     }
+     if(!quality.closed)throw Error(name+' failed closed STL check.');
+     const exact=own(toSolid(w,positions));
+     if(hit(exact,domain)>tol)throw Error(name+' enters the silicone cavity.');
+     output.push({name,positions:selected.rotated?quarterTurn(positions,true):positions,role:'tool',volumeMl:exact.volume()/1000});
+     return exact;
+   };
+   const baseProfile=oneSection(own(outer.offset(Math.max(2,s.wall*.5),'Miter')),'Base');
+   const base=one(own(own(baseProfile.extrude(s.floor)).translate([0,0,-s.floor])),'Base');
+   if(flat){
+     const full=one(own(shell.add(base)),'Integral tray');extract('tray-box',full);
+   }else{
+     const [right,left]=shell.splitByPlane([1,0,0],0).map(own);
+     one(left,'Left wall');one(right,'Right wall');
+     if(Math.abs(left.volume()+right.volume()-shell.volume())>Math.max(tol,shell.volume()*1e-6))throw Error('Split lost material.');
+     const l=extract('morph-shell-left',left),r=extract('morph-shell-right',right),f=extract('morph-base',base);
+     if(hit(l,r)>tol||hit(l,f)>tol||hit(r,f)>tol)throw Error('Tool parts overlap.');
+   }
+   let siliconeMl=null,castingMl=null;
+   // Only a genuinely closed, kernel-accepted source may produce a volume
+   // estimate; containment is checked without subtracting the master mesh.
+   if(q.closed){
+     const m=own(toSolid(w,selected.master));
+     if(own(m.subtract(domain)).volume()>Math.max(tol,m.volume()*1e-7))throw Error('Master is outside the cavity.');
+     castingMl=m.volume()/1000;siliconeMl=domain.volume()/1000-castingMl;
+     if(siliconeMl<0)throw Error('Invalid volume estimate.');
+   }
+   const allBounds=output.map(x=>bounds(x.positions));
+   const dimensions=[0,1,2].map(k=>Math.max(...allBounds.map(x=>x.hi[k]))-Math.min(...allBounds.map(x=>x.lo[k])));
+   return {master,parts:output,report:{type:flat?'Integral silhouette tray':'Split silhouette silicone tooling',model:q,dimensions,materialMl:output.reduce((n,x)=>n+x.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl,envelope:{algorithm:'conservative-projection-sweep',axis:selected.axis,gridMm:p.step,candidateAreasMm2:selected.candidates,observedAreaMm2:p.area,sweepAreaMm2:p.sweepArea,cavityMl:domain.volume()/1000,triangleRows:p.triangleRows,sourceUnmodified:true,physicalVerified:false},warning:'Vertical XY silhouette tooling, not an exact 3D surface offset. No source remeshing. Secure and seal the master; verify physical release and sealing. '+(q.closed?'':'Open source: no net silicone volume or solid-model fit verification.')}};
+ }finally{for(const x of owned.reverse())x.delete();}
+}

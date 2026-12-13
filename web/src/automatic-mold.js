@@ -1,6 +1,6 @@
-import {bounds,inspect,indexMesh,toSolid,transform,settings,generateBox} from './geometry.js';
+import {bounds,inspect,indexMesh,toSolid,transform,settings} from './geometry.js';
 import {scanCavity} from './cavity.js';
-import {trayBox} from './tray.js';
+import {surfaceEnvelope} from './surface-envelope.js';
 import {morphBox} from './morph.js';
 import {vesselTooling} from './vessel.js';
 
@@ -45,27 +45,26 @@ export function automaticPlan(raw,{allowOpen=false}={}){
    const a=(p[i+3]-p[i])*(p[i+7]-p[i+1])-(p[i+4]-p[i])*(p[i+6]-p[i+1]);if(a<0)contact-=a/2;
  }
  const seating=contact/(x*y);
- if(q.closed&&z<=Math.min(x,y)*.45&&seating>=.3)return {mode:'tray',reason:'flat',options:{...common,mode:'tray'}};
+ if(z<=Math.min(x,y)*.45&&seating>=.3)return {mode:'tray',reason:'flat',options:{...common,mode:'tray'}};
  return {mode:'morph',reason:'sculpted',options:{...common,mode:'morph',morphDetail:'convex'}};
 }
 export function automaticMold(w,raw,{allowOpen=false}={}){
  const plan=automaticPlan(raw,{allowOpen}),world=bounds(raw),local=transform(raw,settings({mode:'open'})),closed=inspect(local).closed;
- let result,volume=null;
- if(closed){const source=toSolid(w,local);try{volume=source.volume()/1000;}finally{source.delete();}}
+ let result;
+ if(closed){const source=toSolid(w,local);source.delete();}
  if(plan.mode==='vessel'){
    // Never silently substitute a plain box after recognizing a hollow vessel.
    result=vesselTooling(w,local,plan.options);
    if(closed&&result.parts.filter(p=>p.role==='reference').length!==2)throw Error('The hollow vessel does not produce two verified silicone regions. Reorient or repair the model.');
  }else{
-   try{result=plan.mode==='tray'?trayBox(w,local,plan.options):morphBox(w,local,plan.options);}
-   catch(e){
-     if(!closed)throw e;
-     // A plain removable container is an explicit, conservative fallback
-     // for non-vessels only, not a claim of equivalent shape following.
-     result=generateBox(local,{...plan.options,mode:'box',bottom:0},volume);
-     result.report.fallbackReason=String(e?.message||e);
-     plan.mode='box';plan.reason='fallback';
-   }
+   // For tall closed models a height-adaptive envelope can save silicone.
+   // For flat or damaged meshes avoid master Boolean subtraction entirely.
+   if(plan.mode==='morph'&&closed&&bounds(local).size[2]>Math.min(...bounds(local).size.slice(0,2))*.8){
+     try{result=morphBox(w,local,{...plan.options,morphReference:false});}
+     catch{result=surfaceEnvelope(w,local,plan.options);}
+   }else result=surfaceEnvelope(w,local,plan.options,{flat:plan.mode==='tray'});
+   // No silent fallback to a rectangular box. If an actual adaptive
+   // footprint cannot be built, report the failure to the user.
  }
  const printable=result.parts.filter(p=>p.role!=='reference');
  if(!printable.length)throw Error('No printable mold produced.');
@@ -87,5 +86,5 @@ export function automaticMold(w,raw,{allowOpen=false}={}){
    const before=inspect(result.parts[i].positions),after=inspect(movedParts[i].positions);
    if(!after.closed||Math.abs(after.volumeMl-before.volumeMl)>Math.max(.00002,before.volumeMl*.0001))throw Error('Edited placement would reduce STL precision. Move the model closer to the origin.');
  }
- return {...result,master:movedMaster,parts:movedParts,automatic:{mode:plan.mode,reason:plan.reason,clearanceMm:plan.options.clearance,wallMm:plan.options.wall,floorMm:plan.options.floor,surfaceOnly:!closed,physicalVerified:false}};
+ return {...result,master:movedMaster,parts:movedParts,automatic:{mode:plan.mode,reason:plan.reason,clearanceMm:plan.options.clearance,wallMm:plan.options.wall,floorMm:plan.options.floor,algorithm:result.report.envelope?.algorithm||(plan.mode==='vessel'?'observed-cavity-filler':'height-adaptive-loft'),surfaceOnly:!closed,physicalVerified:false}};
 }

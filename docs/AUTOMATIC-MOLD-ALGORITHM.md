@@ -1,0 +1,12 @@
+# Algorithm review and implementation
+
+References (reviewed 2026-12-13):
+- Alderighi et al., Metamolds (SIGGRAPH 2018), https://vcg-legacy.isti.cnr.it/Publications/2018/AMGPBC18/ : design reusable printed containers for silicone without changing the source shape/topology; segmentation and release require more than a Boolean.
+- State of the Art in Computational Mould Design, https://doi.org/10.1111/cgf.14581 : distinction between rigid and flexible molds, parting and extraction constraints.
+- Manifold documentation, https://manifoldcad.org/docs/html/index.html : robust solid Boolean operations require manifold input. Do not present an arbitrary triangle soup as a solid.
+- CGAL 3D Alpha Wrapping, https://doc.cgal.org/latest/Alpha_wrap_3/index.html : conservative wrapping can enclose imperfect triangle soup but is not restoration and may filter features/cavities. Not integrated: native dependency and approximation of the master are not appropriate for this browser workflow.
+- Moldboxer public description, https://www.moldboxer.com/ : separate printed apparatus, base and split walls; no claim to know its proprietary algorithm.
+
+Implementation decision: conservative triangle projection (including edge-on triangles), XY directional sweep enclosing the observed footprint, compare two axes by swept area, offset the 2D envelope and extrude clean generated solids. Use solid Boolean only for generated tools, and for closed validated masters only when calculating containment/volume. No remeshing master. Sweep aligns occupied strips to the seam for outward shell motion; not a certified arbitrary 3D extraction proof. Vertical silhouette tools are not exact surface offsets. Tall validated sources may use the existing height-adaptive loft with reference subtraction disabled. Upright deep cavity uses guarded observed filler scan. No silent rectangle fallback. Optional exact cleanup only, no destructive repair. Compare against source and physical release before production. Browser execution uses bounded raster work, not an all-model volumetric grid. No claim that this is globally optimal or faster than all alternatives; benchmark results must be measured.
+
+Private owner files remain local; synthetic fixtures cover algorithm regression. Actual owner file STL generation requires the browser/WASM runtime; local workspace lacks the Manifold npm package and network access. No actual-output acceptance claimed solely from source inspection.

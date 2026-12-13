@@ -5,3 +5,5 @@ aside>*{flex-shrink:0}
 .models{min-height:0;align-content:start}
 .model-row{min-height:36px}
 .generate-area{flex-shrink:0}
+
+.model-item{display:flex;gap:6px;min-width:0;align-items:stretch}.model-item .model-row{flex:1;min-width:0}.model-delete{flex:none;width:36px;font-size:19px;color:#a04134;padding:4px}.display-switch{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.display-switch button{border:0;border-radius:0}.display-switch button[aria-pressed=true]{background:#e4f2ec;color:var(--green)}#cancel{width:100%;margin-top:7px}

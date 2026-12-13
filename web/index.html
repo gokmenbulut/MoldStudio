@@ -6,7 +6,7 @@
 <aside aria-label="Models and editing">
 <div class="step"><span>01</span><h2 data-t="import">Import STL</h2></div>
 <label class="drop" id="drop" tabindex="0"><input id="file" type="file" accept=".stl" multiple hidden><span class="upload-icon">↑</span><strong data-t="choose">Choose STL files</strong><small data-t="drag">or drop files here</small></label>
-<div class="import-row"><label><span data-t="unit">Import unit</span><select id="unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option></select></label><button id="sample" type="button" data-t="sample">Try sample</button></div>
+<div class="import-row"><label><span data-t="unit">Import unit</span><select id="unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option></select></label></div>
 <div id="models" class="models" role="list" aria-label="Imported models"></div>
 <div id="editPanel" hidden>
 <div class="step"><span>02</span><h2 data-t="edit">Edit model</h2></div>
@@ -17,10 +17,10 @@
 <div class="axes"><label>X<input id="valueX" type="number" step="1"></label><label>Y<input id="valueY" type="number" step="1"></label><label>Z<input id="valueZ" type="number" step="1"></label></div>
 <div class="edit-actions"><button id="reset" data-t="reset">Reset</button><button id="remove" data-t="remove">Remove</button></div>
 </div>
-<div class="generate-area"><button id="generate" class="primary" data-t="generate" disabled>Create mold</button><p class="hint" data-t="auto">Mold type and dimensions are selected automatically.</p></div>
+<div class="generate-area"><button id="generate" class="primary" data-t="generate" disabled>Create mold</button><button id="cancel" type="button" data-t="cancel" hidden>Cancel operation</button><p class="hint" data-t="auto">Mold type and dimensions are selected automatically.</p></div>
 </aside>
 <section class="workspace" aria-label="3D preview">
-<div class="toolbar"><div class="views"><button data-view="iso">3D</button><button data-view="top" data-t="top">Top</button><button data-view="front" data-t="front">Front</button><button id="fit" data-t="fit">Fit</button></div><div class="view-switch"><button id="viewModel" data-t="model" aria-pressed="true">Model</button><button id="viewMold" data-t="mold" aria-pressed="false" disabled>Mold</button></div></div>
+<div class="toolbar"><div class="views"><button data-view="iso">3D</button><button data-view="top" data-t="top">Top</button><button data-view="front" data-t="front">Front</button><button id="fit" data-t="fit">Fit</button></div><div class="display-switch" role="group" aria-label="Display mode"><button id="solidView" aria-pressed="true" data-t="solid">Solid</button><button id="xrayView" aria-pressed="false" data-t="xray">X-ray</button></div><div class="view-switch"><button id="viewModel" data-t="model" aria-pressed="true">Model</button><button id="viewMold" data-t="mold" aria-pressed="false" disabled>Mold</button></div></div>
 <div id="viewport"><div id="empty"><strong data-t="empty">Start with an STL</strong><p data-t="emptyHint">Import, edit and create your mold.</p></div><div class="viewhint" data-t="orbit">Drag to orbit · Scroll to zoom</div></div>
 <div id="status" role="status" class="status"></div>
 <section id="output" hidden><div class="step"><span>03</span><h2 data-t="result">Your mold</h2></div><div id="report"></div><div id="exports"></div><p class="hint" data-t="physical">Print the tools, not silicone reference geometry. Check fit, release and sealing physically.</p></section>
