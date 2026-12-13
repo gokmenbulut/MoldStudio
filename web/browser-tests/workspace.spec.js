@@ -763,3 +763,13 @@ test('two surface picks measure model in millimetres and preserve generated expo
  await page.locator('#sectionEnabled').uncheck();await expect(page.locator('#measureToggle')).toBeEnabled();
  await page.locator('#measureToggle').click();await page.locator('#moveEnabled').check();await expect(page.locator('#measureToggle')).toHaveAttribute('aria-pressed','false');
 });
+
+test('mother mold creates rigid support only and reports silicone reference dimensions',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#purposeCards button[data-mode="mother"]').click();await expect(page.locator('#mode')).toHaveValue('mother');
+ await expect(page.locator('#motherFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Silicone reference dimensions');
+ for(const name of ['mother-shell-left','mother-shell-right','mother-base'])await expect(page.getByRole('button',{name:'Download '+name+'.stl',exact:true})).toBeVisible();
+ await page.locator('#motherGap').fill('1');await page.locator('#motherGap').blur();await expect(page.locator('#exports')).toBeEmpty();
+});
