@@ -62,7 +62,8 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [x] Two contour-following Morph seam grooves with checked base-mouth overlap and mating material.
 - [ ] Physical base/seam junction continuity, continuous contour-following rails, clamping/preload, base locking, physical clip fit and sealing tests.
 - [x] Bounded geometry-only OBJ import with explicit source units.
-- [ ] SVG import, shrinkage compensation and full guided design/confirmation stages.
+- [x] Optional compound linear silicone/casting shrinkage compensation and compensated model STL export.
+- [ ] SVG import and full guided design/confirmation stages.
 - [x] Turkish/English interface foundation.
 - [ ] Manual novice usability acceptance.
 
@@ -108,3 +109,4 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental dedicated integral silhouette tray for flat-seated closed masters.
 - [ ] Tray draft/closure options, physical master seating and release acceptance.
+- [ ] Material-specific measured shrinkage calibration, directional shrinkage and physical dimensional validation.
