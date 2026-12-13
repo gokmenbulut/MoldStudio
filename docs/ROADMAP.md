@@ -50,6 +50,7 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [x] Purpose-first quick guide with explicit mold selection and accessible expert settings.
 - [x] Assembly ZIP with printable tools separated from references and manifest.
 - [x] Experimental local short T-slot rails and separate sliding clips for Morph, with checked insertion sweep.
+- [x] Optional removable clip keeper pins with nominal lift blocking and checked horizontal insertion/removal.
 - [ ] Continuous contour-following rails, clamping/preload, base locking, physical clip fit and sealing tests.
 - [ ] OBJ/SVG import, print-bed-aware part splitting, shrinkage compensation and full guided design/confirmation stages.
 - [ ] Turkish/English interface and manual novice usability acceptance.
