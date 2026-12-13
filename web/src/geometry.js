@@ -1,6 +1,6 @@
 // Geometry operates on raw triangle positions (Z up, millimetres).
 import {ventCandidates,rankVentCandidates} from './auto-vents.js';
-export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,autoVents:false,autoVentCount:2,autoVentRadius:.8,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25,vesselSeamBolts:false,vesselSeamGasket:false,morphStep:4,morphClips:false,morphClipKeepers:false,morphClipFit:.3,morphClipSpacing:28,morphDetail:'convex',morphGrid:1,siliconeCount:1,siliconeAxis:'x',siliconeAngle:45,siliconeShift:0,siliconePlane1Shift:0,siliconePlane2Shift:0,siliconePlane3Shift:0,dividerThickness:1.5,siliconeKeys:false,siliconeKeyRadius:2,siliconeKeyDepth:.8,siliconeKeyCount:2,morphBaseBolts:false,morphBaseGasket:false,morphSeamGasket:false,morphGasketWidth:1,morphGasketDepth:.6,morphBoltDiameter:4,morphBoltClearance:.25,morphReference:true,printBedEnabled:false,printBedX:220,printBedY:220,printBedZ:250,printBedMargin:2,printConnectors:false,printPinRadius:.7,printPinDepth:2,printPinClearance:.2,siliconeShrinkPct:0,castShrinkPct:0,fillerAdaptive:false,fillerStep:5,vesselSupports:false,supportRadius:3};
+export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,autoVents:false,autoVentCount:2,autoVentRadius:.8,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25,vesselSeamBolts:false,vesselSeamGasket:false,morphStep:4,morphClips:false,morphClipKeepers:false,morphClipFit:.3,morphClipSpacing:28,morphDetail:'convex',morphGrid:1,siliconeCount:1,siliconeAxis:'x',siliconeAngle:45,siliconeShift:0,siliconePlane1Shift:0,siliconePlane2Shift:0,siliconePlane3Shift:0,dividerThickness:1.5,siliconeKeys:false,siliconeKeyRadius:2,siliconeKeyDepth:.8,siliconeKeyCount:2,morphBaseBolts:false,morphBaseGasket:false,morphSeamGasket:false,morphGasketWidth:1,morphGasketDepth:.6,morphBoltDiameter:4,morphBoltClearance:.25,morphReference:true,printBedEnabled:false,printBedX:220,printBedY:220,printBedZ:250,printBedMargin:2,printConnectors:false,printPinRadius:.7,printPinDepth:2,printPinClearance:.2,siliconeShrinkPct:0,castShrinkPct:0,fillerAdaptive:false,fillerStep:5,vesselSupports:false,supportRadius:3,pourShape:'straight',pourOutletRadius:6,pourFunnelDepth:5};
 // Linear shrinkage is a fraction of the pre-cure dimension, not an additive scale.
 export function shrinkagePlan(s={}){
  const silicone=s.siliconeShrinkPct===undefined?0:s.siliconeShrinkPct,casting=s.castShrinkPct===undefined?0:s.castShrinkPct;
@@ -36,6 +36,7 @@ export function settings(input={}){
   if(typeof s.autoVents!=='boolean'||![1,2,3,4].includes(s.autoVentCount)||!Number.isFinite(s.autoVentRadius)||s.autoVentRadius<.3||s.autoVentRadius>2)throw Error('Invalid automatic vent settings.');
   if(typeof s.printBedEnabled!=='boolean'||[s.printBedX,s.printBedY,s.printBedZ].some(v=>!Number.isFinite(v)||v<20||v>1500)||!Number.isFinite(s.printBedMargin)||s.printBedMargin<0||s.printBedMargin>10||[s.printBedX,s.printBedY,s.printBedZ].some(v=>v-2*s.printBedMargin<10))throw Error('Invalid print bed dimensions or safety margin.');
   if(typeof s.printConnectors!=='boolean'||!Number.isFinite(s.printPinRadius)||s.printPinRadius<.5||s.printPinRadius>2||!Number.isFinite(s.printPinDepth)||s.printPinDepth<1||s.printPinDepth>5||!Number.isFinite(s.printPinClearance)||s.printPinClearance<.1||s.printPinClearance>.4)throw Error('Invalid print connector settings.');
+  if(!['straight','funnel'].includes(s.pourShape)||!Number.isFinite(s.pourOutletRadius)||s.pourOutletRadius<1||s.pourOutletRadius>30||!Number.isFinite(s.pourFunnelDepth)||s.pourFunnelDepth<1||s.pourFunnelDepth>30)throw Error('Invalid pour funnel settings.');
   if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
   return s;
 }
@@ -185,22 +186,30 @@ export function negative(wasm,raw,input){
       if(s.clearance/2<=s.pinRadius+s.pinFit||s.pinHeight+s.pinFit>=s.floor+z||s.pinHeight+s.pinFit>=hi[2]-z)throw Error('Increase margins or reduce pin dimensions.');
       let lower=own(block(lo,[hi[0],hi[1],z]).subtract(m)),upper=own(block([lo[0],lo[1],z],hi).subtract(m));
       const cyl=(x,y,z0,z1,r)=>own(own(M.cylinder(z1-z0,r,r,64)).translate([x,y,z0]));
-      const installedAutomaticGates=[];
+      const installedGates=[];
+      const funnel=s.pourShape==='funnel';
+      if(funnel&&(s.pourOutletRadius<=s.pourRadius||s.top<s.pourFunnelDepth+.5))throw Error('Pour funnel requires an outlet larger than the throat and at least 0.5 mm of cover below the funnel.');
       if(s.autoVents&&s.top<1)throw Error('Automatic vents require at least 1 mm of top cover.');
-      const channels=[{name:'Pour',kind:'pour',x:s.pourX,y:s.pourY,r:s.pourRadius}];
+      const channels=[{name:'Pour',kind:'pour',x:s.pourX,y:s.pourY,r:s.pourRadius,clearanceRadius:funnel?s.pourOutletRadius:s.pourRadius}];
       if(!s.autoVents&&s.ventRadius>0)channels.push({name:'Vent',kind:'vent',x:s.ventX,y:s.ventY,r:s.ventRadius});
-      if(channels.length===2&&Math.hypot(s.ventX-s.pourX,s.ventY-s.pourY)<=s.ventRadius+s.pourRadius)
+      if(channels.length===2&&Math.hypot(s.ventX-s.pourX,s.ventY-s.pourY)<=s.ventRadius+channels[0].clearanceRadius)
         throw Error('Pour and vent channels overlap.');
       const pinXs=[b.lo[0]-s.clearance/2,b.hi[0]+s.clearance/2];
-      const validateGate=({name,x,y,r})=>{
-        if(x-r<=lo[0]||x+r>=hi[0]||y-r<=lo[1]||y+r>=hi[1])
+      const validateGate=({name,x,y,r,kind,clearanceRadius=r})=>{
+        if(x-clearanceRadius<=lo[0]||x+clearanceRadius>=hi[0]||y-clearanceRadius<=lo[1]||y+clearanceRadius>=hi[1])
           throw Error(name+' channel would open a side wall.');
-        if(pinXs.some(px=>Math.hypot(px-x,y)<=s.pinRadius+s.pinFit+r))
+        if(pinXs.some(px=>Math.hypot(px-x,y)<=s.pinRadius+s.pinFit+clearanceRadius))
           throw Error(name+' channel too close to alignment pin.');
         const probe=cyl(x,y,z,hi[2]+1,r),hit=own(m.intersect(probe));
         if(hit.isEmpty()||hit.volume()<=1e-5)
           throw Error(name+' channel misses the cavity above the split; adjust X/Y.');
-        const h=hit.boundingBox().max[2],start=Math.max(z,h-Math.min(.5,r/2)),gate=cyl(x,y,start,hi[2]+1,r);
+        const h=hit.boundingBox().max[2],start=Math.max(z,h-Math.min(.5,r/2));
+        let gate=cyl(x,y,start,hi[2]+1,r);
+        if(kind==='pour'&&funnel){
+          const depth=s.pourFunnelDepth,outer=s.pourOutletRadius,extra=.1;
+          const cone=own(own(M.cylinder(depth+extra,r,outer+(outer-r)*extra/depth,64)).translate([x,y,hi[2]-depth]));
+          gate=own(gate.add(cone));
+        }
         const contact=own(m.intersect(gate));
         if(contact.isEmpty()||contact.volume()<=1e-5)
           throw Error(name+' channel contact is too small; adjust position.');
@@ -208,8 +217,8 @@ export function negative(wasm,raw,input){
       };
       const install=(c,v)=>{
         upper=own(upper.subtract(v.gate));
-        if(c.automatic)installedAutomaticGates.push(v.gate);
-        channelReport.push({kind:c.kind,x:c.x,y:c.y,radius:c.r,startZMm:v.start,outletZMm:hi[2],contactVolumeMm3:v.contactVolumeMm3,automatic:c.automatic||false,...(c.automatic?{sampleHeightMm:c.z,localPeak:c.peak}:{})});
+        if(c.automatic||funnel)installedGates.push(v.gate);
+        channelReport.push({kind:c.kind,x:c.x,y:c.y,radius:c.r,startZMm:v.start,outletZMm:hi[2],contactVolumeMm3:v.contactVolumeMm3,automatic:c.automatic||false,...(c.kind==='pour'?{shape:funnel?'funnel':'straight',outletRadiusMm:funnel?s.pourOutletRadius:c.r,funnelDepthMm:funnel?s.pourFunnelDepth:0}:{}),...(c.automatic?{sampleHeightMm:c.z,localPeak:c.peak}:{})});
       };
       for(const c of channels)install(c,validateGate(c));
       if(s.autoVents){
@@ -233,9 +242,9 @@ export function negative(wasm,raw,input){
       }
       for(const part of [lower,upper]){const groups=part.decompose().map(own);if(groups.length!==1)throw Error('Mold half has disconnected solids; change the split or orientation.');}
       parts=[extract('negative-lower',lower),extract('negative-upper',upper)];
-      if(installedAutomaticGates.length){
+      if(installedGates.length){
         const exportedUpper=own(toSolid(wasm,parts[1].positions));
-        for(const gate of installedAutomaticGates)if(own(exportedUpper.intersect(gate)).volume()>.002)throw Error('Exported upper negative obstructs an automatic vent.');
+        for(const gate of installedGates)if(own(exportedUpper.intersect(gate)).volume()>.002)throw Error('Exported upper negative obstructs a pour or vent channel.');
       }
     }
     return {master,parts,report:{type:s.mode==='open'?'Open-face negative':'Two-part negative',model:q,dimensions:hi.map((x,i)=>x-lo[i]),materialMl:parts.reduce((a,p)=>a+inspect(p.positions).volumeMl,0),siliconeMl:null,siliconeGrams:null,castingMl:m.volume()/1000,channels:channelReport,autoVents:autoVentReport,warning:(autoVentReport?'Automatic vents use a bounded high-point heuristic, not a flow simulation. '+autoVentReport.placed+' of '+autoVentReport.requested+' requested vents placed. Inspect trapped air and verify casting physically. ':'')+'Experimental direct negative, not validated silicone tooling. Check release direction, trapped cavities, material, draft, air vents and physical fit. '+(s.mode==='open'&&parts.length>1?'Separate interior components detected. Inspect them; they may be jar cores or trapped pockets. Independent centering/support must be designed and tested.':'Hollow jars may need a separate removable core.')}};
