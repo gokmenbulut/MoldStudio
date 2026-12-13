@@ -15,7 +15,8 @@ Record PASS, FAIL or NOT TESTED for each version.
 - [ ] Verify units, repair/restore, clipping, part isolation and STL export.
 
 ## Production-style regression evidence
-- [ ] Verify CI results for the four generated CAD fixtures: candle jar, embossed lid, asymmetric tray and tapered ornament. Record any rejected or unsupported geometry.
+- [x] CI 49053072598 succeeded for four generated CAD fixtures and open-jar regression (commit a4eb7aa0eb580d840e172138ed94e3e64a28f6d3). This is synthetic geometry evidence only.
+- [ ] Verify optimized topology and STL export regression CI, then profile actual dense models in supported browsers; record runtime and peak memory where available.
 - [ ] Test actual owner-supplied production STL files, including intended logo details, thin features and vessel geometry. Record source units, intended workflow, output geometry and known limitations.
 - [ ] Compare measured print and silicone consumption against generated reports during owner acceptance. Synthetic regression results are not physical evidence.
 
