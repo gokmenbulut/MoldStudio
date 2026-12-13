@@ -550,3 +550,14 @@ test('direction screening compares pull directions without changing generated ex
  await page.locator('#releaseDraft').fill('5');await page.locator('#releaseDraft').blur();await expect(page.locator('#releaseInfo')).toBeEmpty();
  await expect(page.locator('#exports button')).toHaveCount(count);
 });
+
+test('separate print bed package leaves original assembly download intact',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('box');await page.locator('#printBedPanel summary').click();
+ await page.locator('#printBedEnabled').check();await page.locator('#printBedX').fill('60');
+ await page.locator('#generate').click();await expect(page.locator('#report')).toContainText('Print-bed pieces',{timeout:30000});
+ await expect(page.getByRole('button',{name:'Download assembly ZIP',exact:true})).toBeVisible();
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Download print-bed ZIP',exact:true}).click();
+ expect((await download).suggestedFilename()).toMatch(/-print-bed\.zip$/);
+ await page.locator('#printBedX').fill('65');await page.locator('#printBedX').blur();await expect(page.locator('#exports')).toBeEmpty();
+});
