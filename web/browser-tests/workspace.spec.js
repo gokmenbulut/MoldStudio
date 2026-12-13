@@ -529,3 +529,12 @@ test('Morph seam gasket option requires enabled base groove in the UI',async({pa
  await page.locator('#morphBaseGasket').uncheck();await expect(page.locator('#morphSeamGasket')).not.toBeChecked();
  await expect(page.locator('#morphSeamGasket')).toBeHidden();
 });
+
+test('automatic vent controls replace manual settings only in split mode',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('split');await expect(page.locator('#autoVentPanel')).toBeVisible();
+ await page.locator('#autoVents').check();await expect(page.locator('#ventX')).toBeHidden();await expect(page.locator('#autoVentFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#report')).toContainText('Automatic air vents',{timeout:30000});
+ await page.locator('#autoVents').uncheck();await expect(page.locator('#ventX')).toBeVisible();await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#mode').selectOption('morph');await expect(page.locator('#autoVentPanel')).toBeHidden();
+});
