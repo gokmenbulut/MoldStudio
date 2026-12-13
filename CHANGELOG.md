@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add physical X/Y/Z section contour inspection, oriented closed loops, hole-aware net area, perimeter and loop count, with fail-closed ambiguity guards and no export changes.
 - Add experimental thin poured silicone skin using existing bounded 3D dilation, dedicated thickness and inlet controls, serialized solid checks and same-margin rectangular volume comparison.
 - Add experimental two-part plaster mold planning, removable frame/base tools, separate plaster references, inlet and mixed plaster volume/mass report.
 - Revise Mother Mold serialized fit and seam-volume validation with per-half checks, bounded export simplification and explicit 0.01 mm inward cavity guard; physical target overlap limit unchanged.
