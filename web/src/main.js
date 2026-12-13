@@ -43,7 +43,7 @@ function task(action,raw,input={}){return new Promise((resolve,reject)=>{
 function geometry(p){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();return g;}
 function mesh(p,color,opacity=1){return new THREE.Mesh(geometry(p),new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.02,side:THREE.DoubleSide,transparent:opacity<1,opacity,depthWrite:opacity===1}));}
 function dispose(m){scene.remove(m);m.geometry.dispose();m.material.dispose();}
-function clearResults(){gizmo.detach();selectedPart=null;$('partPanel').hidden=true;$('partList').replaceChildren();for(const p of preview)dispose(p);preview=[];results=[];view='model';$('output').hidden=true;$('exports').replaceChildren();$('viewMold').disabled=true;refreshView();}
+function clearResults(){gizmo.detach();selectedPart=null;$('partPanel').hidden=true;$('partList').replaceChildren();for(const p of preview)dispose(p);preview=[];results=[];view='model';$('output').hidden=true;$('report').replaceChildren();$('exports').replaceChildren();$('viewMold').disabled=true;refreshView();}
 function refreshView(){
  const xray=display==='xray';
  const material=(obj,opacity)=>{const a=obj.material;a.transparent=opacity<1;a.opacity=opacity;a.depthWrite=opacity===1;a.needsUpdate=true;};
@@ -175,11 +175,20 @@ function renderOutput(){
 $('generate').onclick=async()=>{
  if(busy||!models.length)return;const allowOpen=true;clearResults();setBusy(true);status('working');let current=null;
  try{
-   for(const m of models){current=m;const raw=worldPositions(m),r=await task('generate',raw,{allowOpen});results.push({...r,model:m});}
-   for(const r of results){
+   // Language changes can render results between worker replies.
+   // Keep the entire batch private until all models and previews are ready.
+   const batch=[];
+   for(const m of models){
+     current=m;
+     const r=await task('generate',worldPositions(m),{allowOpen});
+     batch.push({...r,model:m});
+   }
+   for(const r of batch){
+     current=r.model;
      // Preview uses the exact same edited-world coordinates as the STL.
      for(const p of r.parts.filter(p=>p.role!=='reference')){const obj=mesh(p.positions.slice(),0x78a9a0,.48),center=obj.geometry.boundingBox.getCenter(new THREE.Vector3());obj.geometry.translate(-center.x,-center.y,-center.z);obj.position.copy(center);obj.userData={model:r.model,part:p,home:center.clone()};scene.add(obj);preview.push(obj);}
    }
+   results=batch;
    renderOutput();$('viewMold').disabled=false;view='mold';display='xray';if(!selected)select(models[0]);refreshView();renderParts();fit();status('generated');
  }catch(e){clearResults();status(e.cancelled?'cancelled':'moldError',e.cancelled?'':(current?current.name+': ':'')+e.message,!e.cancelled);}finally{setBusy(false);}
 };

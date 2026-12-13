@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.0-rc.10
+- Keep reports, STL downloads and the combined archive hidden until every model finishes. Changing languages during generation can no longer expose a partial batch.
+
 ## 1.0.0-rc.9
 - Measure rotated STL vertices for displayed dimensions and placement of the next import. Preserve the existing mold generation and export geometry.
 - Verify that moving a preview part leaves its individual and archived STL bytes unchanged.

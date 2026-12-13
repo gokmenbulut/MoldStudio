@@ -53,13 +53,7 @@ test('delete either model with row control or Delete key and switch solid/X-ray'
  await expect(page.locator('#models .model-row')).toHaveCount(0);await expect(page.locator('#empty')).toBeVisible();await expect(page.locator('#generate')).toBeDisabled();
 });
 
-test('mold parts move independently and reassemble without changing STL exports',async({page})=>{
- await open(page);await page.locator('#file').setInputFiles(file('tall.stl',[50,40,65]));
- await expect(page.locator('#status')).toContainText('Model loaded');await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:110000});
- await expect(page.locator('#partPanel')).toBeVisible();const download=async()=>{const p=page.waitForEvent('download');await page.locator('#exports button').filter({hasText:'morph-shell-left.stl'}).click();const d=await p,stream=await d.createReadStream(),chunks=[];for await(const c of stream)chunks.push(c);return Buffer.concat(chunks);};const original=await download();await page.locator('#partList button').first().click();await page.keyboard.press('Delete');
- await expect(page.locator('#models .model-row')).toHaveCount(1);
- await expect(page.locator('#partPanel')).toBeVisible();
- await page.locator('#partX').fill('25');await page.locator('#partX').blur();await expect(page.locator('#partX')).toHaveValue('25');expect((await download()).equals(original)).toBeTruthy();
+async function downloadArchive(page){
  const archive=page.waitForEvent('download');
  await page.locator('#exports .download-all').click();
  const zip=await archive,chunks=[];
@@ -73,6 +67,17 @@ test('mold parts move independently and reassemble without changing STL exports'
    entries.set(name,bytes.subarray(start,start+size));
    pos=start+size;
  }
+ return entries;
+}
+
+test('mold parts move independently and reassemble without changing STL exports',async({page})=>{
+ await open(page);await page.locator('#file').setInputFiles(file('tall.stl',[50,40,65]));
+ await expect(page.locator('#status')).toContainText('Model loaded');await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:110000});
+ await expect(page.locator('#partPanel')).toBeVisible();const download=async()=>{const p=page.waitForEvent('download');await page.locator('#exports button').filter({hasText:'morph-shell-left.stl'}).click();const d=await p,stream=await d.createReadStream(),chunks=[];for await(const c of stream)chunks.push(c);return Buffer.concat(chunks);};const original=await download();await page.locator('#partList button').first().click();await page.keyboard.press('Delete');
+ await expect(page.locator('#models .model-row')).toHaveCount(1);
+ await expect(page.locator('#partPanel')).toBeVisible();
+ await page.locator('#partX').fill('25');await page.locator('#partX').blur();await expect(page.locator('#partX')).toHaveValue('25');expect((await download()).equals(original)).toBeTruthy();
+ const entries=await downloadArchive(page);
  expect(entries.size).toBe(3);
  expect(entries.get('model-1-morph-shell-left.stl').equals(original)).toBe(true);
  await page.locator('#assembleParts').click();await expect(page.locator('#partX')).toHaveValue('0');await page.locator('#explodeParts').click();await expect(page.locator('#output')).toBeVisible();
@@ -106,4 +111,42 @@ test('round taper imported from STL uses open-top tooling in both languages',asy
  await page.locator('#move').click();
  // Right edge at 25 mm + 15 mm spacing + half of the new model.
  await expect(page.locator('#valueX')).toHaveValue('50');
+});
+
+test('language changes cannot expose a partial batch before cancellation or retry',async({page})=>{
+ // Hold the second request so the first result is ready regardless of CPU speed.
+ await page.addInitScript(()=>{
+   const send=Worker.prototype.postMessage;
+   let requests=0;
+   Worker.prototype.postMessage=function(message,...args){
+     if(message.action==='generate'&&++requests===2){
+       window.secondModelPending=true;
+       return;
+     }
+     return send.call(this,message,...args);
+   };
+ });
+ await open(page);
+ await page.locator('#file').setInputFiles([file('first.stl',[50,40,65]),file('second.stl',[60,50,8])]);
+ await expect(page.locator('#models .model-row')).toHaveCount(2);
+ await page.locator('#generate').click();
+ await page.waitForFunction(()=>window.secondModelPending);
+ await page.locator('#language').selectOption('tr');
+ expect(await page.locator('#exports button').count()).toBe(0);
+ await expect(page.locator('#output')).toBeHidden();
+ await page.locator('#cancel').click();
+ await expect(page.locator('#generate')).toBeEnabled();
+ await page.locator('#language').selectOption('en');
+ await expect(page.locator('#output')).toBeHidden();
+ await expect(page.locator('#exports button')).toHaveCount(0);
+ await page.locator('#generate').click();
+ await expect(page.locator('#status')).toContainText('Mold generated');
+ await expect(page.locator('#report .result-row')).toHaveCount(2);
+ await expect(page.locator('#exports button').filter({hasText:'model-1-'})).toHaveCount(3);
+ await expect(page.locator('#exports button').filter({hasText:'model-2-'})).toHaveCount(1);
+ const entries=await downloadArchive(page);
+ expect([...entries.keys()].sort()).toEqual([
+   'model-1-morph-base.stl','model-1-morph-shell-left.stl',
+   'model-1-morph-shell-right.stl','model-2-tray-box.stl'
+ ]);
 });
