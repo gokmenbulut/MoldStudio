@@ -40,3 +40,9 @@ test('custom vertical parting angle round trips and legacy default is compatible
  const p=decodeProject(encodeProject(f).buffer);
  assert.equal(p.settings.siliconeAxis,'x');assert.equal(p.settings.siliconeAngle,45);
 });
+
+test('quick release keeper option persists and defaults off for legacy projects',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'morph',morphClips:true,morphClipKeepers:true};
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.morphClipKeepers,true);
+ delete f.settings.morphClipKeepers;assert.equal(decodeProject(encodeProject(f).buffer).settings.morphClipKeepers,false);
+});
