@@ -81,3 +81,27 @@ test('seam-only mounting needs no base hardware and remains watertight geometry'
  for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
  assert.throws(()=>vesselTooling(w,jar(),{...opts,scale:.4,vesselMounts:true,vesselSeamBolts:true,mountDiameter:8}),/too small|conflict|wide|clearance|cannot/i);
 });
+
+test('adaptive rectangular cavity filler saves silicone with nested checked bands',()=>{
+ const owned=[],own=x=>(owned.push(x),x);let raw;
+ try{
+   const a=own(w.Manifold.cube([64,44,70],true)),b=own(own(w.Manifold.cube([52,32,70],true)).translate([0,0,6]));
+   raw=expandMesh(own(a.subtract(b)).getMesh());
+ }finally{owned.reverse().forEach(x=>x.delete());}
+ const base=vesselTooling(w,raw,opts),r=vesselTooling(w,raw,{...opts,fillerAdaptive:true,fillerStep:5});
+ const a=r.report.vessel.adaptive;
+ assert.equal(r.parts.length,6);assert.ok(a.bands>1&&a.bands<=24);assert.equal(a.upwardNested,true);assert.equal(a.physicalFitVerified,false);
+ assert.ok(r.report.vessel.displacementMl>base.report.vessel.displacementMl+10);
+ assert.ok(r.report.siliconeMl<base.report.siliconeMl-10);
+ assert.ok(a.profiles.every((p,i)=>!i||p.areaMm2>=a.profiles[i-1].areaMm2-1e-5));
+ for(const part of r.parts)assert.equal(inspect(part.positions).closed,true,part.name);
+ const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
+ try{
+   for(let i=0;i<solids.length;i++)for(const other of [...solids.slice(i+1),master]){
+     const hit=solids[i].intersect(other);try{assert.ok(hit.volume()<.001);}finally{hit.delete();}
+   }
+ }finally{[...solids,master].forEach(x=>x.delete());}
+ assert.throws(()=>vesselTooling(w,raw.slice(0,-9),{...opts,fillerAdaptive:true}),/closed master/);
+ assert.throws(()=>vesselTooling(w,raw,{...opts,fillerAdaptive:true,fillerRadius:5}),/automatic radius/);
+ assert.throws(()=>settings({fillerStep:1}),/adaptive filler settings/);
+});
