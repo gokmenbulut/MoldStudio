@@ -794,3 +794,14 @@ test('ceramic workflow separates plaster references from printable frame',async(
  await page.locator('#ceramicInletY').fill('499');await page.locator('#ceramicInletY').blur();await expect(page.locator('#exports')).toBeEmpty();
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('surrounding stock',{timeout:30000});
 });
+
+test('thin skin reports thickness and exports tool and reference separately',async({page})=>{
+ await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('skin');await expect(page.locator('#skinFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Nominal skin thickness');await expect(page.locator('#report')).toContainText('Silicone saving vs box');
+ await expect(page.getByRole('button',{name:'Download skin-shell-left.stl',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download skin-silicone-reference.stl (reference only)',exact:true})).toBeVisible();
+ await page.locator('#skinInlet').fill('2');await page.locator('#skinInlet').blur();await expect(page.locator('#exports')).toBeEmpty();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('half the nominal silicone thickness',{timeout:30000});
+});
