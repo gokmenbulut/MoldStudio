@@ -3,6 +3,8 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add experimental two-part plaster mold planning, removable frame/base tools, separate plaster references, inlet and mixed plaster volume/mass report.
+- Revise Mother Mold serialized fit and seam-volume validation with per-half checks, bounded export simplification and explicit 0.01 mm inward cavity guard; physical target overlap limit unchanged.
 - Add optional adjustable Mother Mold seam fixtures, paired through-bolt ears with actual attachment, preserved shell material, clear bore and washer access checks, including serialized STL verification.
 - Add experimental mother mold workflow for an existing cured silicone reference, two rigid height-following support halves and removable base, nominal fit allowance and serialized solid checks. No new silicone negative or silicone volume estimate.
 - Add two-point visible-surface 3D measurement with physical millimetre distance, signed XYZ deltas, overlay markers and assembled-view guards; no geometry or export changes.
