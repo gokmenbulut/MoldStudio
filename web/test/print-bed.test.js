@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Module from 'manifold-3d';
-import {generateBox,expandMesh,bounds,inspect,settings} from '../src/geometry.js';
+import {generateBox,expandMesh,bounds,inspect,settings,toSolid} from '../src/geometry.js';
 import {bedLimits,splitAxis,printBedPlan} from '../src/print-bed.js';
 import {assemblyEntries} from '../src/assembly-zip.js';
 const w=await Module();w.setup();
@@ -31,4 +31,20 @@ test('already fitting tools are copied; oversized specialized hardware is reject
  const fit=printBedPlan(w,r,settings({mode:'morph'}));assert.equal(fit.report.cutCount,0);
  assert.notEqual(fit.parts[0].positions.buffer,p.buffer);assert.deepEqual(fit.parts[0].positions,p);
  assert.throws(()=>printBedPlan(w,r,settings({mode:'morph',printBedX:60})),/restricted/);
+});
+
+test('optional loose dowels and blind sockets preserve the tooling envelope',()=>{
+ const s=settings({mode:'box',printBedX:70,printBedY:100,printBedZ:100,printBedMargin:2,printConnectors:true});
+ const r=generateBox(fixture(),s,120),before=r.parts[0].positions.slice();
+ const plan=printBedPlan(w,r,s),j=plan.report.joints[0];
+ assert.equal(plan.parts.length,4);assert.equal(plan.report.automaticConnectors,true);assert.equal(j.pins.length,2);
+ assert.ok(j.intentionalClearanceVolumeMm3>0);assert.deepEqual(r.parts[0].positions,before);
+ assert.equal(plan.parts.filter(p=>p.purpose==='print-alignment-dowel').length,2);
+ const source=toSolid(w,before),solids=plan.parts.map(p=>toSolid(w,p.positions));
+ try{
+   for(const a of solids){const outside=a.subtract(source);try{assert.ok(outside.volume()<.002);}finally{outside.delete();}}
+   for(let i=0;i<solids.length;i++)for(let k=i+1;k<solids.length;k++){const hit=solids[i].intersect(solids[k]);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}}
+ }finally{source.delete();solids.forEach(x=>x.delete());}
+ assert.throws(()=>printBedPlan(w,r,{...s,printBedX:40}),/exactly one split/);
+ assert.throws(()=>settings({printPinClearance:.5}),/print connector/);
 });
