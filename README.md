@@ -276,3 +276,7 @@ Use the header selector to switch English and Turkish without resetting the mode
 ### Responsive workspace
 
 The design sidebar includes quick Import, Build, Generate and Review navigation. Focus view temporarily hides the settings panel without changing the model, design history or exports. On tall desktop screens the viewport stays within the browser window and settings/results scroll independently. Narrow screens use a stacked layout. Existing advanced inspection controls remain available. English/Turkish controls and keyboard focus indicators are supported; manual accessibility and novice acceptance remain required.
+
+### Production-style regression fixtures
+
+Automated tests generate four original synthetic masters in millimetres: an open-mouth cylindrical candle jar with a flat base, a recessed round lid with raised emblem strokes, an asymmetric L-shaped recessed tray and a tapered decorative ornament. The tests exercise vessel filler, round box, projected silhouette and Morph workflows respectively, including binary STL and project round trips, closed output topology, kernel volume checks, master/tool and part/part intersections, report consistency and assembly manifest role separation. An intentionally open jar tests fail-closed net silicone reporting. These fixtures are reproducible CAD proxies, not actual customer STLs or physical casting acceptance. Run `cd web && npm test` to execute the suite.
