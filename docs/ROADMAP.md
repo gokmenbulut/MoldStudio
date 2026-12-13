@@ -144,3 +144,6 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 
 - [x] Experimental two-part plaster mold planning, removable frame/base and separate porous plaster reference geometry.
 - [ ] Rigid release analysis, automated parting beds, keys and inlet pattern, drainage and physical slip-casting/firing acceptance.
+
+- [x] Experimental thin poured silicone skin with nominal thickness, separate tooling/reference and volume comparison.
+- [ ] Dense master 3D skin offsets, thickness certification, venting, multi-piece flexible skin release, automatic cured-skin support and physical acceptance.
