@@ -139,3 +139,10 @@ test('mother mold fixture parameters persist and old projects remain unmodified'
  for(const k of ['motherFixtures','fixtureCount','fixtureBolt','fixtureFit','fixtureEar']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
  assert.equal(decodeProject(encodeProject(f).buffer).settings.motherFixtures,false);
 });
+
+test('ceramic settings persist and legacy projects retain defaults',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'ceramic',ceramicInlet:7,ceramicInletY:3,ceramicDensity:1.8};
+ const r=decodeProject(encodeProject(f).buffer);
+ for(const k of ['ceramicInlet','ceramicInletY','ceramicDensity']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.ceramicInlet,5);
+});
