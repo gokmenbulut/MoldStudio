@@ -40,7 +40,9 @@ main#designWorkspace{grid-template-columns: minmax(290px,340px) minmax(0,1fr);al
 .workspace-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .workspace-actions button{font-size:12px;padding:7px 10px}
 #focusWorkspace[aria-expanded=false]{background:#e8f4f4;border-color:#95b9bf}
-#designWorkspace .workspace{grid-template-rows:auto auto auto auto minmax(300px,1fr) auto auto}
+/* Explicit tracks for heading, toolbar, inspection, movement, fit panel,
+   canvas, status and output. The canvas alone owns the flexible track. */
+#designWorkspace .workspace{grid-template-rows:auto auto auto auto auto minmax(300px,1fr) auto auto}
 #designWorkspace #viewport{min-height:300px}
 #designWorkspace .bottom{min-width:0;overflow:auto;scrollbar-gutter:stable;scroll-padding-top:10px;border-top:1px solid var(--line);background:#fff}
 #designWorkspace .report{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px}
@@ -55,13 +57,13 @@ main#designWorkspace{grid-template-columns: minmax(290px,340px) minmax(0,1fr);al
  body{height:100dvh;overflow:hidden}
  main#designWorkspace{min-height:0;overflow:hidden}
  #designPanel{max-height:none;min-height:0}
- #designWorkspace .workspace{min-height:0;grid-template-rows:auto auto auto auto minmax(200px,1fr) auto minmax(0,auto)}
+ #designWorkspace .workspace{min-height:0;grid-template-rows:auto auto auto auto auto minmax(200px,1fr) auto minmax(0,auto);overflow-y:auto;overscroll-behavior-y:contain}
  #designWorkspace #viewport{min-height:200px}
  #designWorkspace .bottom{max-height:30dvh}
 }
 @media(max-width:850px){
  main#designWorkspace{grid-template-columns:1fr;padding:8px;gap:10px}
- #designWorkspace .workspace{grid-row:1;grid-template-rows:auto auto auto auto minmax(320px,47vh) auto auto}
+ #designWorkspace .workspace{grid-row:1;grid-template-rows:auto auto auto auto auto minmax(320px,47vh) auto auto}
  #designWorkspace #viewport{min-height:320px}
  #designWorkspace .bottom{overflow:visible}
  #designPanel{max-height:none;overflow:visible}
@@ -79,4 +81,4 @@ main#designWorkspace{grid-template-columns: minmax(290px,340px) minmax(0,1fr);al
 
 #thicknessInfo{flex:1 0 100%;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:12px;color:#234957}#thicknessThreshold{width:64px}
 
-#fitPanel{display:block}#fitPanel>summary{cursor:pointer;font-size:12px;font-weight:600}#fitPanel>.inspection-tools{padding:5px 0 0;border:0}#fitInfo{flex:1 0 100%;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#234957}#fitThreshold{width:64px}
+#fitPanel{display:block;min-height:0;align-self:start}#fitPanel>summary{cursor:pointer;font-size:12px;font-weight:600}#fitPanel>.inspection-tools{padding:5px 0 0;border:0}#fitInfo{flex:1 0 100%;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#234957}#fitThreshold{width:64px}

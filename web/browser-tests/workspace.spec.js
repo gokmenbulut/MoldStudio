@@ -747,11 +747,22 @@ test('two surface picks measure model in millimetres and preserve generated expo
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
  await page.locator('#showMold').uncheck();await page.locator('[data-view="top"]').click();
  await page.locator('#measureToggle').click();await expect(page.locator('#measureInfo')).toContainText('Select the first');
- const canvas=page.locator('#viewport canvas');const b=await canvas.boundingBox();
- const dx=Math.min(b.width,b.height)*.035;
- await page.mouse.click(b.x+b.width/2-dx,b.y+b.height/2);
+ const canvas=page.locator('#viewport canvas');
+ const pick=async sign=>{
+   // The measurement status adds a row and can resize/reposition the canvas.
+   // Resolve the actual current hit target before every real pointer pick.
+   await canvas.scrollIntoViewIfNeeded();
+   const b=await canvas.boundingBox();
+   expect(b).not.toBeNull();expect(b.height).toBeGreaterThanOrEqual(200);
+   const p={x:b.width/2+sign*Math.min(b.width,b.height)*.035,y:b.height/2};
+   await canvas.click({position:p});
+ };
+ const fitPanel=page.locator('#fitPanel');
+ const panelBox=await fitPanel.boundingBox();
+ expect(panelBox.height).toBeLessThan(80); // collapsed fit panel must not consume the flexible viewport row
+ await pick(-1);
  await expect(page.locator('#measureInfo')).toContainText('Select the second');
- await page.mouse.click(b.x+b.width/2+dx,b.y+b.height/2);
+ await pick(1);
  await expect(page.locator('#measureInfo')).toContainText('Distance:');
  const value=await page.locator('#measureInfo').textContent(),match=value.match(/Distance: ([\d.]+) mm/);
  expect(Number(match[1])).toBeGreaterThan(0);expect(Number(match[1])).toBeLessThan(50);
