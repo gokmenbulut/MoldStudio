@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {readSvg} from './svg-import.js';
 import {parseObj} from './obj-import.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {STLExporter} from 'three/addons/exporters/STLExporter.js';
@@ -329,13 +330,14 @@ function refreshModel(){
   clearMolds();$('showMaster').checked=true;showModel(transform(raw,{...values(true,true),mode:'open'}));fit();showQuality();syncDesignHistory();
 }
 async function openBuffer(buffer,name,knownUnit=''){
-  const obj=/\.obj$/i.test(name);
-  lock(true);message(obj?'Reading OBJ…':'Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;currentUnitKey=null;
+  const obj=/\.obj$/i.test(name),svg=/\.svg$/i.test(name);
+  const svgOptions=svg?{widthMm:Number($('svgWidth').value),thicknessMm:Number($('svgThickness').value)}:null;
+  lock(true);message(svg?'Extruding SVG locally…':obj?'Reading OBJ…':'Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;currentUnitKey=null;
   clearRelease();clearSuggestion();clearDefects();remove(master);master=null;updateSection();$('empty').hidden=false;$('repairPanel').hidden=true;$('repairInfo').textContent='';$('modelinfo').textContent='Reading model…';
   $('unit').value='';$('sizeinfo').textContent='Choose source unit after importing.';$('unitPanel').classList.add('unit-pending');$('scale').value='1';$('siliconeShrinkPct').value='0';$('castShrinkPct').value='0';for(const k of ['rx','ry','rz'])$(k).value='0';$('envelope').checked=false;
   try{
     if(buffer.byteLength>100_000_000)throw Error('Model exceeds 100 MB.');
-    let p;if(obj)p=parseObj(buffer);else{const g=loader.parse(buffer);try{p=new Float32Array(g.attributes.position.array);}finally{g.dispose();}}bounds(p);
+    let p;if(svg){const shapes=readSvg(buffer);const r=await task('svgSolid',null,{...svgOptions,shapes});p=r.positions;knownUnit='mm';}else if(obj)p=parseObj(buffer);else{const g=loader.parse(buffer);try{p=new Float32Array(g.attributes.position.array);}finally{g.dispose();}}bounds(p);
     currentUnitKey=knownUnit?null:await fileUnitKey(buffer);
     $('unit').value=knownUnit||readUnit(currentUnitKey,unitStorage());
     raw=p;original=p;sourceName=name;$('showMaster').checked=true;showModel(transform(raw,{...defaults,scale:unitFactor($('unit').value||'mm'),mode:'open'}));fit();
@@ -496,7 +498,7 @@ $('saveProject').addEventListener('click',()=>{
   if(!raw||busy)return;
   try{
     const data=encodeProject({source:sourceName,unit:$('unit').value,settings:values(false),original,candidate:repairReport?raw:null});
-    const filename=sourceName.replace(/\.(stl|obj)$/i,'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'mold';
+    const filename=sourceName.replace(/\.(stl|obj|svg)$/i,'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'mold';
     download(filename+'.moldstudio',data,'application/octet-stream');
     message('Project saved locally. Generated molds can be recreated from its settings.');
   }catch(e){message(e.message,true);}
@@ -528,7 +530,7 @@ $('projectFile').addEventListener('change',async e=>{
     message('Project opened. Generate mold to recreate the saved configuration.');
   }catch(err){message('Project could not be opened: '+err.message,true);}finally{lock(false);}
 });
-async function fileOpen(file){if(!file||busy)return;if(!/\.(stl|obj)$/i.test(file.name)){message('Choose an STL or OBJ file.',true);return;}if(file.size>100_000_000){message('Model exceeds 100 MB.',true);return;}try{await openBuffer(await file.arrayBuffer(),file.name);}catch(e){message(e.message,true);}}
+async function fileOpen(file){if(!file||busy)return;if(!/\.(stl|obj|svg)$/i.test(file.name)){message('Choose an STL, OBJ or SVG file.',true);return;}if(/\.svg$/i.test(file.name)&&file.size>1000000){message('SVG exceeds 1 MB.',true);return;}if(file.size>100_000_000){message('Model exceeds 100 MB.',true);return;}try{await openBuffer(await file.arrayBuffer(),file.name);}catch(e){message(e.message,true);}}
 $('file').addEventListener('change',e=>{fileOpen(e.target.files[0]);e.target.value='';});
 const drop=$('drop');drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});for(const n of ['dragenter','dragover'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('drag');});for(const n of ['dragleave','drop'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('drag');});drop.addEventListener('drop',e=>fileOpen(e.dataTransfer.files[0]));
 $('sample').addEventListener('click',async()=>{if(busy)return;const g=new THREE.BoxGeometry(50,40,65),m=new THREE.Mesh(g);const data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample master.stl','mm');});
@@ -583,7 +585,7 @@ $('generate').addEventListener('click',async()=>{if(!raw||busy||!unitConfirmed()
 for(const n of ['showMaster','showMold','transparent','explode','partSelect'])$(n).addEventListener('change',updateVisibility);
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>fit(b.dataset.view));$('fit').addEventListener('click',()=>fit());
 $('mode').addEventListener('change',()=>{if($('mode').value==='vessel'&&Number($('bottom').value)<2)$('bottom').value='5';clearMolds();modeUI();updateShrinkageInfo();recordDesignHistory();});
-for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter):not(#seamTolerance):not(#voxelGrid):not(#optimizeTolerance):not(#releaseDraft), #shape, #baseTabEnabled, #baseTabSide, #pourShape, #envelope, #fillerAdaptive, #vesselSupports, #profileBolts, #vesselMounts, #vesselGasket, #vesselSeamBolts, #vesselSeamGasket,  #morphClips, #morphClipKeepers, #morphDetail, #siliconeAxis, #siliconeKeys, #morphBaseBolts, #morphBaseGasket, #morphSeamGasket, #morphReference, #autoVents, #printBedEnabled, #printConnectors'))e.addEventListener('change',()=>{if(e.id==='morphBaseGasket'&&!e.checked)$('morphSeamGasket').checked=false;if(['baseTabEnabled','baseTabSide','pourShape','vesselSupports','fillerAdaptive','printConnectors','printBedEnabled','autoVents','morphClips','morphClipKeepers','morphDetail','siliconeCount','siliconeAxis','siliconeAngle','siliconeShift','siliconePlane1Shift','siliconePlane2Shift','siliconePlane3Shift','dividerThickness','siliconeKeys','siliconeKeyCount','siliconeKeyRadius','siliconeKeyDepth','morphBaseBolts','morphBaseGasket','morphSeamGasket'].includes(e.id))modeUI();else updatePartingPreview();if(raw&&['scale','rx','ry','rz','siliconeShrinkPct','castShrinkPct'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}if(['siliconeShrinkPct','castShrinkPct'].includes(e.id))updateShrinkageInfo();if(Object.hasOwn(defaults,e.id))recordDesignHistory();});
+for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter):not(#seamTolerance):not(#voxelGrid):not(#optimizeTolerance):not(#releaseDraft):not(#svgWidth):not(#svgThickness), #shape, #baseTabEnabled, #baseTabSide, #pourShape, #envelope, #fillerAdaptive, #vesselSupports, #profileBolts, #vesselMounts, #vesselGasket, #vesselSeamBolts, #vesselSeamGasket,  #morphClips, #morphClipKeepers, #morphDetail, #siliconeAxis, #siliconeKeys, #morphBaseBolts, #morphBaseGasket, #morphSeamGasket, #morphReference, #autoVents, #printBedEnabled, #printConnectors'))e.addEventListener('change',()=>{if(e.id==='morphBaseGasket'&&!e.checked)$('morphSeamGasket').checked=false;if(['baseTabEnabled','baseTabSide','pourShape','vesselSupports','fillerAdaptive','printConnectors','printBedEnabled','autoVents','morphClips','morphClipKeepers','morphDetail','siliconeCount','siliconeAxis','siliconeAngle','siliconeShift','siliconePlane1Shift','siliconePlane2Shift','siliconePlane3Shift','dividerThickness','siliconeKeys','siliconeKeyCount','siliconeKeyRadius','siliconeKeyDepth','morphBaseBolts','morphBaseGasket','morphSeamGasket'].includes(e.id))modeUI();else updatePartingPreview();if(raw&&['scale','rx','ry','rz','siliconeShrinkPct','castShrinkPct'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}if(['siliconeShrinkPct','castShrinkPct'].includes(e.id))updateShrinkageInfo();if(Object.hasOwn(defaults,e.id))recordDesignHistory();});
 $('showParting').addEventListener('change',()=>{updatePartingPreview();invalidate();});
 for(const id of ['sectionEnabled','sectionAxis','sectionFlip'])$(id).addEventListener('change',updateSection);
 $('sectionPosition').addEventListener('input',updateSection);
