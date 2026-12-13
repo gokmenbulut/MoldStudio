@@ -10,6 +10,7 @@ import {purposes,guideStage} from './quick-guide.js';
 import {zipParts,assemblyEntries} from './assembly-zip.js';
 import {workflowGuidance} from './workflow.js';
 import {partingPlan,projectedRange} from './silicone-parting.js';
+import {designHistory} from './design-history.js';
 import {planeDragOffset} from './parting-drag.js';
 import {sectionPlane} from './section.js';
 import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
@@ -18,6 +19,7 @@ const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
 let defectOverlay=[],defectRegions=[],pendingRepair=null,pendingVoxel=null,voxelPreview=null;
 let currentUnitKey=null,releaseOverlay=null;
+const history=designHistory(50);let historyRaw=null,restoringHistory=false;
 const unitStorage=()=>{try{return window.localStorage;}catch{return null;}};
 const unitConfirmed=()=>sourceUnits.includes($('unit').value);
 let original=null,quality=null,originalQuality=null,repairReport=null;
@@ -91,10 +93,10 @@ mover.addEventListener('dragging-changed',e=>{
    const d=partingDrag;partingDrag=null;
    if(d.candidate&&d.candidate.shift!==d.context.settings['siliconePlane'+(d.index+1)+'Shift']){
      $('siliconePlane'+(d.index+1)+'Shift').value=String(d.candidate.shift);
-     clearMolds();updatePartingPreview();message('Parting plane moved. Generate the mold again.');
+     clearMolds();updatePartingPreview();recordDesignHistory();message('Parting plane moved. Generate the mold again.');
    }else{updatePartingPreview();}
  }
- invalidate();
+ syncDesignHistory();invalidate();
 });
 mover.addEventListener('objectChange',()=>{
  if(partingDrag){
@@ -138,8 +140,41 @@ for(const [k,l,t] of [['split','Split height (0–1)','0.05'],['pinRadius','Pin 
 for(const [k,l,t] of [['fillerRadius','Filler radius (0 = auto)','0.5'],['fillerDepth','Filler depth (0 = auto)','0.5'],['fillerGap','Inner silicone gap','0.5'],['fillerX','Filler center X','0.5'],['fillerY','Filler center Y','0.5'],['bridgeGap','Bridge clearance','0.5']])field('vesselFields',k,l,t);
 for(const [k,l,t] of [['mountDiameter','Nominal bolt diameter','0.5'],['mountClearance','Bolt radial clearance','0.05']])field('mountDimensions',k,l,t);
 function values(effective=true,preview=false){const s={};for(const k of Object.keys(defaults)){const e=$(k);if(e)s[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value.trim()===''?NaN:Number(e.value)):e.value;}const unit=preview?($('unit').value||'mm'):requireUnit($('unit').value);if(effective)s.scale=unitFactor(unit,s.scale);if(s.mode!=='box'){s.envelope=false;s.shape='rect';}return settings(s);}
+function designSnapshot(){try{return {unit:$('unit').value,settings:values(false,true)};}catch{return null;}}
+function resetDesignHistory(){historyRaw=raw;history.reset(raw?designSnapshot():null);syncDesignHistory();}
+function syncDesignHistory(){
+ if(!busy&&!restoringHistory&&historyRaw!==raw){historyRaw=raw;history.reset(raw?designSnapshot():null);}
+ const current=history.current(),dirty=!!current&&!history.matches(designSnapshot()),blocked=busy||!raw||!!partingDrag||mover.dragging;
+ $('undoDesign').disabled=blocked||(!history.canUndo&&!dirty);$('redoDesign').disabled=blocked||dirty||!history.canRedo;
+ $('historyInfo').textContent=!raw?'Design settings history starts when a model is loaded.':!current?'No valid design snapshot yet.':dirty?'Current settings differ from the last recorded valid design. Undo restores it.':'Design history: '+(history.index+1)+' / '+history.length+' · up to 50 states.';
+}
+function recordDesignHistory(){
+ if(!raw||busy||restoringHistory)return;
+ if(historyRaw!==raw){resetDesignHistory();return;}
+ const s=designSnapshot();if(s)history.record(s);syncDesignHistory();
+}
+function navigateDesignHistory(redo){
+ if(!raw||busy||restoringHistory||partingDrag||mover.dragging)return;
+ const current=history.current(),snapshot=designSnapshot();if(!current)return;
+ const dirty=!history.matches(snapshot);
+ if(redo&&dirty)return;
+ // A valid but unrecorded edit is one transaction; an invalid edit is discarded.
+ if(!redo&&dirty&&snapshot)history.record(snapshot);
+ const target=!redo&&dirty&&!snapshot?current:redo?history.redo():history.undo();
+ if(!target){syncDesignHistory();return;}
+ restoringHistory=true;
+ try{
+   const positioned=transform(raw,{...target.settings,scale:unitFactor(target.unit||'mm',target.settings.scale),mode:'open'});
+   $('unit').value=target.unit;
+   for(const [k,v] of Object.entries(target.settings)){const e=$(k);if(e){if(e.type==='checkbox')e.checked=v;else e.value=String(v);}}
+   clearMolds();$('showMaster').checked=true;showModel(positioned);fit();showQuality();
+   if(unitConfirmed())saveUnit(currentUnitKey,target.unit,unitStorage());
+   message((redo?'Design change redone.':'Design change undone.')+' Generate the mold again.');
+ }catch(e){if(!(dirty&&!snapshot)){if(redo)history.undo();else history.redo();}message(e.message,true);}
+ finally{restoringHistory=false;lock(false);}
+}
 function message(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
-function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('analyzeRelease').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('clearRelease').disabled=on;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('optimizeBuild').disabled=on||!raw||!quality?.closed||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();}
+function lock(on){busy=on;$('generate').disabled=on||!raw||!unitConfirmed();$('apply').disabled=on||!raw||!unitConfirmed();$('sample').disabled=on;$('sampleJar').disabled=on;$('sampleVessel').disabled=on;$('sampleAdapted').disabled=on;$('showDefects').disabled=on||!raw;$('analyzeRelease').disabled=on||!raw||!unitConfirmed()||!quality?.closed;$('clearRelease').disabled=on;$('saveProject').disabled=on||!raw||!unitConfirmed();$('openProject').disabled=on;$('file').disabled=on;for(const e of document.querySelectorAll('aside input, aside select'))if(e.id!=='file')e.disabled=on; $('focusDefect').disabled=on||!defectRegions.length;$('suggestRepair').disabled=on||!original||!unitConfirmed();$('applySuggestion').disabled=on||!pendingRepair;$('voxelBuild').disabled=on||!raw||!unitConfirmed();$('optimizeBuild').disabled=on||!raw||!quality?.closed||!unitConfirmed();$('voxelCompare').disabled=on||!pendingVoxel;$('voxelApply').disabled=on||!pendingVoxel;for(const id of ['repair','downloadRepair'])$(id).disabled=on||!raw||!unitConfirmed();$('restore').disabled=on||!raw;if(!on)modeUI();updateQuickGuide();syncMove();syncDesignHistory();}
 function clearVoxel(){pendingVoxel=null;remove(voxelPreview);voxelPreview=null;$('voxelInfo').textContent='';$('voxelApply').hidden=true;$('voxelCompare').hidden=true;$('voxelCompare').textContent='Toggle candidate preview';$('voxelApply').textContent='Apply voxel candidate';if(master)master.visible=$('showMaster').checked;for(const line of defectOverlay)line.visible=$('showMaster').checked;}
 function clearSuggestion(){clearVoxel();pendingRepair=null;$('suggestionInfo').textContent='';$('applySuggestion').hidden=true;$('applySuggestion').disabled=true;}
 function clearDefects(){defectRegions=[];$('defectRegions').hidden=true;$('defectRegion').replaceChildren();$('regionInfo').textContent='';for(const line of defectOverlay)remove(line);defectOverlay=[];$('defectInfo').textContent='';$('showDefects').textContent='Show mesh defects';}
@@ -277,7 +312,7 @@ function showSize(){
   }catch(e){$('sizeinfo').textContent=e.message;}
 }
 function refreshModel(){
-  clearMolds();$('showMaster').checked=true;showModel(transform(raw,{...values(true,true),mode:'open'}));fit();showQuality();
+  clearMolds();$('showMaster').checked=true;showModel(transform(raw,{...values(true,true),mode:'open'}));fit();showQuality();syncDesignHistory();
 }
 async function openBuffer(buffer,name,knownUnit=''){
   lock(true);message('Reading STL…');clearMolds();raw=null;original=null;quality=null;originalQuality=null;repairReport=null;currentUnitKey=null;
@@ -420,7 +455,7 @@ $('applySuggestion').addEventListener('click',()=>{
  $('repairInfo').textContent='Applied suggestion: '+selected.profile+' · Open edges: '+quality.boundary+' · Non-manifold: '+quality.nonmanifold+' · Winding: '+quality.winding+' · Degenerate: '+quality.degenerate+'\n'+(repairReport.kernelValidated?'Solid kernel accepted candidate.':'Not validated as a solid.')+' Inspect surface detail. Original remains available.';
  message('Suggested repair candidate applied. Inspect before generating.');lock(false);
 });
-$('unit').addEventListener('change',()=>{if(!raw)return;try{refreshModel();saveUnit(currentUnitKey,$('unit').value,unitStorage());message(unitConfirmed()?'Source unit confirmed. Check physical size; generate again.':'Source unit not confirmed. Select a unit before generating.');}catch(e){message(e.message,true);}finally{lock(false);}});
+$('unit').addEventListener('change',()=>{if(!raw)return;try{refreshModel();saveUnit(currentUnitKey,$('unit').value,unitStorage());message(unitConfirmed()?'Source unit confirmed. Check physical size; generate again.':'Source unit not confirmed. Select a unit before generating.');}catch(e){message(e.message,true);}finally{lock(false);recordDesignHistory();}});
 $('repair').addEventListener('click',async()=>{
   if(!original||busy)return;
   try{
@@ -490,7 +525,7 @@ $('sampleJar').addEventListener('click',async()=>{
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(result.positions,3));
    g.computeVertexNormals();const m=new THREE.Mesh(g),data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();
    await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample hollow vessel.stl','mm');
-   $('mode').value='core';modeUI();
+   $('mode').value='core';modeUI();resetDesignHistory();
  }catch(e){message(e.message,true);}finally{lock(false);}
 });
 $('sampleVessel').addEventListener('click',async()=>{
@@ -501,7 +536,7 @@ $('sampleVessel').addEventListener('click',async()=>{
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(result.positions,3));
    g.computeVertexNormals();const m=new THREE.Mesh(g),data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();
    await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample hollow vessel.stl','mm');
-   $('mode').value='vessel';$('bottom').value='5';modeUI();
+   $('mode').value='vessel';$('bottom').value='5';modeUI();resetDesignHistory();
  }catch(e){message(e.message,true);}finally{lock(false);}
 });
 $('sampleAdapted').addEventListener('click',async()=>{
@@ -512,16 +547,24 @@ $('sampleAdapted').addEventListener('click',async()=>{
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(result.positions,3));
    g.computeVertexNormals();const m=new THREE.Mesh(g),data=exporter.parse(m,{binary:true});g.dispose();m.material.dispose();
    await openBuffer(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'Sample adapted master.stl','mm');
-   $('mode').value='adapted';modeUI();
+   $('mode').value='adapted';modeUI();resetDesignHistory();
  }catch(e){message(e.message,true);}finally{lock(false);}
 });
-$('apply').addEventListener('click',()=>{try{clearMolds();showModel(transform(raw,{...values(),mode:'open'}));fit();showQuality();message('Orientation applied. Generate the mold.');}catch(e){message(e.message,true);}});
+$('apply').addEventListener('click',()=>{try{clearMolds();showModel(transform(raw,{...values(),mode:'open'}));fit();showQuality();recordDesignHistory();message('Orientation applied. Generate the mold.');}catch(e){message(e.message,true);}});
 $('generate').addEventListener('click',async()=>{if(!raw||busy||!unitConfirmed())return;try{const input=values();lock(true);clearMolds();message('Generating mold locally…');generated=await task('generate',raw,input);showModel(generated.master);for(const [i,p] of generated.parts.entries()){const m=meshOf(p.positions,p.role==='reference'?(p.name.startsWith('morph-silicone-region-')?[0xe1ae64,0x83a6d8,0xb19bd6,0x7cb99c][Number(p.name.split('-').at(-1))-1]:0xe1ae64):p.purpose==='temporary-divider'?0xf0f0eb:p.name.startsWith('morph-keeper-')?0xe1ae64:p.name.startsWith('morph-clip-')?0xf5f2e9:i===0?0x2a9fa6:0x9c9ad0);molds.push(m);scene.add(m);}resetPartSelector();resetMoveTargets();if(input.mode!=='box'&&input.mode!=='adapted'&&input.mode!=='profile'&&input.mode!=='vessel'&&input.mode!=='morph'){$('showMaster').checked=false;$('transparent').checked=false;}else{$('showMaster').checked=true;$('transparent').checked=true;}$('explode').checked=input.mode!=='box'&&input.mode!=='adapted'&&input.mode!=='profile'&&input.mode!=='vessel'&&input.mode!=='morph'&&generated.parts.length>1;$('showMold').checked=true;updateVisibility();fit();renderReport(generated.report);for(const p of generated.parts)outputButton('Download '+p.name+'.stl'+(p.role==='reference'?' (reference only)':''),()=>exportPart(p));const result=generated,report={source:sourceName,sourceUnit:$('unit').value,repairCandidate:!!repairReport,repairSummary:repairReport?.optimization?{optimization:repairReport.optimization}:repairReport?.voxel?{voxel:repairReport.voxel}:null,settings:input,...result.report};outputButton('Download report.json',()=>download('mold-report.json',JSON.stringify(report,null,2),'application/json'));outputButton('Download assembly ZIP',()=>exportAssembly(result,report));$('exports').lastElementChild.classList.add('package-download');if(result.printBedParts){outputButton('Download print-bed ZIP',()=>exportPrintBed(result,report));$('exports').lastElementChild.classList.add('package-download');}message('Mold generated. Inspect and export the STL parts.');}catch(e){message(e.message,true);}finally{lock(false);}});
 for(const n of ['showMaster','showMold','transparent','explode','partSelect'])$(n).addEventListener('change',updateVisibility);
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>fit(b.dataset.view));$('fit').addEventListener('click',()=>fit());
-$('mode').addEventListener('change',()=>{if($('mode').value==='vessel'&&Number($('bottom').value)<2)$('bottom').value='5';clearMolds();modeUI();});
-for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter):not(#seamTolerance):not(#voxelGrid):not(#optimizeTolerance):not(#releaseDraft), #shape, #envelope, #profileBolts, #vesselMounts, #vesselGasket, #vesselSeamBolts, #vesselSeamGasket,  #morphClips, #morphClipKeepers, #morphDetail, #siliconeAxis, #siliconeKeys, #morphBaseBolts, #morphBaseGasket, #morphSeamGasket, #morphReference, #autoVents, #printBedEnabled, #printConnectors'))e.addEventListener('change',()=>{if(e.id==='morphBaseGasket'&&!e.checked)$('morphSeamGasket').checked=false;if(['printConnectors','printBedEnabled','autoVents','morphClips','morphClipKeepers','morphDetail','siliconeCount','siliconeAxis','siliconeAngle','siliconeShift','siliconePlane1Shift','siliconePlane2Shift','siliconePlane3Shift','dividerThickness','siliconeKeys','siliconeKeyCount','siliconeKeyRadius','siliconeKeyDepth','morphBaseBolts','morphBaseGasket','morphSeamGasket'].includes(e.id))modeUI();else updatePartingPreview();if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}});
+$('mode').addEventListener('change',()=>{if($('mode').value==='vessel'&&Number($('bottom').value)<2)$('bottom').value='5';clearMolds();modeUI();recordDesignHistory();});
+for(const e of document.querySelectorAll('aside input[type=number]:not(#repairTolerance):not(#holeDiameter):not(#seamTolerance):not(#voxelGrid):not(#optimizeTolerance):not(#releaseDraft), #shape, #envelope, #profileBolts, #vesselMounts, #vesselGasket, #vesselSeamBolts, #vesselSeamGasket,  #morphClips, #morphClipKeepers, #morphDetail, #siliconeAxis, #siliconeKeys, #morphBaseBolts, #morphBaseGasket, #morphSeamGasket, #morphReference, #autoVents, #printBedEnabled, #printConnectors'))e.addEventListener('change',()=>{if(e.id==='morphBaseGasket'&&!e.checked)$('morphSeamGasket').checked=false;if(['printConnectors','printBedEnabled','autoVents','morphClips','morphClipKeepers','morphDetail','siliconeCount','siliconeAxis','siliconeAngle','siliconeShift','siliconePlane1Shift','siliconePlane2Shift','siliconePlane3Shift','dividerThickness','siliconeKeys','siliconeKeyCount','siliconeKeyRadius','siliconeKeyDepth','morphBaseBolts','morphBaseGasket','morphSeamGasket'].includes(e.id))modeUI();else updatePartingPreview();if(raw&&['scale','rx','ry','rz'].includes(e.id)){try{refreshModel();message('Model dimensions updated. Generate the mold again.');}catch(err){message(err.message,true);}}else if(generated){clearMolds();message('Settings changed. Generate the mold again.');}if(Object.hasOwn(defaults,e.id))recordDesignHistory();});
 $('showParting').addEventListener('change',()=>{updatePartingPreview();invalidate();});
 for(const id of ['sectionEnabled','sectionAxis','sectionFlip'])$(id).addEventListener('change',updateSection);
 $('sectionPosition').addEventListener('input',updateSection);
+$('undoDesign').addEventListener('click',()=>navigateDesignHistory(false));
+$('redoDesign').addEventListener('click',()=>navigateDesignHistory(true));
+for(const key of [...Object.keys(defaults),'unit']){const el=$(key);if(el?.type==='number')el.addEventListener('input',syncDesignHistory);}
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.altKey||!(e.ctrlKey||e.metaKey)||e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+ const key=e.key.toLowerCase(),redo=key==='y'||(key==='z'&&e.shiftKey);if(key!=='z'&&key!=='y')return;
+ if($(redo?'redoDesign':'undoDesign').disabled)return;e.preventDefault();navigateDesignHistory(redo);
+});
 resetPartSelector();resetMoveTargets();updateSection();modeUI();lock(false);
