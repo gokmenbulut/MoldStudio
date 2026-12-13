@@ -561,3 +561,11 @@ test('separate print bed package leaves original assembly download intact',async
  expect((await download).suggestedFilename()).toMatch(/-print-bed\.zip$/);
  await page.locator('#printBedX').fill('65');await page.locator('#printBedX').blur();await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('print alignment dowel controls are opt-in and update report',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('box');await page.locator('#printBedPanel summary').click();await page.locator('#printBedEnabled').check();
+ await expect(page.locator('#printConnectorFields')).toBeHidden();await page.locator('#printConnectors').check();await expect(page.locator('#printConnectorFields')).toBeVisible();
+ await page.locator('#printBedX').fill('60');await page.locator('#generate').click();await expect(page.locator('#report')).toContainText('Alignment dowels',{timeout:30000});
+ await expect(page.getByRole('button',{name:'Download print-bed ZIP',exact:true})).toBeVisible();
+});
