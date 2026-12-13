@@ -15,9 +15,15 @@ export function surfaceEnvelope(w,raw,input,{flat=false}={}){
    const filled=cs=>section(cs.toPolygons().filter(p=>area(p)>0));
    const raster=oneSection(section(p.polygons),'Sweep footprint');
    const observed=section(p.originalPolygons);
-   const inner=oneSection(filled(own(raster.offset(s.clearance,'Miter'))),'Cavity');
+   // A physical 0.05 mm extra clearance separates the nominal safety
+   // volume from the final exported wall. Float32 STL rounding must never
+   // invade that nominal volume; do not relax the collision tolerance.
+   const exportAllowanceMm=.05;
+   const nominal=oneSection(filled(own(raster.offset(s.clearance,'Miter'))),'Nominal cavity');
+   const inner=oneSection(filled(own(raster.offset(s.clearance+exportAllowanceMm,'Miter'))),'Cavity');
    const outer=oneSection(filled(own(inner.offset(s.wall,'Miter'))),'Outer wall');
-   if(own(observed.subtract(inner)).area()>1e-5||own(inner.subtract(outer)).area()>1e-5)throw Error('Footprint coverage failed.');
+   if(own(observed.subtract(nominal)).area()>1e-5||own(nominal.subtract(inner)).area()>1e-5||own(inner.subtract(outer)).area()>1e-5)throw Error('Footprint coverage failed.');
+   const nominalDomain=one(own(nominal.extrude(h)),'Nominal cavity');
    const domain=one(own(inner.extrude(h)),'Cavity');
    const stock=one(own(outer.extrude(h)),'Stock');
    const hit=(a,b)=>own(a.intersect(b)).volume();
@@ -36,7 +42,10 @@ export function surfaceEnvelope(w,raw,input,{flat=false}={}){
      }
      if(!quality.closed)throw Error(name+' failed closed STL check.');
      const exact=own(toSolid(w,positions));
-     if(hit(exact,domain)>tol)throw Error(name+' enters the silicone cavity.');
+     if(hit(solid,domain)>tol)throw Error(name+' enters the designed cavity.');
+     if(hit(exact,nominalDomain)>tol)throw Error(name+' enters the nominal safety cavity.');
+     const change=own(solid.subtract(exact)).volume()+own(exact.subtract(solid)).volume();
+     if(change>Math.max(tol,solid.volume()*1e-6))throw Error(name+' changed during STL serialization.');
      output.push({name,positions:selected.rotated?quarterTurn(positions,true):positions,role:'tool',volumeMl:exact.volume()/1000});
      return exact;
    };
@@ -62,6 +71,6 @@ export function surfaceEnvelope(w,raw,input,{flat=false}={}){
    }
    const allBounds=output.map(x=>bounds(x.positions));
    const dimensions=[0,1,2].map(k=>Math.max(...allBounds.map(x=>x.hi[k]))-Math.min(...allBounds.map(x=>x.lo[k])));
-   return {master,parts:output,report:{type:flat?'Integral silhouette tray':'Split silhouette silicone tooling',model:q,dimensions,materialMl:output.reduce((n,x)=>n+x.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl,envelope:{algorithm:'conservative-projection-sweep',axis:selected.axis,gridMm:p.step,candidateAreasMm2:selected.candidates,observedAreaMm2:p.area,sweepAreaMm2:p.sweepArea,cavityMl:domain.volume()/1000,triangleRows:p.triangleRows,sourceUnmodified:true,physicalVerified:false},warning:'Vertical XY silhouette tooling, not an exact 3D surface offset. No source remeshing. Secure and seal the master; verify physical release and sealing. '+(q.closed?'':'Open source: no net silicone volume or solid-model fit verification.')}};
+   return {master,parts:output,report:{type:flat?'Integral silhouette tray':'Split silhouette silicone tooling',model:q,dimensions,materialMl:output.reduce((n,x)=>n+x.volumeMl,0),siliconeMl,siliconeGrams:siliconeMl===null?null:siliconeMl*s.density,castingMl,envelope:{algorithm:'conservative-projection-sweep',axis:selected.axis,gridMm:p.step,exportAllowanceMm,candidateAreasMm2:selected.candidates,observedAreaMm2:p.area,sweepAreaMm2:p.sweepArea,cavityMl:domain.volume()/1000,triangleRows:p.triangleRows,sourceUnmodified:true,physicalVerified:false},warning:'Vertical XY silhouette tooling, not an exact 3D surface offset. No source remeshing. Secure and seal the master; verify physical release and sealing. '+(q.closed?'':'Open source: no net silicone volume or solid-model fit verification.')}};
  }finally{for(const x of owned.reverse())x.delete();}
 }

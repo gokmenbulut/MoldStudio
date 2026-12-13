@@ -120,7 +120,7 @@ async function addRaw(raw,name,factor=1){
  }
  fit();status('loaded');
 }
-async function loadFiles(files){if(busy||!files.length)return;setBusy(true);status('working');let error='';try{for(const f of files){try{if(!/\.stl$/i.test(f.name)||f.size>30000000)throw Error('STL only; maximum 30 MB.');const g=new STLLoader().parse(await f.arrayBuffer());let p;try{p=new Float32Array(g.attributes.position.array);}finally{g.dispose();}await addRaw(p,f.name,{mm:1,cm:10,in:25.4}[$('unit').value]);}catch(e){error=f.name+': '+e.message;}}}finally{setBusy(false);if(error)status('fileError',error,true);$('file').value='';}}
+async function loadFiles(files){if(busy||!files.length)return;setBusy(true);status('working');let error='';try{for(const f of files){try{if(!/\.stl$/i.test(f.name)||f.size>30000000)throw Error('STL only; maximum 30 MB.');const g=new STLLoader().parse(await f.arrayBuffer());let p;try{p=new Float32Array(g.attributes.position.array);}finally{g.dispose();}await addRaw(p,f.name,{mm:1,cm:10,in:25.4}[$('unit').value]);}catch(e){if(e.cancelled){status('cancelled');error='';break;}error=f.name+': '+e.message;}}}finally{setBusy(false);if(error)status('fileError',error,true);$('file').value='';}}
 $('file').onchange=e=>loadFiles([...e.target.files]);$('drop').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!busy){e.preventDefault();$('file').click();}});
 for(const event of ['dragenter','dragover'])$('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.add('drag');});
 for(const event of ['dragleave','drop'])$('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.remove('drag');if(event==='drop')loadFiles([...e.dataTransfer.files]);});

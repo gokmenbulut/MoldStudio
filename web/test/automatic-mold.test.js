@@ -71,3 +71,8 @@ test('non-destructive repair does not close missing faces or create new vertices
  const raw=cube([40,40,40]).slice(9),saved=raw.slice();
  const r=repairForMold(w,raw);assert.equal(r.positions,null);assert.deepEqual(raw,saved);
 });
+
+test('fine irregular outline retains a physical export clearance without reducing collision checks',()=>{
+ const raw=productionFixture(w,'asymmetric-tray').positions.slice(9);
+ const r=automaticMold(w,raw,{allowOpen:true});assert.equal(r.report.envelope.exportAllowanceMm,.05);assert.ok(r.parts.every(p=>inspect(p.positions).closed));
+});
