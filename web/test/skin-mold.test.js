@@ -12,6 +12,7 @@ test('thin silicone skin exports three distinct tools and one reference with exa
  assert.deepEqual(r.parts.map(p=>p.name),['skin-shell-left','skin-shell-right','skin-base','skin-silicone-reference']);
  assert.equal(r.parts[3].role,'reference');assert.equal(a.nominalThicknessMm,3);assert.equal(a.physicalVerified,false);
  assert.equal(r.report.siliconeMl,r.parts[3].volumeMl);
+ assert.equal(a.serialization.length,4);for(const v of a.serialization){assert.ok(v.deltaMm3<=v.limitMm3);assert.ok(v.stlDeltaMm3<=Math.max(.01,v.stlVolumeMl*.001));}
  assert.equal(r.report.materialMl,r.parts.slice(0,3).reduce((n,p)=>n+p.volumeMl,0));
  assert.ok(a.inletMl>0);assert.ok(a.savingsPercent>0);
  assert.ok(Math.abs(a.savingsPercent-(1-r.report.siliconeMl/a.rectangularBaselineMl)*100)<1e-8);
