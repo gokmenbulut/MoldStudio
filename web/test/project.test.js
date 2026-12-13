@@ -69,3 +69,10 @@ test('automatic vent settings persist and old projects keep manual mode',()=>{
  for(const k of ['autoVents','autoVentCount','autoVentRadius'])delete f.settings[k];
  assert.equal(decodeProject(encodeProject(f).buffer).settings.autoVents,false);
 });
+
+test('print bed settings persist and are opt-in for old projects',()=>{
+ const f=fixture();f.settings={...f.settings,printBedEnabled:true,printBedX:180,printBedY:200,printBedZ:250,printBedMargin:3};
+ const s=decodeProject(encodeProject(f).buffer).settings;assert.equal(s.printBedEnabled,true);assert.equal(s.printBedX,180);assert.equal(s.printBedMargin,3);
+ for(const k of ['printBedEnabled','printBedX','printBedY','printBedZ','printBedMargin'])delete f.settings[k];
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.printBedEnabled,false);
+});
