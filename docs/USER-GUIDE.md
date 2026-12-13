@@ -229,3 +229,7 @@ Enable Add removable horizontal base locks in Base mounting & sealing. Two exter
 ### Angled and multiple pour inlets, spread vent planning
 
 In Two-part negative, select Angled channel to move the roof exit relative to the cavity contact X/Y. Keep offset length within 75% of the top cover; the round throat is tilted, and side/split interference or channel intersections are rejected. Optionally add a second independent straight inlet, with its own X/Y and radius. Automatic vents can prioritize height or spread across sampled peaks, at 17–65 grid samples per axis. The nearby-high-point count is only a proximity screen, not proof of air evacuation. All channels remain subject to solid contact and exported STL obstruction checks. These are direct-negative features, not flexible silicone vent tooling or fluid simulation.
+
+### Simple workspace (default)
+
+Import a model, confirm its source unit, select a mold type, set its basic dimensions and choose Generate mold. Inspect the preview and download individual STLs or the assembly package. Show advanced settings reveals existing repair, expert geometry, purpose cards, assembly options and inspection tools without resetting the model, settings or exports. Hidden expert values still apply. The session remembers the selected view; new sessions start simple. On narrow screens the input panel precedes the preview. Advanced features retain their documented limitations.

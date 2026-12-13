@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+// Exercise the full expert surface explicitly; default simple workflow has its own acceptance suite.
+test.beforeEach(async({page})=>{await page.addInitScript(()=>{try{sessionStorage.setItem('moldstudio.advancedWorkspace','1');}catch{}});});
 test('sample import, WebGL preview, local mold generation and STL download',async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');

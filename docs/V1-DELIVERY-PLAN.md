@@ -17,6 +17,8 @@ The R1–R7 ledger below remains a traceability inventory until scope reconcilia
 
 ## Starting evidence
 
+- Simple workspace implementation: default progressive disclosure, compact mold names, mobile input-first layout, separate expert mode and new simple-workspace browser acceptance tests. Full CI required before marking this complete.
+
 - Source baseline: 07cd25eae7049f01c7c6f8a80105d333de27e74f (development preview 0.35.0-dev).
 - Last fully green code baseline observed: 692082134dc9c7c173d56949a13ba7fe04f8b3cf, CI 49073516423, Linux and Windows successful; Linux log: 185/185 Node and 60/60 browser tests.
 - CI 49073718221 for code baseline 07cd25e: full Linux and Windows jobs verified successful. This is automated acceptance, not live or physical casting acceptance.

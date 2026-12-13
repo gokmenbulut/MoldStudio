@@ -419,6 +419,7 @@ function updateQuickGuide(){
  $('guideStep').textContent=stage.step?'Step '+stage.step+' of 4':'Processing';
  $('guideText').textContent=stage.text;$('guideNext').textContent=stage.action;$('guideNext').disabled=!stage.target;
  $('guideNext').dataset.target=stage.target||'';
+ $('repairShortcut').hidden=!raw||!!quality?.closed;
  for(const el of document.querySelectorAll('[data-guide-step]')){
    const n=Number(el.dataset.guideStep);el.classList.toggle('current',n===stage.step);el.classList.toggle('done',n<stage.step);
    if(n===stage.step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
@@ -791,5 +792,28 @@ for(const button of document.querySelectorAll('[data-workspace-jump]'))button.ad
  target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
  target.focus({preventScroll:true});
 });
+// Progressive disclosure only: the same inputs, values and geometry engine
+// are retained in both views. The session preference is separate from projects.
+const advancedKey='moldstudio.advancedWorkspace';
+const expertOnly=(el)=>el?.classList.add('expert-only');
+for(const id of ['svgImportPanel','sampleJar','sampleVessel','sampleAdapted','repairPanel','purposePanel','reusePanel','multiPanel','shrinkagePanel','pourShapePanel','autoVentPanel','vesselAdaptivePanel','vesselSupportPanel','vesselMountFields','baseEditPanel','printBedPanel','historyInfo','morphBasePanel','partingPanel','morphKeeperRow','morphKeeperHint','morphReferenceRow','fixtureFields','profileBolts'])expertOnly(id==='profileBolts'?$(id).closest('label'):$(id));
+for(const id of ['density','pinRadius','pinHeight','pinFit','pourX','pourY','ventRadius','ventX','ventY','fillerRadius','fillerDepth','fillerX','fillerY','morphClipFit','morphClipSpacing','morphClips','morphGrid','morphStep','profileResolution','motherFixtures','motherStep'])expertOnly($(id).closest('label'));
+expertOnly(document.querySelector('.workspace-nav'));
+expertOnly(document.querySelector('.history-controls'));
+expertOnly(document.querySelector('.project-actions')?.nextElementSibling);
+expertOnly($('morphClipFit').closest('.fields'));
+expertOnly($('morphReferenceRow').nextElementSibling);
+expertOnly($('guideNext'));
+function setAdvancedWorkspace(on){
+ document.body.classList.toggle('simple-workspace',!on);
+ const button=$('advancedSettings');button.setAttribute('aria-pressed',String(on));
+ button.textContent=on?'Hide advanced settings':'Show advanced settings';
+ try{sessionStorage.setItem(advancedKey,on?'1':'0');}catch{}
+ invalidate();
+}
+let startAdvanced=false;try{startAdvanced=sessionStorage.getItem(advancedKey)==='1';}catch{}
+$('advancedSettings').addEventListener('click',()=>setAdvancedWorkspace(document.body.classList.contains('simple-workspace')));
+$('repairShortcut').addEventListener('click',()=>{setAdvancedWorkspace(true);$('repairPanel').scrollIntoView({block:'start'});$('repairTolerance').focus({preventScroll:true});});
+setAdvancedWorkspace(startAdvanced);
 resetPartSelector();resetMoveTargets();updateSection();modeUI();lock(false);updateShrinkageInfo();
 installLocalization({root:document.documentElement,selector:$('language'),storage:unitStorage()});

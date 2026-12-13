@@ -82,3 +82,43 @@ main#designWorkspace{grid-template-columns: minmax(290px,340px) minmax(0,1fr);al
 #thicknessInfo{flex:1 0 100%;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:12px;color:#234957}#thicknessThreshold{width:64px}
 
 #fitPanel{display:block;min-height:min-content;align-self:start}#fitPanel>summary{cursor:pointer;font-size:12px;font-weight:600}#fitPanel>.inspection-tools{padding:5px 0 0;border:0}#fitInfo{flex:1 0 100%;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#234957}#fitThreshold{width:64px}
+
+/* Default workspace: one straightforward mold-making path. Expert controls
+   remain mounted and retain their values, so project files and export
+   semantics are identical. */
+.workspace-mode{display:flex;flex-direction:column;gap:3px;margin:0 0 12px}
+.workspace-mode button{font-size:12px;font-weight:650;border:1px solid #d5e0e5;background:#f8fafb;width:100%;text-align:left;padding:9px 12px}
+.workspace-mode button[aria-pressed=true]{background:#e8f4f4;border-color:#95b9bf}
+.workspace-mode .hint{margin:0;font-size:11px}
+.simple-workspace .expert-only,.simple-workspace #moveTools,.simple-workspace #fitPanel,.simple-workspace #inspectionTools>:not(.part-field){display:none!important}
+.simple-workspace #repairShortcut:not([hidden]){display:block}
+body:not(.simple-workspace) #repairShortcut{display:none!important}
+.simple-workspace #designPanel{scroll-padding-top:12px}
+.simple-workspace #designPanel .panel-heading{scroll-margin-top:12px}
+.simple-workspace #designPanel .quick-guide{padding:10px 12px;background:#f7fafb}
+.simple-workspace #designPanel .panel-heading:not(:first-child){margin-top:16px}
+.simple-workspace #designPanel .field{font-size:12px}
+.simple-workspace #designPanel .drop{padding:18px 10px}
+.simple-workspace #designPanel .workflow-guide[data-level=neutral]{display:none}
+.simple-workspace #designPanel .workflow-guide p{margin:4px 0}
+.simple-workspace #designPanel #generate{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 0 4px white,0 6px 12px #163a4519}
+.simple-workspace #designWorkspace .workspace{grid-template-rows:repeat(3,max-content) 0 0 minmax(300px,1fr) max-content auto}
+.simple-workspace .workspace-heading{grid-row:1}
+.simple-workspace .toolbar{grid-row:2}
+.simple-workspace #inspectionTools{grid-row:3;padding:5px 12px}
+.simple-workspace #viewport{grid-row:6}
+.simple-workspace #status{grid-row:7}
+.simple-workspace #outputPanel{grid-row:8}
+.simple-workspace #inspectionTools .part-field{font-size:11px}
+.simple-workspace .toolbar .tool-group label{padding:2px}
+.simple-workspace #designWorkspace .report{gap:6px}
+.simple-workspace .exports .package-download{font-size:13px;padding:10px 14px}
+@media(min-width:851px) and (min-height:720px){
+ .simple-workspace #designWorkspace .workspace{grid-template-rows:repeat(3,max-content) 0 0 minmax(240px,1fr) max-content minmax(0,auto)}
+ .simple-workspace #designWorkspace #viewport{min-height:240px}
+}
+@media(max-width:850px){
+ .simple-workspace #designPanel{grid-row:1}
+ .simple-workspace #designWorkspace .workspace{grid-row:2;grid-template-rows:repeat(3,max-content) 0 0 minmax(320px,47vh) max-content auto}
+ .simple-workspace #designPanel #generate{position:static;box-shadow:none}
+}
