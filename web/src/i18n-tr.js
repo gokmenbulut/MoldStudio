@@ -452,5 +452,22 @@ export const tr = {
   "Pour funnel opening": "Döküm hunisi açıklığı",
   "Pour funnel depth": "Döküm hunisi derinliği",
   "Invalid pour funnel settings.": "Geçersiz döküm hunisi ayarları.",
-  "Pour funnel requires an outlet larger than the throat and at least 0.5 mm of cover below the funnel.": "Huni girişinin dar kanaldan büyük olması ve altında en az 0,5 mm kapak kalınlığı kalması gerekir."
+  "Pour funnel requires an outlet larger than the throat and at least 0.5 mm of cover below the funnel.": "Huni girişinin dar kanaldan büyük olması ve altında en az 0,5 mm kapak kalınlığı kalması gerekir.",
+  "Component editing (experimental)": "Bileşen düzenleme (deneysel)",
+  "Add external base mounting tab": "Harici taban montaj kulağı ekle",
+  "Tab side": "Montaj kulağı yönü",
+  "Tab length (mm)": "Kulak uzunluğu (mm)",
+  "Tab width (mm)": "Kulak genişliği (mm)",
+  "Tab hole diameter (mm)": "Kulak delik çapı (mm)",
+  "Tab center Y (mm)": "Kulak merkez Y (mm)",
+  "Adds real geometry to the separate base, not preview movement. Generate, inspect the edited assembly and confirm before downloading. Existing geometry and holes are preserved; physical strength is not verified.": "Ayrı tabanın gerçek geometrisini değiştirir; önizleme hareketi değildir. Oluşturun, düzenlenen montajı inceleyin ve indirmeden önce onaylayın. Mevcut geometri ve delikler korunur; fiziksel dayanım doğrulanmamıştır.",
+  "Review the edited base in the 3D assembly before confirming export. This is a design review, not physical validation.": "Dışa aktarmadan önce düzenlenen tabanı 3D montajda inceleyin. Bu tasarım incelemesidir, fiziksel doğrulama değildir.",
+  "Inspect edited base": "Düzenlenen tabanı incele",
+  "Confirm edited design": "Düzenlenen tasarımı onayla",
+  "Edited base tab": "Düzenlenen taban kulağı",
+  "Tab mounting hole": "Montaj deliği",
+  "Added tool material": "Eklenen kalıp malzemesi",
+  "Mold generated. Review and confirm the edited design before exporting.": "Kalıp oluşturuldu. Dışa aktarmadan önce düzenlenen tasarımı inceleyip onaylayın.",
+  "Edited design confirmed. Inspect and export the STL parts.": "Düzenlenen tasarım onaylandı. STL parçalarını inceleyip dışa aktarın.",
+  "Invalid base tab settings.": "Geçersiz taban kulağı ayarları."
 };
