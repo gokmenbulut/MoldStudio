@@ -22,6 +22,8 @@ import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
 import {installLocalization} from './i18n.js';
 import './style.css';
 const $=id=>document.getElementById(id);
+// Both the Vite shell and the generated MVC layout use the same body.
+document.body.classList.add('simple-workspace');
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
 let defectOverlay=[],defectRegions=[],pendingRepair=null,pendingVoxel=null,voxelPreview=null;
 let currentUnitKey=null,releaseOverlay=null;

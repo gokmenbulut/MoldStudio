@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Fix simple-workspace initialization in the generated MVC layout; apply the default body class in the shared application entry point rather than changing the canonical body tag expected by the publish generator.
 - Make the simple mold-making workspace the default; preserve all expert controls and geometry through a session-level advanced settings toggle, use shorter mold labels, prioritize the viewport and put inputs first on mobile. Add simple desktop/mobile/export and non-destructive toggle acceptance tests.
 - Add bounded angled pour outlet offsets, optional second straight pour, separate channel intersection and serialized obstruction checks, selectable high-point/spread vent strategies and sampling grids, bilingual controls and project/unit/browser regressions. Direct negatives only; not a flow solver.
 - Protect existing blind alignment sockets during horizontal base-lock placement and verify final serialized combined geometry and socket clearance. Add combined-hardware regression.
