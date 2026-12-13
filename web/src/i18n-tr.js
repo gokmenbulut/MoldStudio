@@ -428,5 +428,13 @@ export const tr = {
   "Shrinkage scale factor": "Çekme telafisi çarpanı",
   "Download compensated model STL": "Telafili model STL dosyasını indir",
   "Direct negatives require zero silicone shrinkage. Set silicone shrinkage to 0%.": "Doğrudan negatiflerde silikon çekmesi sıfır olmalıdır. Silikon çekmesini %0 olarak ayarlayın.",
-  "Shrinkage must be 0–10% for silicone and 0–20% for casting.": "Çekme oranı silikon için %0–10, döküm için %0–20 olmalıdır."
+  "Shrinkage must be 0–10% for silicone and 0–20% for casting.": "Çekme oranı silikon için %0–10, döküm için %0–20 olmalıdır.",
+  "Shape-adapted stepped filler (experimental)": "Modele uyumlu basamaklı iç dolgu (deneysel)",
+  "Filler band spacing (mm)": "Dolgu katman aralığı (mm)",
+  "Closed upright vessel only. Nested stepped cavity profiles with clearance guards; radius is automatic. No physical extraction guarantee.": "Yalnızca kapalı dik kap. Açıklığı kontrol edilen iç içe basamaklı boşluk profilleri; yarıçap otomatik. Fiziksel çıkarma garantisi yoktur.",
+  "Adaptive filler bands": "Uyarlanabilir dolgu katmanları",
+  "Actual filler band spacing": "Gerçek dolgu katman aralığı",
+  "Checked filler clearance": "Kontrol edilen dolgu açıklığı",
+  "Central probe diameter": "Merkezi kontrol çapı",
+  "Central probe radial gap": "Merkezi kontrol radyal boşluğu"
 };
