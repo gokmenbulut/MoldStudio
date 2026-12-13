@@ -32,3 +32,11 @@ test('independent plane offsets round trip and legacy projects default to zero',
  const legacy=decodeProject(encodeProject(f).buffer);
  assert.deepEqual([legacy.settings.siliconePlane1Shift,legacy.settings.siliconePlane2Shift,legacy.settings.siliconePlane3Shift],[0,0,0]);
 });
+
+test('custom vertical parting angle round trips and legacy default is compatible',()=>{
+ const f=fixture();Object.assign(f.settings,{mode:'morph',siliconeCount:3,siliconeAxis:'angle',siliconeAngle:37.5});
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.siliconeAngle,37.5);
+ f.settings.siliconeAxis='x';delete f.settings.siliconeAngle;
+ const p=decodeProject(encodeProject(f).buffer);
+ assert.equal(p.settings.siliconeAxis,'x');assert.equal(p.settings.siliconeAngle,45);
+});
