@@ -137,3 +137,8 @@ Choose Tray / soap / flat decoration, orient the flat back on Z=0, confirm units
 ### Material shrinkage compensation
 
 Open Material shrinkage compensation and enter measured linear percentages for silicone and final casting material. For a 100 mm target, 1% silicone shrinkage and 2% final casting shrinkage give 100/(0.99×0.98) = 103.0715 mm. Direct printed negatives must use zero silicone shrinkage. Do not enter volumetric shrinkage. The original source, units and scale stay independent; physical tooling thickness and clearances are not multiplied. Generate, compare the target and compensated dimensions in the report and download compensated-model.stl separately if preparing the physical master. For direct negatives this is a design reference, not a required extra mold tool. The assembly ZIP still contains the original set of generated tooling/reference files; the compensated master is a separate download. Verify actual material behavior on a test coupon before production.
+
+
+### Shape-adapted vessel filler
+
+Choose Vessel and enable Shape-adapted stepped filler. The vessel must be a closed connected upright solid, with a flat rim, accessible central cavity and automatic radius. Set inner silicone gap, depth (0 = automatic), center and band spacing. The algorithm nests lower contours inside upper contours and tests expanded clearance guards against the master. If it rejects the shape, change orientation, depth or gap, or explicitly select cylindrical mode. The report lists the actual bands and guard clearance, and the central probe diameter is not the filler outer diameter. Print the registered filler bridge with the other tools. This feature does not guarantee silicone release, master support or final casting alignment.
