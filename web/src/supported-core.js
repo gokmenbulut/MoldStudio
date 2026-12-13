@@ -1,9 +1,10 @@
+import {checkShrinkageWorkflow} from './geometry.js';
 import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
 
 // Experimental direct negative for an upright vessel with exactly one accessible
 // interior cavity. Geometry is checked; printability and demolding are not guaranteed.
 export function supportedCore(wasm,raw,input){
-  const s=settings(input);
+  const s=settings(input);checkShrinkageWorkflow(s);
   if(s.mode!=='core'||s.shape!=='rect'||s.envelope)throw Error('Supported core requires rectangular stock and a closed master.');
   const master=transform(raw,s),q=inspect(master);
   if(!q.closed)throw Error('Supported core needs a closed, consistently oriented STL.');
