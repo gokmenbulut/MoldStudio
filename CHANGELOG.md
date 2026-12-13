@@ -3,6 +3,8 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add optional tapered pour funnel for split direct negatives, adjustable outlet and depth, conservative pin/vent clearance and serialized channel checks. Keep straight default.
+- Validate adaptive vessel filler and integral support geometry with bounded float32 export cleanup and pairwise solid checks.
 - Add optional four-post integral vessel base support with flat underside contact checks, bounded symmetric positioning, silicone displacement and serialized overlap checks. Anti-lift and subsequent casting seals remain manual.
 - Add optional stepped shape-adapted vessel cavity filler with nested horizontal profiles, expanded clearance guards, registered bridge and serialized solid verification. Preserve cylindrical default and reject unsupported cavities.
 - Add independent silicone and casting linear shrinkage compensation, exact compound inverse factor, compensated model preview/export, unchanged physical tooling settings, target-size report and project/history integration. Direct negatives require zero silicone shrinkage.
