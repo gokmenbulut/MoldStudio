@@ -1,3 +1,4 @@
+import {measureSurfaceDistance} from './surface-distance.js';
 import {refaceCollinear} from './reface-collinear.js';
 import {bounds,inspect,toSolid,expandMesh} from './geometry.js';
 
@@ -29,6 +30,11 @@ export function optimizeSolid(w,raw,{factor,toleranceMm=.05}={}){
    const bb=bounds(positions),boundsShiftMm=Math.max(...[0,1,2].flatMap(k=>[Math.abs(bb.lo[k]-b.lo[k]),Math.abs(bb.hi[k]-b.hi[k])]))*factor;
    if(!Number.isFinite(changedPercent)||changedPercent>1||boundsShiftMm>2*toleranceMm+1e-5)
      throw Error('Optimization exceeded limits: changed solid volume '+changedPercent.toFixed(3)+'%, bounds drift '+boundsShiftMm.toFixed(3)+' mm. Try a smaller tolerance.');
-   return {positions,report:{before,after,kernelValidated:true,optimization:{toleranceMm,collinearRefaces:reface.flips,boundsShiftMm,changedPercent,missingMl:missing/1000,addedMl:added/1000,volumeMl:candidate.volume()/1000,reductionPercent:100*(1-after.triangles/before.triangles),withinMorphTriangleLimit:after.triangles<=300000,withinSmoothMorphTriangleLimit:after.triangles<=400000},warning:'Approximate simplification of the current closed solid. Volume difference and bounds drift do not certify local detail, minimum thickness or mold compatibility. Inspect before applying.'}};
+   // Report both directions in physical mm, on the exported source-coordinate candidate.
+   const surface=measureSurfaceDistance(physical(raw),physical(positions));
+   const surfaceLimitMm=2*toleranceMm;
+   if(!Number.isFinite(surface.maxMm)||surface.maxMm>surfaceLimitMm+1e-5)
+     throw Error('Optimization exceeded sampled surface deviation: '+surface.maxMm.toFixed(3)+' mm (limit '+surfaceLimitMm.toFixed(3)+' mm). Try a smaller tolerance.');
+   return {positions,report:{before,after,kernelValidated:true,optimization:{toleranceMm,surfaceLimitMm,surface,collinearRefaces:reface.flips,boundsShiftMm,changedPercent,missingMl:missing/1000,addedMl:added/1000,volumeMl:candidate.volume()/1000,reductionPercent:100*(1-after.triangles/before.triangles),withinMorphTriangleLimit:after.triangles<=300000,withinSmoothMorphTriangleLimit:after.triangles<=400000},warning:'Approximate simplification of the current closed solid. Sampled surface deviation, volume difference and bounds drift do not certify unsampled details, minimum thickness or mold compatibility. Inspect before applying.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }
