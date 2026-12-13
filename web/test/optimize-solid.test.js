@@ -43,3 +43,22 @@ test('collinear face is retriangulated with its neighbor without moving vertices
  assert.ok(Math.abs(inspect(r.positions).volumeMl-2)<1e-8);
  assert.equal(inspect(p).degenerate,1);
 });
+
+
+test('optimization refuses disconnected closed solids instead of dropping a component',()=>{
+ const first=box(),second=Float32Array.from(first,(v,i)=>i%3===0?v+50:v);
+ const p=new Float32Array(first.length+second.length);
+ p.set(first);p.set(second,first.length);
+ const saved=p.slice();
+ assert.equal(inspect(p).closed,true);
+ assert.throws(()=>optimizeSolid(w,p,{factor:1,toleranceMm:.05}),/one connected solid/);
+ assert.deepEqual(p,saved);
+});
+
+test('optimization refuses a candidate without triangle reduction and preserves the source',()=>{
+ const p=new Float32Array(new THREE.BoxGeometry(20,20,20).toNonIndexed().attributes.position.array);
+ const saved=p.slice();
+ assert.equal(inspect(p).closed,true);
+ assert.throws(()=>optimizeSolid(w,p,{factor:1,toleranceMm:.05}),/No smaller closed candidate/);
+ assert.deepEqual(p,saved);
+});
