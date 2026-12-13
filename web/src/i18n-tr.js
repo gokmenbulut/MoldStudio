@@ -591,5 +591,16 @@ export const tr = {
   "Section meets mesh vertices or degenerate edges. Move the plane slightly; area unavailable.": "Kesit ağ köşelerine veya bozuk kenarlara denk geliyor. Düzlemi biraz kaydırın; alan hesaplanamadı.",
   "Section is empty or has open/inconsistent contours. Area unavailable.": "Kesit boş veya açık/tutarsız konturlar içeriyor. Alan hesaplanamadı.",
   "Section contours require at most 200,000 triangles and a valid plane.": "Kesit konturu için en fazla 200.000 üçgen ve geçerli bir düzlem gerekir.",
-  "Section exceeds 50,000 contour segments.": "Kesit 50.000 kontur parçası sınırını aşıyor."
+  "Section exceeds 50,000 contour segments.": "Kesit 50.000 kontur parçası sınırını aşıyor.",
+  "Thickness axis": "Kalınlık ekseni",
+  "Thin threshold (mm)": "İnce bölge eşiği (mm)",
+  "Sampling": "Örnekleme",
+  "Screen material thickness": "Malzeme kalınlığını tara",
+  "Clear thickness overlay": "Kalınlık işaretlerini temizle",
+  "Show one closed part, confirm units, disable section and separation, and reset preview offsets.": "Bir kapalı parçayı görünür bırakın, birimleri doğrulayın, kesiti ve ayrılmayı kapatın ve önizleme hareketlerini sıfırlayın.",
+  "Screening material thickness locally…": "Malzeme kalınlığı yerel olarak taranıyor…",
+  "Thickness screening completed. Inspect red sampled thin intervals.": "Kalınlık taraması tamamlandı. Kırmızı ince malzeme aralıklarını inceleyin.",
+  "Invalid thickness screening settings.": "Geçersiz kalınlık tarama ayarları.",
+  "Thickness screening requires a consistently oriented closed mesh of at most 200,000 triangles.": "Kalınlık taraması için en fazla 200.000 üçgenli, tutarlı yönlendirilmiş kapalı ağ gerekir.",
+  "Thickness screening exceeded its work budget. Reduce sampling resolution or simplify a copy.": "Kalınlık taraması işlem sınırını aştı. Örnekleme çözünürlüğünü azaltın veya modelin kopyasını sadeleştirin."
 };
