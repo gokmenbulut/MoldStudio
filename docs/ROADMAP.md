@@ -63,7 +63,8 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [x] Experimental parallel vertical 2–4 silicone region planning, live plane preview and temporary staged divider tools for closed models.
 - [x] Independently adjustable parallel parting plane offsets, live color-coded preview and coordinate readout.
 - [x] Custom common vertical parting angle with consistent projection, divider and registration-key orientation.
-- [ ] Independent/nonparallel plane orientations, tilt, direct plane dragging, physical divider fixtures/extraction and multipart casting acceptance.
+- [x] Selected-plane 3D normal translation with numeric offset persistence and invalid-release cancellation.
+- [ ] Independent/nonparallel plane orientations, tilt, physical divider fixtures/extraction and multipart casting acceptance.
 
 - [x] Experimental tapered silicone keys, matching temporary divider recesses and stage target preview.
 - [ ] Physical key/fixture extraction, final casting alignment, quick-release base lock and validated release.
