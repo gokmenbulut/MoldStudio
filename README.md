@@ -47,7 +47,7 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Silicone material estimates for validated solid masters | Available |
 | Box-only generation for open STL, without volume estimate | Available |
 | Open-face negative and separate interior components | Experimental |
-| Two-part negative, pins, pour and optional vent channel | Experimental |
+| Two-part negative, pins, pour and optional manual/automatic high-point vents | Experimental |
 | X/Y/Z visual section clipping and individual mold part selection | Available; exports unchanged |
 | Purpose-first quick guide with import, size, build and review stages | Available |
 | Binary STL export and JSON material report | Available |
@@ -59,7 +59,7 @@ MoldStudio is evolving from basic geometry utilities into complete silicone mold
 | Vessel transverse seam bolts and vertical gasket grooves | Experimental; external hardware/seal required |
 | Vessel base through-bolts and shallow continuous base gasket groove | Experimental; external hardware/seal required |
 | Upright vessel silicone displacement filler, registered bridge and split box | Experimental; observed-surface clearance for open STL |
-| Final casting alignment, advanced repair, automatic vent placement | Planned |
+| Final silicone casting alignment, advanced repair, trapped-air simulation | Planned |
 | Optional accounts, cloud project persistence and database | Future; not required for local workflows |
 
 MoldStudio is a browser-only product. Project files are local binary documents containing master triangle coordinates, an optional repair candidate and mold settings. Reopen and regenerate outputs; generated mold meshes are not stored.
@@ -252,3 +252,7 @@ Voxel export can retry a shifted reconstruction lattice and simplify generated g
 Optimize closed solid creates a separate simplified candidate of a kernel-accepted single connected solid (up to 400,000 source triangles). Set 0.01–0.20 mm simplification tolerance. Exact float32 source-coordinate export is rechecked in physical millimetres: closed topology, connectivity, at most 1% symmetric solid volume difference and bounds drift no more than twice the requested tolerance. Bidirectional sampled surface distances must also stay within twice the requested tolerance (plus numerical allowance). Each direction tests the vertices and centroid of up to 2,048 deterministically selected faces against the nearest triangle of the other mesh using a bounded spatial tree. Max, directional P95, RMS and sample counts are included in the report. Exceeding the measurement work budget rejects the candidate. Sampling is not area-weighted and can miss local features. The candidate must reduce triangle count. Preview and explicitly apply; original remains recoverable. This is not a certified Hausdorff bound or local feature guarantee. The report indicates whether the 300,000-triangle Detailed/Rounded and 400,000-triangle Smooth Morph limits are met, not whether generation will succeed. For single-pour Morph, optionally uncheck Export single-pour silicone reference STL. The unchanged master must still pass containment checks for the net capacity estimate; no silicone Boolean reference is constructed. Rigid tools are unchanged. Multipart always requires its reference geometry and retains strict checks. No physical production or demolding guarantee.
 
 Exact collinear zero-area triangles introduced during simplification may be retriangulated with their consistently oriented neighbor across the longest edge, without moving vertices. Reject reused diagonals, invalid final topology, or changed connectivity/volume beyond the existing checks. Smooth Morph accepts up to 400,000 triangles with its existing work budget; Detailed/Rounded retain 300,000. No silent decimation or relaxed topology acceptance.
+
+### Automatic air vents (experimental direct negative)
+
+In Two-part negative mode enable automatic high-point air vents to replace the manual vent. Choose 1–4 vents, radius 0.3–2 mm. The generator samples the upward-visible cavity surface on a bounded grid, prioritizes high points separated from existing openings, and checks solid cavity contact, side clearance, alignment pin clearance and the serialized upper STL. The report lists actual count, coordinates and contact volumes; partial placement is reported, and no viable vent rejects generation. Requires at least 1 mm top cover. This is not a trapped-air or liquid-flow simulation, and does not add channels to flexible silicone casting tooling. Physical validation required.
