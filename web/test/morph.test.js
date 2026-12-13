@@ -228,3 +228,22 @@ test('Morph base mounts reject invalid dimensions and insufficient width',()=>{
  const p=adaptedSample(w);
  assert.throws(()=>morphBox(w,p,{mode:'morph',scale:.1,clearance:1,wall:1,top:1,morphBaseBolts:true}),/taller|narrow|place all four/);
 });
+
+test('removable keeper pins block clip lift and have clear horizontal removal',()=>{
+ const rawSolid=w.Manifold.cube([50,40,65],true);let p;try{p=expandMesh(rawSolid.getMesh());}finally{rawSolid.delete();}
+ const opts={mode:'morph',clearance:4,wall:3,top:4,morphClips:true,morphClipSpacing:40};
+ const plain=morphBox(w,p,opts),r=morphBox(w,p,{...opts,morphClipKeepers:true});
+ const clips=r.parts.filter(p=>p.name.startsWith('morph-clip-')),pins=r.parts.filter(p=>p.purpose==='clip-keeper');
+ assert.equal(pins.length,clips.length);assert.equal(r.report.morph.keeperCount,pins.length);assert.ok(pins.length>=2);
+ assert.equal(r.report.morph.keeperGeometry.removeBeforeClip,true);assert.ok(Math.abs(plain.report.siliconeMl-r.report.siliconeMl)<1e-8);
+ const solids=r.parts.map(p=>toSolid(w,p.positions));
+ try{
+   for(const p of r.parts)assert.equal(inspect(p.positions).closed,true,p.name);
+   for(const pin of pins){
+     const i=r.parts.indexOf(pin),j=r.parts.findIndex(p=>p.name===pin.name.replace('morph-keeper-','morph-clip-'));
+     const lifted=solids[j].translate([0,0,3]);try{const overlap=lifted.intersect(solids[i]);try{assert.ok(overlap.volume()>.01);}finally{overlap.delete();}}finally{lifted.delete();}
+     for(const dx of [0,2,6,12,24]){const moved=solids[i].translate([dx,0,0]);try{for(let k=0;k<solids.length;k++)if(k!==i){const overlap=moved.intersect(solids[k]);try{assert.ok(overlap.volume()<.002,pin.name);}finally{overlap.delete();}}}finally{moved.delete();}}
+   }
+ }finally{solids.forEach(x=>x.delete());}
+ assert.throws(()=>morphBox(w,p,{...opts,scale:.1,top:1,morphClipKeepers:true}),/16 mm/);
+});
