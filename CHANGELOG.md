@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add experimental actual rigid base component editing with external mounting tab and through-hole, original material preservation and serialized collision checks. Require explicit review confirmation before edited assembly exports.
 - Add optional tapered pour funnel for split direct negatives, adjustable outlet and depth, conservative pin/vent clearance and serialized channel checks. Keep straight default.
 - Validate adaptive vessel filler and integral support geometry with bounded float32 export cleanup and pairwise solid checks.
 - Add optional four-post integral vessel base support with flat underside contact checks, bounded symmetric positioning, silicone displacement and serialized overlap checks. Anti-lift and subsequent casting seals remain manual.
