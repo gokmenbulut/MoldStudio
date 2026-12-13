@@ -77,7 +77,7 @@ export function measureSurfaceDistance(source,candidate,{maxFaces=2048,maxVisits
      d.push(nearest((from[i]+from[i+3]+from[i+6])/3,(from[i+1]+from[i+4]+from[i+7])/3,(from[i+2]+from[i+5]+from[i+8])/3));
    }
    d.sort((a,b)=>a-b);
-   return {sampledFaces:count,totalFaces:total,samples:d.length,maxMm:d.at(-1),p95Mm:d[Math.ceil(d.length*.95)-1],rmsMm:Math.sqrt(d.reduce((s,x)=>s+x*x,0)/d.length),visits};
+   return {sampledFaces:count,totalFaces:total,samples:d.length,minMm:d[0],maxMm:d.at(-1),p95Mm:d[Math.ceil(d.length*.95)-1],rmsMm:Math.sqrt(d.reduce((s,x)=>s+x*x,0)/d.length),visits};
  }
  const sourceToCandidate=directed(source,candidate),candidateToSource=directed(candidate,source);
  return {method:'deterministic-face-index-vertices-centroid',sourceToCandidate,candidateToSource,maxMm:Math.max(sourceToCandidate.maxMm,candidateToSource.maxMm)};
