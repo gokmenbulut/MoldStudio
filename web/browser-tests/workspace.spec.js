@@ -599,3 +599,30 @@ test('Turkish language switches dynamically without changing mold settings or do
  await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();await expect(page.locator('#wall')).toHaveValue('5');
  await page.locator('#language').selectOption('tr');await page.reload();await expect(page.locator('#language')).toHaveValue('tr');await expect(page.locator('#sample')).toHaveText('Örnek modeli dene');
 });
+
+test('workspace focus and quick navigation preserve generated mold and settings',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#wall').fill('5');await page.locator('#wall').blur();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ const size=await page.locator('#viewport').boundingBox();expect(size.width).toBeGreaterThan(500);
+ await page.locator('#focusWorkspace').click();await expect(page.locator('#designPanel')).toBeHidden();await expect(page.locator('#focusWorkspace')).toHaveAttribute('aria-expanded','false');
+ expect((await page.locator('#viewport').boundingBox()).width).toBeGreaterThan(size.width);
+ await expect(page.getByRole('button',{name:'Download assembly ZIP',exact:true})).toBeVisible();
+ await page.locator('#focusWorkspace').click();await expect(page.locator('#designPanel')).toBeVisible();await expect(page.locator('#wall')).toHaveValue('5');
+ await page.locator('[data-workspace-jump="moldAnchor"]').click();await expect(page.locator('#moldAnchor')).toBeFocused();
+ await page.locator('#language').selectOption('tr');await expect(page.locator('#focusWorkspace')).toHaveText('Odak görünümü');
+ await page.locator('#focusWorkspace').click();await expect(page.locator('#focusWorkspace')).toHaveText('Tasarım ayarlarını göster');
+ await page.locator('#focusWorkspace').click();await page.screenshot({path:'test-results/moldstudio-workspace-desktop.png'});
+});
+test('narrow workspace has no horizontal page overflow and navigation remains usable',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/');
+ await expect(page.locator('#viewport canvas')).toBeVisible();
+ await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('[data-workspace-jump="moldAnchor"]').click();await expect(page.locator('#moldAnchor')).toBeFocused();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.locator('#focusWorkspace').click();await expect(page.locator('#designPanel')).toBeHidden();
+ await page.locator('#focusWorkspace').click();await expect(page.locator('#designPanel')).toBeVisible();
+ await page.screenshot({path:'test-results/moldstudio-workspace-mobile.png'});
+});
