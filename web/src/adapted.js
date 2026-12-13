@@ -1,3 +1,4 @@
+import {refaceCollinear} from './reface-collinear.js';
 import {bounds,settings,transform,inspect,toSolid,expandMesh} from './geometry.js';
 
 // A conservative 3D dilation by a circumscribed, faceted ball. Unlike a
@@ -20,7 +21,7 @@ function ballBounds(p){
  if(!(inner>0)||!Number.isFinite(outer))throw Error('Invalid offset kernel.');
  return {inner,outer};
 }
-export function adaptedBox(w,raw,input){
+export function adaptedBox(w,raw,input,{strictExport=false}={}){
  const s=settings(input);
  if(s.mode!=='adapted'||s.envelope)throw Error('Adapted tooling requires a closed master.');
  const master=transform(raw,s),q=inspect(master),b=bounds(master);
@@ -92,14 +93,39 @@ export function adaptedBox(w,raw,input){
    if(Math.abs(left.volume()+right.volume()-shell.volume())>Math.max(tol,shell.volume()*1e-6))throw Error('Shell split lost material.');
    const pad=Math.max(3,s.wall);
    const base=block([ob.min[0]-pad,ob.min[1]-pad,-s.floor],[ob.max[0]+pad,ob.max[1]+pad,0]);
+   const exportChecks=[];
    const extract=(name,solid,role='tool')=>{
-     const positions=expandMesh(solid.getMesh()),quality=inspect(positions);
-     if(!quality.closed)throw Error(name+' failed closed-mesh export validation.');
-     return {name,positions,role,volumeMl:solid.volume()/1000};
+     if(!strictExport){
+       const positions=expandMesh(solid.getMesh()),quality=inspect(positions);
+       if(!quality.closed)throw Error(name+' failed closed-mesh export validation.');
+       return {name,positions,role,volumeMl:solid.volume()/1000};
+     }
+     const sourceVolume=solid.volume(),limit=Math.max(.01,sourceVolume*1e-4);
+     let diagnostic='no closed candidate';
+     for(const tolerance of [0,.0001,.001,.005]){
+       const candidate=tolerance?own(solid.simplify(tolerance)):solid;
+       const rawPositions=expandMesh(candidate.getMesh());
+       for(const reface of [false,true]){
+         const repaired=reface?refaceCollinear(rawPositions):{positions:rawPositions,flips:0};
+         if(reface&&!repaired.flips)continue;
+         const positions=repaired.positions,q=inspect(positions);
+         if(!q.closed)continue;
+         let exact;
+         try{exact=own(toSolid(w,positions));}catch(e){diagnostic=e.message;continue;}
+         const actual=exact.volume(),mesh=q.volumeMl*1000,volumeError=Math.abs(actual-sourceVolume),meshError=Math.abs(actual-mesh);
+         diagnostic='volume delta '+volumeError.toFixed(6)+' mm³, STL delta '+meshError.toFixed(6)+' mm³';
+         if(volumeError>limit||meshError>Math.max(.01,mesh*1e-6)||exact.decompose().map(own).filter(p=>Math.abs(p.volume())>1e-6).length!==1)continue;
+         const difference=own(exact.subtract(solid)).volume()+own(solid.subtract(exact)).volume();
+         if(difference>limit){diagnostic='symmetric difference '+difference.toFixed(6)+' mm³';continue;}
+         exportChecks.push({part:name,toleranceMm:tolerance,refaceFlips:repaired.flips,sourceVolumeMm3:sourceVolume,volumeErrorMm3:volumeError,meshErrorMm3:meshError,symmetricDifferenceMm3:difference,limitMm3:limit});
+         return {name,positions,role,volumeMl:sourceVolume/1000};
+       }
+     }
+     throw Error(name+' strict STL validation failed: '+diagnostic);
    };
    const output=[extract('adapted-shell-left',left),extract('adapted-shell-right',right),extract('adapted-base',base),extract('silicone-reference',silicone,'reference')];
    const boxMl=((b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*(b.size[2]+s.clearance)-m.volume())/1000;
    const bodyMl=body.volume()/1000,volume=silicone.volume()/1000;
-   return {master,parts:output,report:{type:'3D-adapted silicone tooling (experimental)',model:q,dimensions:[ob.max[0]-ob.min[0]+2*pad,ob.max[1]-ob.min[1]+2*pad,ob.max[2]+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl:volume,siliconeGrams:volume*s.density,castingMl:m.volume()/1000,adapted:{kernel:'circumscribed faceted ball (8 segments)',nominalMargin:s.clearance,kernelMaxReach:s.clearance*ratio,kernelMaxExcess:s.clearance*(ratio-1),wallOffset:s.wall,baseContactMm2:seatArea,bodyMl,baselineBoxMl:boxMl,savingsPercent:(1-bodyMl/boxMl)*100,inlet:{x,y,radius:s.pourRadius},split:'X=0',discardedSplitArtifacts:discarded,printParts:3,referenceParts:1},warning:'Experimental 3D offset tooling, NOT a validated production mold. Nominal offset excludes the flat opening; faceted kernel may add material. Three printable parts plus a separate silicone reference (do not print as tooling). Seam has no integrated fasteners, seal or clearance; clamp and seal manually and test for leaks. Single inlet only; vents, release, undercuts, physical fit and material compatibility not validated. Actual silicone waste excluded.'}};
+   return {master,parts:output,report:{type:'3D-adapted silicone tooling (experimental)',model:q,dimensions:[ob.max[0]-ob.min[0]+2*pad,ob.max[1]-ob.min[1]+2*pad,ob.max[2]+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl:volume,siliconeGrams:volume*s.density,castingMl:m.volume()/1000,adapted:{kernel:'circumscribed faceted ball (8 segments)',nominalMargin:s.clearance,kernelMaxReach:s.clearance*ratio,kernelMaxExcess:s.clearance*(ratio-1),wallOffset:s.wall,baseContactMm2:seatArea,bodyMl,baselineBoxMl:boxMl,savingsPercent:(1-bodyMl/boxMl)*100,inlet:{x,y,radius:s.pourRadius},split:'X=0',discardedSplitArtifacts:discarded,exportChecks,printParts:3,referenceParts:1},warning:'Experimental 3D offset tooling, NOT a validated production mold. Nominal offset excludes the flat opening; faceted kernel may add material. Three printable parts plus a separate silicone reference (do not print as tooling). Seam has no integrated fasteners, seal or clearance; clamp and seal manually and test for leaks. Single inlet only; vents, release, undercuts, physical fit and material compatibility not validated. Actual silicone waste excluded.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }
