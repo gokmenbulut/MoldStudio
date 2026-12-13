@@ -8,7 +8,7 @@ A small, free web application for making printable mold tools from STL.
 
 No account, database, installation or mold configuration panel. Geometry processing runs locally in the browser.
 
-Automatic selection supports flat-seated trays, upright deep hollow vessels and general shape-following silicone tooling. For non-vessels a validated basic container may be used if the shape-following tool cannot be built; this is explicitly labeled. Unsupported/invalid models fail with an explanation. Separate imported or safely separated disjoint models get independent molds, not a shared mold. Position edits preserve the workspace arrangement; each mold downloads in its own local assembly coordinates. Silicone reference geometry is not offered as a print part.
+Automatic selection supports flat-seated trays, upright deep hollow vessels and general shape-following silicone tooling. For non-vessels a validated basic container may be used if the shape-following tool cannot be built; this is explicitly labeled. Unsupported/invalid models fail with an explanation. Separate imported or safely separated disjoint models get independent molds, not a shared mold. Position edits are baked into the downloaded STL assembly coordinates, matching the workspace. Each model has its own mold set. Silicone reference geometry is not offered as a print part.
 
 STL geometry does not specify the user's casting material or guarantee demolding. Physically secure the master, inspect fit and seals, and verify silicone curing and release. Maximum 24 models / 300,000 triangles, model dimensions 0.5–1,000 mm. Automatic repair is conservative; not every defect is repairable.
 

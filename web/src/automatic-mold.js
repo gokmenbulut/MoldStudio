@@ -49,18 +49,18 @@ export function automaticPlan(raw){
  return {mode:'morph',reason:'sculpted',options:{...common,mode:'morph',morphDetail:'convex'}};
 }
 export function automaticMold(w,raw){
- const plan=automaticPlan(raw),source=toSolid(w,raw);
+ const plan=automaticPlan(raw),world=bounds(raw),local=transform(raw,settings({mode:'open'})),source=toSolid(w,local);
  let result,volume;try{volume=source.volume()/1000;}finally{source.delete();}
  if(plan.mode==='vessel'){
    // Never silently substitute a plain box after recognizing a hollow vessel.
-   result=vesselTooling(w,raw,plan.options);
+   result=vesselTooling(w,local,plan.options);
    if(result.parts.filter(p=>p.role==='reference').length!==2)throw Error('The hollow vessel does not produce two verified silicone regions. Reorient or repair the model.');
  }else{
-   try{result=plan.mode==='tray'?trayBox(w,raw,plan.options):morphBox(w,raw,plan.options);}
+   try{result=plan.mode==='tray'?trayBox(w,local,plan.options):morphBox(w,local,plan.options);}
    catch(e){
      // A plain removable container is an explicit, conservative fallback
      // for non-vessels only, not a claim of equivalent shape following.
-     result=generateBox(raw,{...plan.options,mode:'box',bottom:0},volume);
+     result=generateBox(local,{...plan.options,mode:'box',bottom:0},volume);
      result.report.fallbackReason=String(e?.message||e);
      plan.mode='box';plan.reason='fallback';
    }
@@ -74,5 +74,15 @@ export function automaticMold(w,raw){
    for(const p of result.parts){const s=toSolid(w,p.positions);solids.push(s);const hit=s.intersect(master);try{if(hit.volume()>.02)throw Error('Generated mold intersects model: '+p.name);}finally{hit.delete();}}
    for(let i=0;i<solids.length;i++)for(let j=i+1;j<solids.length;j++){const hit=solids[i].intersect(solids[j]);try{if(hit.volume()>.02)throw Error('Generated parts overlap.');}finally{hit.delete();}}
  }finally{master.delete();solids.forEach(s=>s.delete());}
- return {...result,automatic:{mode:plan.mode,reason:plan.reason,clearanceMm:plan.options.clearance,wallMm:plan.options.wall,floorMm:plan.options.floor,physicalVerified:false}};
+ // Preserve the edited source's position in actual exported coordinates,
+ // not just the preview. Each model retains its own independent tool set.
+ const origin=bounds(result.master),shift=world.lo.map((v,k)=>v-origin.lo[k]);
+ if(shift.some(v=>Math.abs(v)>20000))throw Error('Model is too far from the origin. Move it closer before creating a mold.');
+ const shiftMesh=p=>Float32Array.from(p,(v,i)=>v+shift[i%3]);
+ const movedMaster=shiftMesh(result.master),movedParts=result.parts.map(p=>({...p,positions:shiftMesh(p.positions)}));
+ for(let i=0;i<movedParts.length;i++){
+   const before=inspect(result.parts[i].positions),after=inspect(movedParts[i].positions);
+   if(!after.closed||Math.abs(after.volumeMl-before.volumeMl)>Math.max(.00002,before.volumeMl*.0001))throw Error('Edited placement would reduce STL precision. Move the model closer to the origin.');
+ }
+ return {...result,master:movedMaster,parts:movedParts,automatic:{mode:plan.mode,reason:plan.reason,clearanceMm:plan.options.clearance,wallMm:plan.options.wall,floorMm:plan.options.floor,physicalVerified:false}};
 }

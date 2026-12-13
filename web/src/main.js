@@ -10,7 +10,7 @@ import './style.css';
 const $=id=>document.getElementById(id);
 const words={
  local:['Files stay in your browser','Dosyalar tarayıcınızda kalır'],import:['Import STL','STL yükle'],choose:['Choose STL files','STL dosyalarını seç'],drag:['or drop files here','veya buraya sürükle'],unit:['Import unit','Dosya birimi'],sample:['Try sample','Örnek model'],edit:['Edit model','Modeli düzenle'],repair:['Repair mesh','Modeli onar'],restore:['Restore original','Orijinale dön'],move:['Move','Taşı'],rotate:['Rotate','Döndür'],resize:['Resize','Boyutlandır'],reset:['Reset','Sıfırla'],remove:['Remove','Kaldır'],generate:['Create mold','Kalıp oluştur'],auto:['Mold type and dimensions are selected automatically.','Kalıp türü ve ölçüleri otomatik belirlenir.'],top:['Top','Üst'],front:['Front','Ön'],fit:['Fit','Sığdır'],model:['Model','Model'],mold:['Mold','Kalıp'],empty:['Start with an STL','Bir STL ile başlayın'],emptyHint:['Import, edit and create your mold.','Yükleyin, düzenleyin ve kalıbınızı oluşturun.'],orbit:['Drag to orbit · Scroll to zoom','Sürükle: döndür · Tekerlek: yakınlaş'],result:['Your mold','Kalıbınız'],physical:['Print the tools, not silicone reference geometry. Check fit, release and sealing physically.','Silikon referansını değil, kalıp aparatlarını basın. Uyum, çıkarma ve sızdırmazlığı fiziksel olarak test edin.'],
- ready:['Ready — import an STL.','Hazır — STL yükleyin.'],loaded:['Model loaded.','Model yüklendi.'],working:['Working locally…','Tarayıcıda işleniyor…'],generated:['Mold generated.','Kalıp oluşturuldu.'],closed:['Closed mesh','Kapalı model'],invalid:['Mesh errors detected','Model hataları bulundu'],position:['Position (mm)','Konum (mm)'],rotation:['Rotation (°)','Dönüş (°)'],scale:['Scale (%)','Ölçek (%)'],repairNone:['No safe automatic repair found. The original is unchanged.','Güvenli otomatik onarım bulunamadı. Orijinal değişmedi.'],repaired:['Repair applied. Review the result; original can be restored.','Onarım uygulandı. Sonucu inceleyin; orijinale dönebilirsiniz.'],remaining:['Repair improved the mesh, but errors remain.','Onarım modeli iyileştirdi ancak hatalar kaldı.'],invalidTransform:['Enter valid transform values.','Geçerli dönüşüm değerleri girin.'],moldError:['Mold could not be created','Kalıp oluşturulamadı'],fileError:['Could not open STL','STL açılamadı'],limit:['Workspace limit: 24 models / 300,000 triangles.','Çalışma alanı sınırı: 24 model / 300.000 üçgen.'],tray:['Flat tray mold','Düz tepsi kalıbı'],morph:['Shape-following silicone tooling','Şekle uyumlu silikon kalıp aparatı'],vessel:['Hollow vessel tooling','Kavanoz kalıp aparatı'],box:['Basic silicone container (fallback)','Temel silikon kutusu (alternatif)'],silicone:['Estimated silicone','Tahmini silikon'],parts:['printable parts','baskı parçası'],download:['Download','İndir'],all:['Download all STL tools','Tüm kalıp STL dosyalarını indir'],reference:['Reference only','Yalnızca referans'],fallback:['Shape-following generation failed; a basic container was created instead.','Şekle uyumlu üretim başarısız; bunun yerine temel kutu oluşturuldu.'],vesselNote:['Secure the master and seal the split walls. Fill inside/outside separately to the rim.','Modeli sabitleyin, parçalı duvarları sızdırmaz hale getirin. İç ve dış bölgeleri ayrı ayrı ağza kadar doldurun.'],flatNote:['Secure and seal the master to the base.','Modeli tabana sabitleyin ve sızdırmaz hale getirin.'],morphNote:['Clamp and seal the removable shell and base.','Sökülebilir kabuk ve tabanı sıkıca sabitleyin ve sızdırmaz hale getirin.']
+ ready:['Ready — import an STL.','Hazır — STL yükleyin.'],loaded:['Model loaded.','Model yüklendi.'],changed:['Model updated. Create the mold again.','Model güncellendi. Kalıbı yeniden oluşturun.'],working:['Working locally…','Tarayıcıda işleniyor…'],generated:['Mold generated.','Kalıp oluşturuldu.'],closed:['Closed mesh','Kapalı model'],invalid:['Mesh errors detected','Model hataları bulundu'],position:['Position (mm)','Konum (mm)'],rotation:['Rotation (°)','Dönüş (°)'],scale:['Scale (%)','Ölçek (%)'],repairNone:['No safe automatic repair found. The original is unchanged.','Güvenli otomatik onarım bulunamadı. Orijinal değişmedi.'],repaired:['Repair applied. Review the result; original can be restored.','Onarım uygulandı. Sonucu inceleyin; orijinale dönebilirsiniz.'],remaining:['Repair improved the mesh, but errors remain.','Onarım modeli iyileştirdi ancak hatalar kaldı.'],invalidTransform:['Enter valid transform values.','Geçerli dönüşüm değerleri girin.'],moldError:['Mold could not be created','Kalıp oluşturulamadı'],fileError:['Could not open STL','STL açılamadı'],limit:['Workspace limit: 24 models / 300,000 triangles.','Çalışma alanı sınırı: 24 model / 300.000 üçgen.'],tray:['Flat tray mold','Düz tepsi kalıbı'],morph:['Shape-following silicone tooling','Şekle uyumlu silikon kalıp aparatı'],vessel:['Hollow vessel tooling','Kavanoz kalıp aparatı'],box:['Basic silicone container (fallback)','Temel silikon kutusu (alternatif)'],silicone:['Estimated silicone','Tahmini silikon'],parts:['printable parts','baskı parçası'],download:['Download','İndir'],all:['Download all STL tools','Tüm kalıp STL dosyalarını indir'],reference:['Reference only','Yalnızca referans'],fallback:['Shape-following generation failed; a basic container was created instead.','Şekle uyumlu üretim başarısız; bunun yerine temel kutu oluşturuldu.'],vesselNote:['Secure the master and seal the split walls. Fill inside/outside separately to the rim.','Modeli sabitleyin, parçalı duvarları sızdırmaz hale getirin. İç ve dış bölgeleri ayrı ayrı ağza kadar doldurun.'],flatNote:['Secure and seal the master to the base.','Modeli tabana sabitleyin ve sızdırmaz hale getirin.'],morphNote:['Clamp and seal the removable shell and base.','Sökülebilir kabuk ve tabanı sıkıca sabitleyin ve sızdırmaz hale getirin.']
 };
 let lang='tr';try{lang=localStorage.getItem('moldstudio.simple.language')==='en'?'en':'tr';}catch{}
 const t=k=>words[k]?.[lang==='tr'?1:0]||k;
@@ -29,13 +29,14 @@ const gizmo=new TransformControls(camera,renderer.domElement);gizmo.setSize(.75)
 let models=[],selected=null,results=[],preview=[],busy=false,view='model',mode='translate',dragging=false,request=0,needsRender=true;
 const invalidate=()=>needsRender=true;
 orbit.addEventListener('change',invalidate);gizmo.addEventListener('change',invalidate);
-const worker=new Worker(new URL('./geometry.worker.js',import.meta.url),{type:'module'});
+const createWorker=()=>new Worker(new URL('./geometry.worker.js',import.meta.url),{type:'module'});
+let worker=createWorker();
 function task(action,raw){return new Promise((resolve,reject)=>{
  const id=++request;let timer;const clean=()=>{clearTimeout(timer);worker.removeEventListener('message',on);worker.removeEventListener('error',err);};
  const on=e=>{if(e.data.id!==id)return;clean();e.data.ok?resolve(e.data.result):reject(Error(e.data.error));};
- const err=e=>{clean();reject(Error(e.message||'Geometry worker failed.'));};
+ const err=e=>{clean();worker.terminate();worker=createWorker();reject(Error(e.message||'Geometry worker failed.'));};
  worker.addEventListener('message',on);worker.addEventListener('error',err);
- timer=setTimeout(()=>{clean();reject(Error('Geometry operation timed out. Reload and try a simpler model.'));},120000);
+ timer=setTimeout(()=>{clean();worker.terminate();worker=createWorker();reject(Error('Geometry operation timed out. Try a simpler model.'));},120000);
  worker.postMessage({id,action,raw});
 });}
 function geometry(p){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();return g;}
@@ -74,15 +75,15 @@ function syncControls(){
  ['valueX','valueY','valueZ'].forEach((id,i)=>{$(id).value=Number(v[i].toFixed(3));$(id).step=mode==='rotate'?'5':'1';});
  for(const b of document.querySelectorAll('[data-transform]'))b.setAttribute('aria-pressed',String(b.dataset.transform===mode));
 }
-function select(m){selected=m;for(const x of models)x.object.material.color.setHex(x===m?0x399a86:0x829a96);refreshView();renderModels();syncControls();}
+function select(m){selected=m;for(const x of models)x.object.material.color.setHex(x===m?0x399a86:0x829a96);refreshView();renderModels();syncControls();if(view==='mold')fit();}
 function setMode(m){mode=m;view='model';gizmo.setMode(m);gizmo.setSpace(m==='scale'?'local':'world');refreshView();syncControls();}
-function updateTransform(){if(!selected)return;clearResults();selected.object.updateMatrixWorld(true);syncControls();}
+function updateTransform(){if(!selected)return;clearResults();selected.object.updateMatrixWorld(true);syncControls();status('changed');}
 gizmo.addEventListener('dragging-changed',e=>{dragging=e.value;orbit.enabled=!e.value;if(!e.value&&selected){const s=selected.object.scale;s.set(...s.toArray().map(x=>Math.max(.01,Math.min(100,x))));updateTransform();}});
 gizmo.addEventListener('objectChange',()=>{if(dragging){if(results.length)clearResults();syncControls();}});
 for(const b of document.querySelectorAll('[data-transform]'))b.onclick=()=>setMode(b.dataset.transform);
 for(const id of ['valueX','valueY','valueZ'])$(id).addEventListener('change',()=>{
  if(!selected||busy)return;const inputs=['valueX','valueY','valueZ'].map($),v=inputs.map(x=>Number(x.value));
- if(inputs.some(x=>!x.value.trim())||v.some(x=>!Number.isFinite(x)||Math.abs(x)>100000)||mode==='scale'&&v.some(x=>x<1||x>10000)){status('invalidTransform','',true);syncControls();return;}
+ if(inputs.some(x=>!x.value.trim())||v.some(x=>!Number.isFinite(x)||Math.abs(x)>20000)||mode==='scale'&&v.some(x=>x<1||x>10000)){status('invalidTransform','',true);syncControls();return;}
  const o=selected.object;if(mode==='translate')o.position.set(...v);else if(mode==='rotate')o.rotation.set(...v.map(THREE.MathUtils.degToRad));else o.scale.set(...v.map(x=>x/100));updateTransform();
 });
 $('reset').onclick=()=>{if(!selected||busy)return;const o=selected.object;o.position.copy(selected.initial);o.rotation.set(0,0,0);o.scale.set(1,1,1);updateTransform();};
@@ -126,13 +127,10 @@ function renderOutput(){
 $('generate').onclick=async()=>{
  if(busy||!models.length)return;clearResults();setBusy(true);status('working');let current=null;
  try{
-   for(const m of models){current=m;if(!m.quality.closed)throw Error(t('invalid')+' — '+t('repair'));const raw=worldPositions(m),r=await task('generate',raw);results.push({...r,model:m,worldBounds:bounds(raw)});}
+   for(const m of models){current=m;if(!m.quality.closed)throw Error(t('invalid')+' — '+t('repair'));const raw=worldPositions(m),r=await task('generate',raw);results.push({...r,model:m});}
    for(const r of results){
-     // Engines generate in local mold coordinates. Translate the preview back
-     // onto the actual edited source position; printable STLs remain local
-     // per-model assembly coordinates, independent of neighboring models.
-     const a=bounds(r.master),b=r.worldBounds,d=b.lo.map((x,k)=>x-a.lo[k]);
-     for(const p of r.parts.filter(p=>p.role!=='reference')){const obj=mesh(p.positions,0x78a9a0,.48);obj.position.set(...d);obj.userData.model=r.model;scene.add(obj);preview.push(obj);}
+     // Preview uses the exact same edited-world coordinates as the STL.
+     for(const p of r.parts.filter(p=>p.role!=='reference')){const obj=mesh(p.positions,0x78a9a0,.48);obj.userData.model=r.model;scene.add(obj);preview.push(obj);}
    }
    renderOutput();$('viewMold').disabled=false;view='mold';if(!selected)select(models[0]);refreshView();fit();status('generated');
  }catch(e){clearResults();status('moldError',(current?current.name+': ':'')+e.message,true);}finally{setBusy(false);}

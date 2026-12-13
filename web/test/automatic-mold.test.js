@@ -33,3 +33,13 @@ test('automatic mold uses resized geometry rather than original dimensions',()=>
  const p=cube([40,50,8]),scaled=Float32Array.from(p,(x,i)=>x*(i%3===0?2:1));
  const r=automaticMold(w,scaled);assert.deepEqual(bounds(r.master).size,[80,50,8]);
 });
+
+test('position edits are preserved in actual STL output, not preview only',()=>{
+ const raw=cube([50,40,8]),shift=[42,-23,10],moved=Float32Array.from(raw,(v,i)=>v+shift[i%3]);
+ const a=automaticMold(w,raw),b=automaticMold(w,moved);
+ assert.equal(a.automatic.mode,b.automatic.mode);assert.deepEqual(bounds(b.master).lo,bounds(moved).lo);
+ for(let i=0;i<a.parts.length;i++){
+   const p=bounds(a.parts[i].positions),q=bounds(b.parts[i].positions);
+   for(let k=0;k<3;k++)assert.ok(Math.abs(q.lo[k]-p.lo[k]-shift[k])<.001);
+ }
+});
