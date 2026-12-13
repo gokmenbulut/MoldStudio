@@ -8,6 +8,7 @@ import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
+import {svgSolid} from './svg-solid.js';
 import {editBase} from './base-edit.js';
 import {printBedPlan} from './print-bed.js';
 import {releaseAnalysis} from './release-analysis.js';
@@ -20,7 +21,8 @@ self.onmessage=async({data})=>{
   const {id,action,raw,input}=data;
   try{
     let result;
-    if(action==='sampleAdapted'){result={positions:adaptedSample(await getKernel())};}
+    if(action==='svgSolid'){result=svgSolid(await getKernel(),input.shapes,input);}
+    else if(action==='sampleAdapted'){result={positions:adaptedSample(await getKernel())};}
     else if(action==='sampleJar'){
       const w=await getKernel(),owned=[],own=x=>(owned.push(x),x);
       try{const outer=own(w.Manifold.cube([60,60,70],true)),hole=own(own(w.Manifold.cylinder(70,23,23,96)).translate([0,0,-29]));const jar=own(outer.subtract(hole));result={positions:expandMesh(jar.getMesh())};}
