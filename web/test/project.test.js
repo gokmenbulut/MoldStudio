@@ -76,3 +76,10 @@ test('print bed settings persist and are opt-in for old projects',()=>{
  for(const k of ['printBedEnabled','printBedX','printBedY','printBedZ','printBedMargin'])delete f.settings[k];
  assert.equal(decodeProject(encodeProject(f).buffer).settings.printBedEnabled,false);
 });
+
+test('print dowel settings persist and are disabled in legacy projects',()=>{
+ const f=fixture();f.settings={...f.settings,printBedEnabled:true,printConnectors:true,printPinRadius:.9,printPinDepth:3,printPinClearance:.25};
+ const s=decodeProject(encodeProject(f).buffer).settings;assert.equal(s.printConnectors,true);assert.equal(s.printPinRadius,.9);assert.equal(s.printPinDepth,3);assert.equal(s.printPinClearance,.25);
+ for(const k of ['printConnectors','printPinRadius','printPinDepth','printPinClearance'])delete f.settings[k];
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.printConnectors,false);
+});
