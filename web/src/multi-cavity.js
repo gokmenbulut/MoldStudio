@@ -15,8 +15,9 @@ export function gridLayout(p,columns,rows,gap){
    for(let i=0;i<p.length;i+=3){const j=k*p.length+i;positions[j]=p[i]+x;positions[j+1]=p[i+1]+y;positions[j+2]=p[i+2];}
  }
  // Check the actual Float32 positions rather than only nominal pitch.
+ const boxes=Array.from({length:n},(_,i)=>bounds(positions.subarray(i*p.length,(i+1)*p.length)));
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
-   const a=bounds(positions.subarray(i*p.length,(i+1)*p.length)),b=bounds(positions.subarray(j*p.length,(j+1)*p.length));
+   const a=boxes[i],b=boxes[j];
    if(Math.max(b.lo[0]-a.hi[0],a.lo[0]-b.hi[0],b.lo[1]-a.hi[1],a.lo[1]-b.hi[1])<gap-.0002)throw Error('Grid separation failed physical clearance check.');
  }
  return {positions,centers,pitch,span,count:n};
