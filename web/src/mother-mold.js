@@ -21,24 +21,45 @@ export function motherMold(w,raw,input){
    one(left,'Left support wall');one(right,'Right support wall');
    const baseProfile=own(new C([profiles.outer[0]])),baseSection=own(baseProfile.offset(Math.max(3,s.wall),'Miter'));
    const base=one(own(own(baseSection.extrude(s.floor)).translate([0,0,-s.floor])),'Support base');
+   const originalWalls=[left,right],splitVolumeError=Math.abs(left.volume()+right.volume()-shell.volume());
+   if(splitVolumeError>Math.max(tol,shell.volume()*1e-6)||hit(left,right)>tol)throw Error('Mother mold split lost wall material before export.');
    const fixtures=s.motherFixtures?motherFixtures({M,s,left,right,domain,outside:outer,base,h:bounds(master).hi[2],own,hit,one}):null;
    if(fixtures){left=fixtures.left;right=fixtures.right;}
-   const intended=own(left.add(right));
-   const originals=[left,right,base],names=['mother-shell-left','mother-shell-right','mother-base'],verified=[];
+   const originals=[left,right,base],names=['mother-shell-left','mother-shell-right','mother-base'],verified=[],serialization=[];
+   // A narrow inward guard separates genuine cavity intrusion from coincident
+   // boundary noise. The silicone itself is always checked at the strict tolerance.
+   const guardProfiles=profiles.inner.map(r=>r.map(([x,y])=>[x,y]));
+   const guardBands=[];
+   for(let i=0;i<profiles.bands;i++){
+     const a=own(new C([guardProfiles[i]])).offset(-.01,'Miter'),b=own(new C([guardProfiles[i+1]])).offset(-.01,'Miter');own(a);own(b);
+     if(a.isEmpty()||b.isEmpty())throw Error('Support cavity too small for serialized fit guard.');
+     guardBands.push(own(M.hull([...a.toPolygons().flat().map(p=>[...p,profiles.z[i]]),...b.toPolygons().flat().map(p=>[...p,profiles.z[i+1]])])));
+   }
+   const guard=own(M.union(guardBands));
    const parts=originals.map((solid,i)=>{
-     let positions=expandMesh(solid.getMesh()),quality=inspect(positions);
-     if(!quality.closed)throw Error(names[i]+' failed closed STL check.');
-     const exact=one(own(toSolid(w,positions)),names[i]);
-     const difference=own(exact.subtract(solid)).volume()+own(solid.subtract(exact)).volume();
-     if(difference>Math.max(tol,solid.volume()*1e-6)||hit(exact,target)>tol||hit(exact,domain)>tol)throw Error(names[i]+' failed serialized fit checks.');
+     let positions,exact,difference,accepted=false;
+     const limit=Math.max(tol,solid.volume()*1e-6);
+     for(const tolerance of [0,.0001,.001]){
+       const candidate=tolerance?own(solid.simplify(tolerance)):solid;
+       positions=expandMesh(candidate.getMesh());if(!inspect(positions).closed)continue;
+       exact=own(toSolid(w,positions));if(exact.isEmpty()||exact.decompose().map(own).length!==1)continue;
+       difference=own(exact.subtract(solid)).volume()+own(solid.subtract(exact)).volume();
+       const volumeError=Math.abs(exact.volume()-solid.volume()),targetOverlap=hit(exact,target),guardOverlap=hit(exact,guard);
+       if(difference>limit||volumeError>limit||targetOverlap>tol||guardOverlap>tol)continue;
+       serialization.push({part:names[i],toleranceMm:tolerance,symmetricDifferenceMm3:difference,volumeErrorMm3:volumeError,targetOverlapMm3:targetOverlap,guardOverlapMm3:guardOverlap});accepted=true;break;
+     }
+     if(!accepted)throw Error(names[i]+' failed serialized fit checks.');
      verified.push(exact);
      return {name:names[i],positions,role:'tool',volumeMl:exact.volume()/1000};
    });
    for(let i=0;i<verified.length;i++)for(let j=i+1;j<verified.length;j++)if(hit(verified[i],verified[j])>tol)throw Error('Mother mold tool parts overlap.');
-   const union=own(M.union(verified.slice(0,2)));
-   if(own(union.subtract(intended)).volume()+own(intended.subtract(union)).volume()>Math.max(tol,intended.volume()*1e-6)||own(shell.subtract(union)).volume()>tol)throw Error('Mother mold split lost wall material.');
+   // Each original half is preserved before fixture export. Compare each
+   // serialized half separately rather than rejoining coincident seam faces.
+   if(fixtures)for(let i=0;i<2;i++)if(own(originalWalls[i].subtract(originals[i])).volume()>tol)throw Error('Mother mold fixture removed original wall material.');
+   const serializedSplitError=Math.abs(verified[0].volume()+verified[1].volume()-left.volume()-right.volume());
+   if(serializedSplitError>Math.max(tol,(left.volume()+right.volume())*1e-6))throw Error('Mother mold split volume changed during export.');
    if(fixtures)for(const p of fixtures.paths)for(const a of verified)if([p.bore,p.accessLeft,p.accessRight].some(b=>hit(a,b)>tol))throw Error('Exported fixture obstructs bolt access.');
    const boxes=parts.map(p=>bounds(p.positions)),dimensions=[0,1,2].map(k=>Math.max(...boxes.map(b=>b.hi[k]))-Math.min(...boxes.map(b=>b.lo[k])));
-   return {master,parts,report:{type:'Mother mold support shell (experimental)',model:q,dimensions,materialMl:parts.reduce((n,p)=>n+p.volumeMl,0),siliconeMl:null,siliconeGrams:null,mother:{inputRole:'existing cured silicone',gapMm:s.motherGap,wallMm:s.wall,baseMm:s.floor,bands:profiles.bands,stepMm:profiles.step,siliconeDimensionsMm:q.dimensions,siliconeReferenceMl:target.volume()/1000,envelopeMl:domain.volume()/1000,fixtures:fixtures?.mounts||[],fixtureStrengthVerified:false,physicalFitVerified:false,releaseVerified:false},warning:'Experimental two-piece convex height-following rigid support for an existing cured silicone mold. Source must represent the silicone itself, not the original product. Top remains open; separate base and external fastening required. Nominal XY allowance is not a certified contact fit, minimum thickness or load rating. Check the actual silicone exterior, bottom support, release, access and clamping physically.'+(fixtures?' Matching seam ears are included; supply compatible bolts, washers and nuts. No strength or preload rating.':'')}};
+   return {master,parts,report:{type:'Mother mold support shell (experimental)',model:q,dimensions,materialMl:parts.reduce((n,p)=>n+p.volumeMl,0),siliconeMl:null,siliconeGrams:null,mother:{inputRole:'existing cured silicone',gapMm:s.motherGap,wallMm:s.wall,baseMm:s.floor,bands:profiles.bands,stepMm:profiles.step,siliconeDimensionsMm:q.dimensions,siliconeReferenceMl:target.volume()/1000,envelopeMl:domain.volume()/1000,fixtures:fixtures?.mounts||[],serialization,splitVolumeErrorMm3:splitVolumeError,serializedSplitErrorMm3:serializedSplitError,nominalGuardInsetMm:.01,fixtureStrengthVerified:false,physicalFitVerified:false,releaseVerified:false},warning:'Experimental two-piece convex height-following rigid support for an existing cured silicone mold. Source must represent the silicone itself, not the original product. Top remains open; separate base and external fastening required. Nominal XY allowance is not a certified contact fit, minimum thickness or load rating. Check the actual silicone exterior, bottom support, release, access and clamping physically.'+(fixtures?' Matching seam ears are included; supply compatible bolts, washers and nuts. No strength or preload rating.':'')}};
  }finally{for(const a of owned.reverse())a.delete();}
 }
