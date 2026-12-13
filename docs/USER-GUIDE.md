@@ -112,3 +112,8 @@ Open Printer build volume, enable Create separate print-bed package, enter your 
 ### Undo and redo design settings
 
 After importing a model, use Undo and Redo above Generate mold to restore up to 50 valid design states. Unit, mode, physical dimensions, rotation and configurable mold features are included. Changing a numeric field records one state when committed, and a valid parting-plane drag records one state on release. Undo can discard an invalid field value. After undo/redo, generate again before exporting. A new edit after undo clears redo. Keyboard shortcuts work outside input controls: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y. History is session-only and resets when importing/opening a project or replacing the mesh. It does not undo mesh repairs, camera movement, preview offsets or downloaded files.
+
+
+### Language / Dil
+
+Choose English or Türkçe in the header. The language changes immediately without altering your current model, settings or outputs, and the choice is remembered in this browser. Common controls, guidance, report headings and status messages are translated. Detailed technical errors and geometry warnings may remain English. STL filenames, reports, project format and package instructions are unchanged. / Üst menüden English veya Türkçe seçin. Model, ayarlar ve çıktılar değişmez. Dil tercihi tarayıcıda hatırlanır; ayrıntılı teknik hatalar ve geometri uyarıları İngilizce kalabilir.
