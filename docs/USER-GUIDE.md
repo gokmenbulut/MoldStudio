@@ -172,3 +172,8 @@ Confirm the unit and reset rotation angles to zero. Open SVG logo / outlined tex
 ### Multi-cavity grid
 
 Choose Basic silicone casting box and Rectangular, confirm units, then enable Multiple identical masters. Set rows, columns and bounding-box gap. Generate to see the complete layout and total/per-product silicone estimate. The master-layout.stl download is a reference for positioning all physical masters; print the mold-box.stl as tooling. Grid geometry is generated from the single source and does not replace it. Changing settings clears the generated grid and exports. Secure each master and validate silicone thickness, release and physical pouring.
+
+
+### Reuse a rectangular casting box
+
+Choose Basic silicone casting box and Rectangular, enable Use fixed internal dimensions, and enter the actual internal width, length and height. Keep wall and floor settings unchanged to reproduce the same box. Generate with each new master or grid: if the master and required margins fit, the same tool geometry is produced. Check the box specification and measure the physical box before reusing it. Pour only to the fill depth measured from the inside floor; gross capacity includes unfilled headspace. Reuse is not physically certified; inspect the tool, seal and secure the masters.
