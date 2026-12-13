@@ -7,6 +7,7 @@ import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
 import {defectEdges} from './diagnostics.js';
+import {releaseAnalysis} from './release-analysis.js';
 import {optimizeSolid} from './optimize-solid.js';
 import {voxelRemesh} from './voxel-remesh.js';
 import {repairCandidate,suggestRepair} from './repair-assistant.js';
@@ -23,6 +24,7 @@ self.onmessage=async({data})=>{
       finally{for(const x of owned.reverse())x.delete();}
     }
     else if(action==='defects'){result=defectEdges(raw);}
+    else if(action==='releaseAnalysis'){if(!inspect(raw).closed)throw Error('Release screening requires a consistently oriented closed master.');result=releaseAnalysis(raw,input);}
     else if(action==='inspect'){result={report:inspect(raw)};}
     else if(action==='repair'){result=repairCandidate(raw,input,await getKernel());}
     else if(action==='optimizeSolid'){result=optimizeSolid(await getKernel(),raw,input);}
