@@ -40,3 +40,13 @@ test('custom angle uses actual projected master coordinates and unit normal',()=
  }
  assert.throws(()=>settings({...opts,siliconeAxis:'angle',siliconeAngle:180}),/parting settings/);
 });
+
+test('individual vertical angles preserve legacy planes and reject crossing full-width seams',()=>{
+ const s=settings({...opts,siliconePlane1Angle:3,siliconePlane2Angle:0,siliconePlane3Angle:-3});
+ const p=partingPlan(b,s);
+ assert.equal(p.independent,true);
+ assert.deepEqual(p.planes.map(x=>x.angle),[3,0,-3]);
+ for(const x of p.planes)assert.ok(Math.abs(Math.hypot(...x.normal)-1)<1e-12);
+ assert.throws(()=>partingPlan(b,settings({...opts,siliconePlane1Angle:15,siliconePlane2Angle:-15})),/ordered/);
+ assert.throws(()=>settings({...opts,siliconePlane1Angle:16}),/angles/);
+});

@@ -1,5 +1,9 @@
 // English source strings remain stable; Turkish is an optional presentation layer.
 export const tr = {
+  "Plane 1 angle offset (°)": "Düzlem 1 açı farkı (°)",
+  "Plane 2 angle offset (°)": "Düzlem 2 açı farkı (°)",
+  "Plane 3 angle offset (°)": "Düzlem 3 açı farkı (°)",
+  "Each shift is added to the shared shift in percentage points of that plane's projected master width. Individual angles are relative to the common angle; planes must remain ordered across the mold.": "Her kaydırma, ilgili düzlemin izdüşüm genişliğinin yüzde puanı olarak ortak kaydırmaya eklenir. Ayrı açılar ortak açıya göredir; düzlemler kalıp boyunca sıralı kalmalıdır.",
   "MOLD DESIGN WORKSPACE": "KALIP TASARIM ATÖLYESİ",
   "MoldStudio — Mold design workspace": "MoldStudio — Kalıp tasarım atölyesi",
   "● Local processing": "● Yerel işlem",

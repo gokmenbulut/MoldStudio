@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add independent vertical parting angle offsets (±15 degrees), conservative full-width separation checks, per-plane geometry/preview/translation and backward-compatible project settings. Add geometry, planning, project and browser regressions. Intersecting seams, horizontal tilt and physical divider extraction remain unsupported.
 - Reserve intrinsic-height tracks for workspace controls so an expanded fit panel cannot overlap the canvas when the desktop viewport is constrained. Assert non-overlapping panel/canvas bounds in the browser regression.
 - Release unsuccessful alignment-dowel candidate WASM solids immediately to bound temporary memory during multi-cut planning.
 - Support guarded blind sockets and two loose alignment dowels per cut across adjacent final print pieces, including multi-axis cuts. Verify connected joint graph, per-joint clearance accounting, serialized reconstruction and piece limits; update bilingual controls, docs and unit/browser regressions. Original tooling unchanged; physical fit, clamping and sealing remain unverified.

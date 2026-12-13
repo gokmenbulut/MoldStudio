@@ -153,3 +153,12 @@ test('skin mold settings persist and legacy projects retain defaults',()=>{
  for(const k of ['skinThickness','skinInlet']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
  assert.equal(decodeProject(encodeProject(f).buffer).settings.skinThickness,3);
 });
+
+test('individual parting angles round trip and default to zero in older projects',()=>{
+ const f=fixture();Object.assign(f.settings,{mode:'morph',siliconeCount:4,siliconePlane1Angle:3,siliconePlane2Angle:-2,siliconePlane3Angle:1});
+ let p=decodeProject(encodeProject(f).buffer);
+ assert.deepEqual([p.settings.siliconePlane1Angle,p.settings.siliconePlane2Angle,p.settings.siliconePlane3Angle],[3,-2,1]);
+ for(let i=1;i<=3;i++)delete f.settings['siliconePlane'+i+'Angle'];
+ p=decodeProject(encodeProject(f).buffer);
+ assert.deepEqual([p.settings.siliconePlane1Angle,p.settings.siliconePlane2Angle,p.settings.siliconePlane3Angle],[0,0,0]);
+});

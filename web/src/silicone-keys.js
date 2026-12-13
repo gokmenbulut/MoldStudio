@@ -49,7 +49,7 @@ export function registrationKeys(w,silicone,previous,next,plan,cut,s,own){
      next=own(next.subtract(full));
      chosen.push([a,z]);candidates.splice(i,1);
      const center=point(a,z,cut);
-     metadata.push({centerMm:center,radiusMm:r,depthMm:d,tipRadiusMm:r*.65,nominalFit:true,transferredMm3:extension.volume(),releaseAxis:s.siliconeAxis==='angle'?'normal':'+'+s.siliconeAxis.toUpperCase(),releaseNormal:n});
+     metadata.push({centerMm:center,radiusMm:r,depthMm:d,tipRadiusMm:r*.65,nominalFit:true,transferredMm3:extension.volume(),releaseAxis:plan.axis===null?'normal':plan.axis===0?'+X':'+Y',releaseNormal:n});
      accepted=true;break;
    }
    if(!accepted)throw Error('Could not place all registration keys with 1 mm guard clearance. Increase silicone margin/top gap, reduce key size/count, or disable keys.');

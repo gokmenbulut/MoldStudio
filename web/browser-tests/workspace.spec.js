@@ -868,3 +868,15 @@ test('part fit analysis reports overlap and clearance without changing exports',
  await page.locator('#fitB').selectOption('master');await expect(page.locator('#fitInfo')).toBeHidden();await expect(page.locator('#analyzeFit')).toBeDisabled();
  await page.locator('#fitB').selectOption('0');await page.locator('#explode').check();await expect(page.locator('#analyzeFit')).toBeDisabled();
 });
+
+test('independent parting angles preview and generate nonparallel silicone regions',async({page})=>{
+ await page.goto('/');await page.locator('#sampleAdapted').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('morph');await page.locator('#siliconeCount').fill('3');await page.locator('#siliconeCount').blur();
+ await page.locator('#siliconePlane1Angle').fill('2');await page.locator('#siliconePlane1Angle').blur();
+ await page.locator('#siliconePlane2Angle').fill('-2');await page.locator('#siliconePlane2Angle').blur();
+ await expect(page.locator('#partingInfo')).toContainText('N @ 2.0°');
+ await expect(page.locator('#partingInfo')).toContainText('N @ -2.0°');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('N@2.0°');await expect(page.locator('#report')).toContainText('N@-2.0°');
+ await expect(page.getByRole('button',{name:'Download morph-silicone-region-3.stl (reference only)',exact:true})).toBeVisible();
+});

@@ -280,3 +280,21 @@ test('Morph seam gasket channels meet base groove and preserve cavity',()=>{
  assert.throws(()=>morphBox(w,p,{...opts,morphBaseGasket:false,morphSeamGasket:true}),/requires the continuous base gasket/);
  assert.throws(()=>settings({morphSeamGasket:1}),/gasket settings/);
 });
+
+test('nonparallel vertical Morph stages preserve silicone volume and avoid overlap',()=>{
+ const p=adaptedSample(w);
+ const r=morphBox(w,p,{mode:'morph',clearance:9,wall:3,top:8,siliconeCount:3,siliconePlane1Angle:2,siliconePlane2Angle:-2});
+ const info=r.report.morph.parting,refs=r.parts.filter(p=>p.role==='reference');
+ assert.equal(info.independentAngles,true);assert.deepEqual(info.planes.map(p=>p.angleDeg),[2,-2]);assert.equal(refs.length,3);
+ assert.ok(Math.abs(info.regionVolumesMl.reduce((a,b)=>a+b,0)-r.report.siliconeMl)<1e-5);
+ const solids=r.parts.map(p=>toSolid(w,p.positions));
+ try{
+   for(let i=0;i<r.parts.length;i++){
+     assert.equal(inspect(r.parts[i].positions).closed,true);
+     for(let j=i+1;j<r.parts.length;j++){
+       if((r.parts[i].purpose==='temporary-divider'&&r.parts[j].role==='reference')||(r.parts[j].purpose==='temporary-divider'&&r.parts[i].role==='reference'))continue;
+       const hit=solids[i].intersect(solids[j]);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}
+     }
+   }
+ }finally{solids.forEach(x=>x.delete());}
+});
