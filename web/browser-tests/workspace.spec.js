@@ -820,3 +820,16 @@ test('section contour calculates physical area, preserves exports and clears sta
  await page.locator('#sectionContours').click();await expect(page.locator('#sectionContourInfo')).toContainText('area unavailable');
  await page.locator('#sectionEnabled').uncheck();await expect(page.locator('#sectionContourInfo')).toBeHidden();await expect(page.locator('#sectionContours')).toBeDisabled();
 });
+
+test('thickness screening measures one visible part and preserves mold exports',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.locator('#analyzeThickness')).toBeDisabled();
+ await page.locator('#showMold').uncheck();await expect(page.locator('#analyzeThickness')).toBeEnabled();
+ await page.locator('#analyzeThickness').click();await expect(page.locator('#thicknessInfo')).toContainText('Min 65.00 mm',{timeout:30000});
+ await expect(page.locator('#thicknessInfo')).toContainText('Thin 0 /');
+ await page.locator('#language').selectOption('tr');await expect(page.locator('#thicknessInfo')).toContainText('Örneklenen malzeme aralıkları:');
+ await page.locator('#language').selectOption('en');
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
+ await page.locator('#sectionEnabled').check();await expect(page.locator('#thicknessInfo')).toBeHidden();await expect(page.locator('#analyzeThickness')).toBeDisabled();
+});
