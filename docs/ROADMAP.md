@@ -63,7 +63,8 @@ See [release acceptance](RELEASE-ACCEPTANCE.md).
 - [ ] Physical base/seam junction continuity, continuous contour-following rails, clamping/preload, base locking, physical clip fit and sealing tests.
 - [x] Bounded geometry-only OBJ import with explicit source units.
 - [x] Optional compound linear silicone/casting shrinkage compensation and compensated model STL export.
-- [ ] SVG import and full guided design/confirmation stages.
+- [x] Restricted local SVG filled contour import and extrusion.
+- [ ] Broader SVG compatibility, adaptive curve error bounds and full guided design/confirmation stages.
 - [x] Turkish/English interface foundation.
 - [ ] Manual novice usability acceptance.
 
