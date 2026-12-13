@@ -805,3 +805,18 @@ test('thin skin reports thickness and exports tool and reference separately',asy
  await page.locator('#skinInlet').fill('2');await page.locator('#skinInlet').blur();await expect(page.locator('#exports')).toBeEmpty();
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('half the nominal silicone thickness',{timeout:30000});
 });
+
+test('section contour calculates physical area, preserves exports and clears stale overlay',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await page.locator('#sectionEnabled').check();await expect(page.locator('#sectionContours')).toBeDisabled();
+ await page.locator('#showMold').uncheck();await expect(page.locator('#sectionContours')).toBeEnabled();
+ await page.locator('#sectionContours').click();await expect(page.locator('#sectionContourInfo')).toContainText('Section area: 2000.00 mm²');
+ await expect(page.locator('#sectionContourInfo')).toContainText('Perimeter: 180.00 mm');
+ await page.locator('#language').selectOption('tr');await expect(page.locator('#sectionContourInfo')).toContainText('Kesit alanı:');
+ await page.locator('#language').selectOption('en');
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
+ await page.locator('#sectionPosition').fill('100');await expect(page.locator('#sectionContourInfo')).toBeHidden();
+ await page.locator('#sectionContours').click();await expect(page.locator('#sectionContourInfo')).toContainText('area unavailable');
+ await page.locator('#sectionEnabled').uncheck();await expect(page.locator('#sectionContourInfo')).toBeHidden();await expect(page.locator('#sectionContours')).toBeDisabled();
+});
