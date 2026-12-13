@@ -8,7 +8,7 @@ Inspect the topology report. Limited repair can weld nearby vertices and correct
 ## Create a mold
 - Silicone casting box: a printable container around a physical master. Rectangular, round and convex outline shapes are supported. An open STL can use box-only mode, without a silicone estimate.
 - Open-face negative: experimental direct negative geometry. Separate interior components may be cores or trapped pockets; they do not have automatic supports.
-- Two-part negative: experimental rigid halves with alignment pins, pour channel and optional manually placed vent. Requires a valid closed master. Check release, tolerances and channel placement.
+- Two-part negative: experimental rigid halves with alignment pins, pour channel and optional manually or automatically placed vents. Requires a valid closed master. Check release, tolerances and channel placement.
 
 Set dimensions in millimetres. Generate the mold and inspect it with orbit, pan, zoom, view presets, part selection and X/Y/Z section clipping. Clipping is visual only, with no modification to exported meshes.
 
@@ -92,3 +92,8 @@ Open Base mounting & sealing, enable Add continuous base gasket groove, and star
 ### Morph vertical seam gaskets
 
 Enable the continuous base gasket first, then Add two contour-following seam gasket grooves. The same width and depth apply to two channels along the negative-X wall's mating face. The report lists each channel's overlap with the base gasket mouth. Geometry that lacks sufficient mating material, continuous channels or base-mouth overlap is rejected. Increase wall thickness or reduce groove dimensions if necessary. Fit external seal material at both junctions; the grooves do not establish physical sealing or leak resistance. Test before casting.
+
+
+### Automatic air vents in two-part direct negatives
+
+Select Two-part negative, enable Automatically place high-point air vents, set count and radius (start 2 and 0.8 mm), and generate. Automatic vents replace the manual vent setting, while the pour gate remains manual. The report shows the number actually placed and their coordinates. Review the upper negative STL, channel access and any missed high points; change orientation or switch to manual placement if needed. The heuristic samples upward-visible high points, not fluid flow or trapped pockets. It does not create vents in open-top silicone tooling or the final flexible mold. Verify casting physically.
