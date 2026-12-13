@@ -44,3 +44,5 @@ Reusable tooling update: fixed-size rectangular box with deterministic dimension
 Inspection update: physical two-point surface distance and signed XYZ deltas implemented; snapping, section contours and certified thickness/clearance remain outstanding.
 
 Mother mold update: independent existing-cured-silicone support workflow with two convex height-following rigid halves and separate base implemented experimentally. Exact concave fit, hardware, physical load and release acceptance remain outstanding.
+
+Custom fixtures update: adjustable paired external seam bolt ears for Mother Mold implemented experimentally, with checked attachment and straight hardware access. Arbitrary fixture placement, positive master restraint and mechanical load validation remain outstanding.
