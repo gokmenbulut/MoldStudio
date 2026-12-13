@@ -497,5 +497,18 @@ export const tr = {
   "Logo marking applied. Original remains available.": "Logo işlendi. Orijinal model korunuyor.",
   "Logo marking applied. Generate the mold again.": "Logo işlendi. Kalıbı yeniden oluşturun.",
   "Reset model rotation to zero before marking.": "İşlemeden önce model dönüşlerini sıfırlayın.",
-  "Choose a filled SVG file up to 1 MB.": "En fazla 1 MB dolgulu SVG seçin."
+  "Choose a filled SVG file up to 1 MB.": "En fazla 1 MB dolgulu SVG seçin.",
+  "Multiple identical masters (experimental)": "Çoklu aynı model (deneysel)",
+  "Grid columns": "Yerleşim sütunları",
+  "Grid rows": "Yerleşim satırları",
+  "Master spacing (mm)": "Model aralığı (mm)",
+  "Rectangular silicone box only, 2–16 identical closed masters. Gap is measured between bounding boxes. Secure each physical master; verify release before casting.": "Yalnızca dikdörtgen silikon kutusu, 2–16 aynı kapalı model. Aralık sınır kutuları arasında ölçülür. Her fiziksel modeli sabitleyin; dökümden önce çıkarılabilirliği doğrulayın.",
+  "Master copies": "Model kopyaları",
+  "Grid arrangement": "Izgara yerleşimi",
+  "Master spacing": "Model aralığı",
+  "Single master dimensions": "Tek model ölçüleri",
+  "Silicone per product": "Ürün başına silikon",
+  "Download master layout STL": "Model yerleşimi STL dosyasını indir",
+  "Invalid multi-cavity grid settings.": "Geçersiz çoklu model yerleşim ayarları.",
+  "Multi-cavity requires a rectangular silicone box with a closed master.": "Çoklu model için kapalı model ve dikdörtgen silikon kutusu gerekir."
 };
