@@ -147,3 +147,8 @@ Choose Vessel and enable Shape-adapted stepped filler. The vessel must be a clos
 ### Integral master support posts
 
 In Vessel mode, enable Add four integral master support posts for a closed flat-bottom vessel. Set the post radius and the desired bottom silicone gap. If four guarded symmetric contact points cannot be placed, reduce the radius or use separate supports. The posts are part of vessel-base.stl and reduce the silicone volume. They leave four openings in the outer silicone. Use an independently verified anti-lift fixture during silicone pouring and plan the sealing of the openings before final casting. The posts do not hold the master against buoyancy.
+
+
+### Tapered pour funnel
+
+Choose Two-part negative, then Tapered funnel in Pour inlet shape. Enter the throat radius in Pour radius, and set the outlet radius and funnel depth. Increase top cover if needed; the funnel must not reach the model or overlap a vent or registration pin. Generate and check the report. Straight channel remains the default. This option is not a casting flow simulation.
