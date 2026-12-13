@@ -856,6 +856,9 @@ test('part fit analysis reports overlap and clearance without changing exports',
  await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
  await page.locator('#fitPanel summary').click();await expect(page.locator('#fitA')).toHaveValue('master');await expect(page.locator('#fitB')).toHaveValue('0');
+ const panel=await page.locator('#fitPanel').boundingBox(),canvas=await page.locator('#viewport canvas').boundingBox();
+ expect(panel.y+panel.height).toBeLessThanOrEqual(canvas.y+1);
+ await expect(page.locator('#analyzeFit')).toBeInViewport();
  await page.locator('#analyzeFit').click();await expect(page.locator('#fitInfo')).toContainText('Overlap: 0.0000 mm³',{timeout:30000});
  await expect(page.locator('#fitInfo')).toContainText('Sampled surface upper bound:');
  await expect(page.locator('#fitInfo')).toContainText('Refined lower bound:');

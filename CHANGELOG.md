@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Reserve intrinsic-height tracks for workspace controls so an expanded fit panel cannot overlap the canvas when the desktop viewport is constrained. Assert non-overlapping panel/canvas bounds in the browser regression.
 - Release unsuccessful alignment-dowel candidate WASM solids immediately to bound temporary memory during multi-cut planning.
 - Support guarded blind sockets and two loose alignment dowels per cut across adjacent final print pieces, including multi-axis cuts. Verify connected joint graph, per-joint clearance accounting, serialized reconstruction and piece limits; update bilingual controls, docs and unit/browser regressions. Original tooling unchanged; physical fit, clamping and sealing remain unverified.
 - Refine ambiguous pairwise clearance using bounded dual-tree triangle AABB distance; preserve conservative lower bounds and fall back to whole-mesh bounds on budget exhaustion. Display refined lower bound with Turkish translation; no exact-distance or physical-fit certification.
