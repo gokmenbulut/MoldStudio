@@ -50,7 +50,7 @@ function refreshView(){
  for(const m of models){m.object.visible=view==='model'||m===selected;material(m.object,xray?.35:1);}
  for(const p of preview){p.material.color.setHex(p===selectedPart?0xe9a33c:0x78a9a0);p.visible=view==='mold'&&p.userData.model===selected;material(p,xray?.42:1);}
  $('solidView').setAttribute('aria-pressed',String(!xray));$('xrayView').setAttribute('aria-pressed',String(xray));
- if(view==='model'&&selected&&!busy){gizmo.setMode(mode);gizmo.attach(selected.object);}else if(view==='mold'&&selectedPart&&!busy){gizmo.setMode('translate');gizmo.setSpace('world');gizmo.attach(selectedPart);}else gizmo.detach();
+ if(view==='model'&&selected&&!busy){gizmo.setMode(mode);gizmo.setSpace(mode==='scale'?'local':'world');gizmo.attach(selected.object);}else if(view==='mold'&&selectedPart&&!busy){gizmo.setMode('translate');gizmo.setSpace('world');gizmo.attach(selectedPart);}else gizmo.detach();
  $('partPanel').hidden=view!=='mold'||!preview.length;
  $('viewModel').setAttribute('aria-pressed',String(view==='model'));$('viewMold').setAttribute('aria-pressed',String(view==='mold'));invalidate();
 }
@@ -58,7 +58,12 @@ function fit(dir='iso'){
  const objects=view==='mold'?preview.filter(p=>p.userData.model===selected):models.map(m=>m.object);
  const b=new THREE.Box3();for(const obj of objects)b.expandByObject(obj);
  if(b.isEmpty())return;
- const center=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),d=Math.max(size.length(),10)*1.6;
+ // Use the narrower field of view on portrait screens. The bounding
+ // sphere must fit horizontally as well as vertically in every preset.
+ const center=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());
+ const aspect=viewport.clientWidth/Math.max(1,viewport.clientHeight)||camera.aspect;
+ const halfAngle=Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*Math.min(1,aspect));
+ const d=Math.max(size.length(),10)*.57/Math.sin(halfAngle);
  const direction=dir==='top'?new THREE.Vector3(0,-.0001,1):dir==='front'?new THREE.Vector3(0,-1,0):new THREE.Vector3(1,-1,.85).normalize();
  orbit.target.copy(center);camera.position.copy(center).addScaledVector(direction,d);camera.near=Math.max(.01,d/10000);camera.far=Math.max(10000,d*20);camera.updateProjectionMatrix();orbit.update();invalidate();
 }
@@ -93,11 +98,23 @@ function updateTransform(){if(!selected)return;clearResults();selected.object.up
 gizmo.addEventListener('dragging-changed',e=>{dragging=e.value;orbit.enabled=!e.value;if(!e.value&&view==='mold'){syncPartControls();return;}if(!e.value&&selected){const s=selected.object.scale;s.set(...s.toArray().map(x=>Math.max(.01,Math.min(100,x))));updateTransform();}});
 gizmo.addEventListener('objectChange',()=>{if(dragging){if(view==='mold'){syncPartControls();return;}if(results.length)clearResults();syncControls();}});
 for(const b of document.querySelectorAll('[data-transform]'))b.onclick=()=>setMode(b.dataset.transform);
-for(const id of ['valueX','valueY','valueZ'])$(id).addEventListener('change',()=>{
- if(!selected||busy)return;const inputs=['valueX','valueY','valueZ'].map($),v=inputs.map(x=>Number(x.value));
- if(inputs.some(x=>!x.value.trim())||v.some(x=>!Number.isFinite(x)||Math.abs(x)>20000)||mode==='scale'&&v.some(x=>x<1||x>10000)){status('invalidTransform','',true);syncControls();return;}
- const o=selected.object;if(mode==='translate')o.position.set(...v);else if(mode==='rotate')o.rotation.set(...v.map(THREE.MathUtils.degToRad));else o.scale.set(...v.map(x=>x/100));updateTransform();
-});
+// The other fields are rounded for display. Writing them back would
+// silently move the model when only a single axis was edited.
+for(const axis of ['x','y','z']){
+ const input=$('value'+axis.toUpperCase());
+ input.addEventListener('change',()=>{
+   if(!selected||busy)return;
+   const value=input.valueAsNumber;
+   if(!Number.isFinite(value)||Math.abs(value)>20000||(mode==='scale'&&(value<1||value>10000))){
+     status('invalidTransform','',true);syncControls();return;
+   }
+   const o=selected.object;
+   if(mode==='translate')o.position[axis]=value;
+   else if(mode==='rotate')o.rotation[axis]=THREE.MathUtils.degToRad(value);
+   else o.scale[axis]=value/100;
+   updateTransform();
+ });
+}
 $('reset').onclick=()=>{if(!selected||busy)return;const o=selected.object;o.position.copy(selected.initial);o.rotation.set(0,0,0);o.scale.set(1,1,1);updateTransform();};
 function removeModel(m){
  if(!m||busy||!models.includes(m))return;
@@ -132,7 +149,7 @@ $('file').onchange=e=>loadFiles([...e.target.files]);$('drop').addEventListener(
 for(const event of ['dragenter','dragover'])$('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.add('drag');});
 for(const event of ['dragleave','drop'])$('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.remove('drag');if(event==='drop')loadFiles([...e.dataTransfer.files]);});
 $('repair').onclick=async()=>{if(!selected||busy)return;const m=selected;setBusy(true);status('working');try{const raw=new Float32Array(m.object.geometry.attributes.position.array),r=await task('repair',raw);if(!r.positions){status('repairNone','',true);return;}const total=models.reduce((n,x)=>n+(x===m?r.report.selected.repair.after.triangles:x.quality.triangles),0);if(total>MAX_TRIANGLES){status('repairNone',t('limit'),true);return;}clearResults();m.object.geometry.dispose();m.object.geometry=geometry(r.positions);m.quality=r.report.selected.repair.after;m.repaired=true;m.repairMethod=r.method;status('repaired');}catch(e){status(e.cancelled?'cancelled':'repairNone',e.cancelled?'':e.message,!e.cancelled);}finally{setBusy(false);}};
-$('restore').onclick=async()=>{if(!selected||busy)return;const m=selected;setBusy(true);try{const q=await task('inspect',m.original);clearResults();m.object.geometry.dispose();m.object.geometry=geometry(m.original.slice());m.quality=q;m.repaired=false;m.repairMethod=null;status('loaded');}catch(e){status('fileError',e.message,true);}finally{setBusy(false);}};
+$('restore').onclick=async()=>{if(!selected||busy)return;const m=selected;setBusy(true);status('working');try{const q=await task('inspect',m.original);clearResults();m.object.geometry.dispose();m.object.geometry=geometry(m.original.slice());m.quality=q;m.repaired=false;m.repairMethod=null;status('loaded');}catch(e){status(e.cancelled?'cancelled':'fileError',e.cancelled?'':e.message,!e.cancelled);}finally{setBusy(false);}};
 function worldPositions(m){m.object.updateMatrixWorld(true);const p=m.object.geometry.attributes.position.array,out=new Float32Array(p.length),v=new THREE.Vector3();for(let i=0;i<p.length;i+=3){v.fromArray(p,i).applyMatrix4(m.object.matrixWorld);out.set(v.toArray(),i);}return out;}
 function download(name,data,type='model/stl'){const url=URL.createObjectURL(new Blob(Array.isArray(data)?data:[data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function prefix(m){return 'model-'+m.id+'-';}
@@ -152,11 +169,16 @@ function selectPart(p){
  selectedPart=p;
  refreshView();renderParts();
 }
-for(const id of ['partX','partY','partZ'])$(id).addEventListener('change',()=>{
- if(!selectedPart||busy)return;
- const v=['partX','partY','partZ'].map(id=>Number($(id).value));if(v.some(x=>!Number.isFinite(x)||Math.abs(x)>2000)){syncPartControls();return;}
- selectedPart.position.copy(selectedPart.userData.home).add(new THREE.Vector3(...v));invalidate();syncPartControls();
-});
+for(const axis of ['x','y','z']){
+ const input=$('part'+axis.toUpperCase());
+ input.addEventListener('change',()=>{
+   if(!selectedPart||busy)return;
+   const value=input.valueAsNumber;
+   if(!Number.isFinite(value)||Math.abs(value)>2000){syncPartControls();return;}
+   selectedPart.position[axis]=selectedPart.userData.home[axis]+value;
+   invalidate();syncPartControls();
+ });
+}
 $('assembleParts').onclick=()=>{for(const p of preview.filter(x=>x.userData.model===selected))p.position.copy(p.userData.home);syncPartControls();fit();invalidate();};
 $('explodeParts').onclick=()=>{
  const parts=preview.filter(x=>x.userData.model===selected),b=new THREE.Box3();for(const p of parts){p.position.copy(p.userData.home);b.expandByObject(p);}

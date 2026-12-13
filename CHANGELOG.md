@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-rc.11
+- Preserve the exact coordinates of untouched axes during numeric model and preview edits. Empty part fields revert to the last position.
+- Fit portrait views using the narrower camera angle and restore local scaling after part inspection. Cancelling a restore keeps the repaired mesh available.
+- Cover drag-and-drop of separate bodies, export coordinates, short screens, invalid dimensions, reset and restore cancellation in the published MVC application.
+
 ## 1.0.0-rc.10
 - Keep reports, STL downloads and the combined archive hidden until every model finishes. Changing languages during generation can no longer expose a partial batch.
 
