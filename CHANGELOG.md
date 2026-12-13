@@ -3,6 +3,8 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add two-part assembly fit inspection: actual solid intersection volume, AABB clearance lower bound, sampled surface minimum upper bound and explicit unresolved status.
+- Build strict Skin Mold halves by independent stock/cavity subtraction and check exported outer-envelope partition; preserve previous strict volume and overlap limits.
 - Add worker-based directional material chord screening, sampled thickness statistics and thin interval overlay with explicit uncertainty and work limits.
 - Retry Skin Mold STL export from the original kernel solid using bounded simplification and collinear refacing, preserving volume/overlap guards.
 - Distinguish Skin Mold pre-export kernel volume drift from independent exported triangle-volume verification; report explicit bounds without changing overlap limits.
