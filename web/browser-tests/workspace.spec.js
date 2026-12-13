@@ -569,3 +569,19 @@ test('print alignment dowel controls are opt-in and update report',async({page})
  await page.locator('#printBedX').fill('60');await page.locator('#generate').click();await expect(page.locator('#report')).toContainText('Alignment dowels',{timeout:30000});
  await expect(page.getByRole('button',{name:'Download print-bed ZIP',exact:true})).toBeVisible();
 });
+
+test('design undo redo restores settings, clears exports, branches and resets on import',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ const undo=page.locator('#undoDesign'),redo=page.locator('#redoDesign'),wall=page.locator('#wall');
+ const initial=await wall.inputValue();await expect(undo).toBeDisabled();
+ await wall.fill('5');await wall.blur();await expect(undo).toBeEnabled();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await undo.click();await expect(wall).toHaveValue(initial);await expect(page.locator('#exports')).toBeEmpty();await expect(redo).toBeEnabled();
+ await redo.click();await expect(wall).toHaveValue('5');
+ await page.locator('#unit').selectOption('cm');await undo.click();await expect(page.locator('#unit')).toHaveValue('mm');
+ await redo.click();await expect(page.locator('#unit')).toHaveValue('cm');await undo.click();
+ await wall.fill('6');await wall.blur();await expect(redo).toBeDisabled();
+ await wall.fill('');await wall.blur();await undo.click();await expect(wall).toHaveValue('6');
+ await page.locator('#mode').selectOption('morph');await undo.click();await expect(page.locator('#mode')).toHaveValue('box');
+ await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');await expect(undo).toBeDisabled();await expect(redo).toBeDisabled();
+});
