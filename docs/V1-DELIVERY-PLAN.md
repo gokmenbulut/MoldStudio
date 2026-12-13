@@ -2,11 +2,24 @@
 
 This is the execution plan for a complete owner-test handoff, not an announcement of completion or approval to drop promised features. The engineering specification and reference gap review remain authoritative input. Owner approval is required for any proposed deferral of a previously agreed capability. Until then, the deferred items are proposed, not closed. No unrelated feature additions: finish the packages in order, close failures before moving on, and update this ledger with evidence. All changes on main only; owner deploys only the verified publish directory.
 
+## Owner direction — simplicity first (2026-12-13)
+
+The owner explicitly clarified that MoldStudio must be a simple, attractive, easy-to-use mold-making application, not a general-purpose CAD system. Stop feature expansion now. Prioritize the existing end-to-end workflow over adding new geometry features.
+
+The default experience must be: import model → select purpose/mold type → set dimensions and thickness → generate → inspect → download STL or complete assembly. Provide sensible defaults, clear Turkish/English labels, and concise actionable errors. Keep the 3D view prominent. Existing specialist controls should be progressively disclosed under Advanced settings, rather than crowding the default workflow. Do not remove existing supported capabilities or silently defer previously agreed requirements.
+
+Immediate execution order:
+1. Stabilize the latest existing implementation and simplify the primary workflow. Audit the UI and fix actual blockers to first successful mold creation; do not introduce new CAD features.
+2. Run an end-to-end acceptance matrix for ordinary silicone boxes, model-following tooling, trays, split molds and hollow vessels. Preserve existing specialist modes behind advanced controls. Fix reproducible blockers, verify all exports, and clearly label supported geometry limits. Review the R2–R6 gates against the owner's intended workflows rather than treating every research backlog item as an automatic release requirement.
+3. Produce the final reproducible publish and owner test instructions. Obtain explicit owner agreement for any material scope deferrals; do not start a new feature package just because a backlog item exists.
+
+The R1–R7 ledger below remains a traceability inventory until scope reconciliation; this owner direction controls priority. Physical validation remains separate. No more feature expansion without owner request.
+
 ## Starting evidence
 
 - Source baseline: 07cd25eae7049f01c7c6f8a80105d333de27e74f (development preview 0.35.0-dev).
 - Last fully green code baseline observed: 692082134dc9c7c173d56949a13ba7fe04f8b3cf, CI 49073516423, Linux and Windows successful; Linux log: 185/185 Node and 60/60 browser tests.
-- CI 49073718221 for angled/multiple pour and spread vent features: Node, MVC publish and IIS layout PASS on Linux; browser and Windows pending at planning snapshot. Do not copy previous PASS to the newest revision.
+- CI 49073718221 for code baseline 07cd25e: full Linux and Windows jobs verified successful. This is automated acceptance, not live or physical casting acceptance.
 - Existing live evidence is for v0.14.0-dev only. No physical casting acceptance or owner production-model evidence is claimed.
 
 ## Fixed delivery sequence
