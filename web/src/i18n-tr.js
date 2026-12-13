@@ -553,5 +553,21 @@ export const tr = {
   "Seam bolt connections": "Birleşim cıvata bağlantıları",
   "Fixture bolt hole": "Aparat cıvata deliği",
   "Fixture grip length": "Aparat sıkma uzunluğu",
-  "Invalid support fixture settings.": "Geçersiz destek aparatı ayarları."
+  "Invalid support fixture settings.": "Geçersiz destek aparatı ayarları.",
+  "Two-part plaster mold planning · experimental": "İki parçalı alçı kalıp planlama · deneysel",
+  "Ceramic / plaster mold": "Seramik / alçı kalıp",
+  "Removable casting frame and two plaster reference halves for sequential pouring.": "Sıralı döküm için sökülebilir çerçeve ve iki alçı referans parçası.",
+  "Plaster inlet radius (mm)": "Alçı kalıp giriş yarıçapı (mm)",
+  "Plaster inlet center Y (mm)": "Alçı kalıp giriş merkezi Y (mm)",
+  "Mixed plaster density (g/ml)": "Karıştırılmış alçı yoğunluğu (g/ml)",
+  "Print the frame and base only. Plaster halves are references for sequential pouring with a separately prepared parting bed. Use porous casting plaster, not printed plastic, for slip casting. Verify release, drainage and material shrinkage physically.": "Yalnızca çerçeveyi ve tabanı yazdırın. Alçı yarımlar, ayrı hazırlanmış ayırma yatağı ile sıralı döküm için referanstır. Seramik çamuru dökümünde plastik değil gözenekli döküm alçısı kullanın. Çıkarma, boşaltma ve malzeme çekmesini fiziksel olarak doğrulayın.",
+  "Sequential two-part plaster mold planning: removable frame and base, plaster reference halves and top inlet. Prepare parting bed separately.": "Sıralı iki parçalı alçı kalıp planı: sökülebilir çerçeve ve taban, alçı referans yarımları ve üst giriş. Ayırma yatağını ayrı hazırlayın.",
+  "Ceramic tooling requires a closed master with at most 100,000 triangles.": "Seramik kalıp için en fazla 100.000 üçgenli kapalı model gerekir.",
+  "Print the frame and base only. Cast porous plaster halves with a separately prepared parting bed; verify rigid release and drainage.": "Yalnızca çerçeve ve tabanı yazdırın. Gözenekli alçı yarımları ayrı ayırma yatağıyla dökün; çıkarma ve boşaltmayı doğrulayın.",
+  "Mixed plaster volume": "Karıştırılmış alçı hacmi",
+  "Estimated mixed plaster mass": "Tahmini karıştırılmış alçı ağırlığı",
+  "Left plaster half": "Sol alçı yarımı",
+  "Right plaster half": "Sağ alçı yarımı",
+  "Ceramic inlet diameter": "Seramik giriş çapı",
+  "Invalid ceramic mold settings.": "Geçersiz seramik kalıp ayarları."
 };
