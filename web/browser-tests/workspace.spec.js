@@ -585,3 +585,17 @@ test('design undo redo restores settings, clears exports, branches and resets on
  await page.locator('#mode').selectOption('morph');await undo.click();await expect(page.locator('#mode')).toHaveValue('box');
  await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');await expect(undo).toBeDisabled();await expect(redo).toBeDisabled();
 });
+
+test('Turkish language switches dynamically without changing mold settings or downloads',async({page})=>{
+ await page.goto('/');await expect(page.locator('#language')).toHaveValue('en');
+ await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#wall').fill('5');await page.locator('#wall').blur();
+ await page.locator('#language').selectOption('tr');await expect(page.locator('html')).toHaveAttribute('lang','tr');
+ await expect(page.locator('#generate')).toHaveText('Kalıp oluştur');await expect(page.locator('#wall')).toHaveValue('5');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Kalıp oluşturuldu',{timeout:30000});
+ await expect(page.locator('#report')).toContainText('Silikon tahmini');
+ await expect(page.getByRole('button',{name:'mold-box.stl indir',exact:true})).toBeVisible();
+ await page.locator('#language').selectOption('en');await expect(page.locator('#generate')).toHaveText('Generate mold');
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();await expect(page.locator('#wall')).toHaveValue('5');
+ await page.locator('#language').selectOption('tr');await page.reload();await expect(page.locator('#language')).toHaveValue('tr');await expect(page.locator('#sample')).toHaveText('Örnek modeli dene');
+});
