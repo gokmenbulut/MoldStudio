@@ -38,3 +38,5 @@ P1 — productivity: restricted SVG import implemented (broader compatibility re
 P2 — specialized systems: protective shell and fixtures; hollowing; skin and ceramic-specific workflows. Separate process constraints and test matrices. Do not equate marketed upcoming features with released features, or promise parity based on a feature count.
 
 All priorities remain subject to owner approval and documented acceptance. No final completion notice until agreed scope is reconciled, CI and release gates are satisfied, and owner handoff is ready. Physical or live tests not performed remain NOT TESTED.
+
+Reusable tooling update: fixed-size rectangular box with deterministic dimension specification and compatible single/grid masters is implemented; modular walls, inserts and physical reuse remain outstanding.
