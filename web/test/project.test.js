@@ -110,3 +110,10 @@ test('base tab design persists and old projects remain unedited',()=>{
  const r=decodeProject(encodeProject(f).buffer);for(const k of ['baseTabEnabled','baseTabSide','baseTabLength','baseTabWidth','baseTabHole','baseTabY']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
  assert.equal(decodeProject(encodeProject(f).buffer).settings.baseTabEnabled,false);
 });
+
+test('multi-cavity settings persist and legacy projects default to single master',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'box',multiEnabled:true,multiRows:3,multiColumns:2,multiGap:12};
+ const r=decodeProject(encodeProject(f).buffer);
+ for(const k of ['multiEnabled','multiRows','multiColumns','multiGap']){assert.equal(r.settings[k],f.settings[k]);delete f.settings[k];}
+ assert.equal(decodeProject(encodeProject(f).buffer).settings.multiEnabled,false);
+});
