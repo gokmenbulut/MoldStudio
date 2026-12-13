@@ -35,7 +35,7 @@ export function ventCandidates(master,b,splitZ,{resolution=33,maxWork=4000000}={
  return {candidates,gridMm:[dx,dy],work,resolution};
 }
 export function rankVentCandidates(candidates,channels,r,spacing){
- return candidates.filter(p=>channels.every(c=>Math.hypot(p.x-c.x,p.y-c.y)>Math.max(spacing,c.r+r+.5)))
+ return candidates.filter(p=>channels.every(c=>Math.hypot(p.x-c.x,p.y-c.y)>Math.max(spacing,(c.clearanceRadius??c.r)+r+.5)))
    .map(p=>({...p,distance:Math.min(...channels.map(c=>Math.hypot(p.x-c.x,p.y-c.y)))}))
    .sort((a,b)=>Number(b.peak)-Number(a.peak)||b.z-a.z||b.distance-a.distance||a.x-b.x||a.y-b.y);
 }
