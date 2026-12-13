@@ -381,5 +381,14 @@ export const tr = {
   "Basic closed-solid checks passed.": "Temel kapalı katı kontrolleri geçti.",
   "Source unit confirmed. Check physical size; generate again.": "Kaynak birim doğrulandı. Fiziksel boyutu kontrol edip yeniden oluşturun.",
   "Source unit not confirmed. Select a unit before generating.": "Kaynak birim doğrulanmadı. Oluşturmadan önce birim seçin.",
-  "WebGL 2 is unavailable. Enable browser hardware acceleration or use a supported browser.": "WebGL 2 kullanılamıyor. Donanım hızlandırmayı etkinleştirin veya desteklenen bir tarayıcı kullanın."
+  "WebGL 2 is unavailable. Enable browser hardware acceleration or use a supported browser.": "WebGL 2 kullanılamıyor. Donanım hızlandırmayı etkinleştirin veya desteklenen bir tarayıcı kullanın.",
+  "Optimized candidate applied. Inspect before generating.": "Optimize edilmiş aday uygulandı. Oluşturmadan önce inceleyin.",
+  "Voxel candidate applied. Inspect before generating.": "Voksel adayı uygulandı. Oluşturmadan önce inceleyin.",
+  "Showing current mesh.": "Mevcut ağ gösteriliyor.",
+  "Showing recentered optimized preview (not applied).": "Yeniden merkezlenmiş optimize aday gösteriliyor (uygulanmadı).",
+  "Showing recentered voxel preview (not applied).": "Yeniden merkezlenmiş voksel aday gösteriliyor (uygulanmadı).",
+  "Repair candidate accepted by solid kernel. Inspect before generating.": "Onarım adayı katı çekirdeği tarafından kabul edildi. Oluşturmadan önce inceleyin.",
+  "Repair candidate still invalid. Original remains available.": "Onarım adayı hâlâ geçersiz. Orijinal kullanılabilir.",
+  "Repair suggestion ready. Apply only if you want to inspect it.": "Onarım önerisi hazır. İncelemek istiyorsanız uygulayın.",
+  "No eligible repair improvement found.": "Uygun onarım iyileştirmesi bulunamadı."
 };
