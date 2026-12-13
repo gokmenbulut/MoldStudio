@@ -34,5 +34,11 @@ test('invalid mesh can be repaired and original restored',async({page})=>{
  await open(page);const raw=stl([40,40,40]);const dup=Buffer.concat([raw,raw.subarray(84,134)]);dup.writeUInt32LE(raw.readUInt32LE(80)+1,80);
  await page.locator('#file').setInputFiles({name:'duplicate.stl',mimeType:'model/stl',buffer:dup});await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');await expect(page.locator('#repair')).toBeVisible();
  await page.locator('#repair').click();await expect(page.locator('#modelinfo')).toContainText('Closed mesh',{timeout:60000});await expect(page.locator('#restore')).toBeVisible();
- await page.locator('#restore').click();await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold could not be created');await expect(page.locator('#output')).toBeHidden();
+ await page.locator('#restore').click();await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');page.once('dialog',d=>d.dismiss());await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold could not be created');await expect(page.locator('#output')).toBeHidden();
+});
+
+test('user may explicitly create surface-only tooling without modifying a damaged STL',async({page})=>{
+ await open(page);const raw=stl([40,40,65]),cut=raw.subarray(0,raw.length-50);cut.writeUInt32LE(raw.readUInt32LE(80)-1,80);
+ await page.locator('#file').setInputFiles({name:'open.stl',mimeType:'model/stl',buffer:cut});await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');
+ page.once('dialog',d=>d.accept());await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:90000});await expect(page.locator('#report')).toContainText('Surface-only tooling');await expect(page.locator('#report')).not.toContainText('Estimated silicone');await expect(page.locator('#modelinfo')).toContainText('Mesh errors detected');
 });

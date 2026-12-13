@@ -24,8 +24,8 @@ export function importParts(raw){
  if(parts.some(p=>!p.quality.closed)||parts.some((a,i)=>parts.slice(i+1).some(b=>[0,1,2].every(k=>a.b.lo[k]<=b.b.hi[k]&&b.b.lo[k]<=a.b.hi[k]))))return [{positions:raw,quality:q}];
  return parts.map(({positions,quality})=>({positions,quality}));
 }
-export function automaticPlan(raw){
- const q=inspect(raw);if(!q.closed)throw Error('Mesh is not closed. Repair the model before creating a mold.');
+export function automaticPlan(raw,{allowOpen=false}={}){
+ const q=inspect(raw);if(!q.closed&&!allowOpen)throw Error('Mesh is not closed. Repair the model before creating a mold.');
  if(q.triangles>MAX_TRIANGLES)throw Error('At most 300,000 triangles per model.');
  const p=transform(raw,settings({mode:'open'})),b=bounds(p),[x,y,z]=b.size;
  if(Math.min(x,y,z)<.5||Math.max(x,y,z)>1000)throw Error('Model dimensions must be between 0.5 and 1,000 mm. Resize the model.');
@@ -45,19 +45,21 @@ export function automaticPlan(raw){
    const a=(p[i+3]-p[i])*(p[i+7]-p[i+1])-(p[i+4]-p[i])*(p[i+6]-p[i+1]);if(a<0)contact-=a/2;
  }
  const seating=contact/(x*y);
- if(z<=Math.min(x,y)*.45&&seating>=.3)return {mode:'tray',reason:'flat',options:{...common,mode:'tray'}};
+ if(q.closed&&z<=Math.min(x,y)*.45&&seating>=.3)return {mode:'tray',reason:'flat',options:{...common,mode:'tray'}};
  return {mode:'morph',reason:'sculpted',options:{...common,mode:'morph',morphDetail:'convex'}};
 }
-export function automaticMold(w,raw){
- const plan=automaticPlan(raw),world=bounds(raw),local=transform(raw,settings({mode:'open'})),source=toSolid(w,local);
- let result,volume;try{volume=source.volume()/1000;}finally{source.delete();}
+export function automaticMold(w,raw,{allowOpen=false}={}){
+ const plan=automaticPlan(raw,{allowOpen}),world=bounds(raw),local=transform(raw,settings({mode:'open'})),closed=inspect(local).closed;
+ let result,volume=null;
+ if(closed){const source=toSolid(w,local);try{volume=source.volume()/1000;}finally{source.delete();}}
  if(plan.mode==='vessel'){
    // Never silently substitute a plain box after recognizing a hollow vessel.
    result=vesselTooling(w,local,plan.options);
-   if(result.parts.filter(p=>p.role==='reference').length!==2)throw Error('The hollow vessel does not produce two verified silicone regions. Reorient or repair the model.');
+   if(closed&&result.parts.filter(p=>p.role==='reference').length!==2)throw Error('The hollow vessel does not produce two verified silicone regions. Reorient or repair the model.');
  }else{
    try{result=plan.mode==='tray'?trayBox(w,local,plan.options):morphBox(w,local,plan.options);}
    catch(e){
+     if(!closed)throw e;
      // A plain removable container is an explicit, conservative fallback
      // for non-vessels only, not a claim of equivalent shape following.
      result=generateBox(local,{...plan.options,mode:'box',bottom:0},volume);
@@ -69,11 +71,12 @@ export function automaticMold(w,raw){
  if(!printable.length)throw Error('No printable mold produced.');
  for(const part of result.parts){if(!inspect(part.positions).closed)throw Error('Generated part failed STL validation: '+part.name);}
  // Validate exported geometry against the exact transformed source.
- const master=toSolid(w,result.master),solids=[];
+ const master=closed?toSolid(w,result.master):null,solids=[];
+ if(!closed&&(result.report.siliconeMl!==null||result.parts.some(p=>p.role==='reference')))throw Error('Open-model tooling cannot claim a validated silicone solid.');
  try{
-   for(const p of result.parts){const s=toSolid(w,p.positions);solids.push(s);const hit=s.intersect(master);try{if(hit.volume()>.02)throw Error('Generated mold intersects model: '+p.name);}finally{hit.delete();}}
+   for(const p of result.parts){const s=toSolid(w,p.positions);solids.push(s);if(master){const hit=s.intersect(master);try{if(hit.volume()>.02)throw Error('Generated mold intersects model: '+p.name);}finally{hit.delete();}}}
    for(let i=0;i<solids.length;i++)for(let j=i+1;j<solids.length;j++){const hit=solids[i].intersect(solids[j]);try{if(hit.volume()>.02)throw Error('Generated parts overlap.');}finally{hit.delete();}}
- }finally{master.delete();solids.forEach(s=>s.delete());}
+ }finally{master?.delete();solids.forEach(s=>s.delete());}
  // Preserve the edited source's position in actual exported coordinates,
  // not just the preview. Each model retains its own independent tool set.
  const origin=bounds(result.master),shift=world.lo.map((v,k)=>v-origin.lo[k]);
@@ -84,5 +87,5 @@ export function automaticMold(w,raw){
    const before=inspect(result.parts[i].positions),after=inspect(movedParts[i].positions);
    if(!after.closed||Math.abs(after.volumeMl-before.volumeMl)>Math.max(.00002,before.volumeMl*.0001))throw Error('Edited placement would reduce STL precision. Move the model closer to the origin.');
  }
- return {...result,master:movedMaster,parts:movedParts,automatic:{mode:plan.mode,reason:plan.reason,clearanceMm:plan.options.clearance,wallMm:plan.options.wall,floorMm:plan.options.floor,physicalVerified:false}};
+ return {...result,master:movedMaster,parts:movedParts,automatic:{mode:plan.mode,reason:plan.reason,clearanceMm:plan.options.clearance,wallMm:plan.options.wall,floorMm:plan.options.floor,surfaceOnly:!closed,physicalVerified:false}};
 }

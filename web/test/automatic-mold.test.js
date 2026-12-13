@@ -57,3 +57,14 @@ test('automatic repair preserves original and chooses local cleanup for duplicat
  const p=cube([40,40,40]),broken=concat(p,p.slice(0,9)),saved=broken.slice();
  const r=repairForMold(w,broken);assert.equal(r.method,'local');assert.ok(r.report.selected.repair.kernelValidated);assert.ok(inspect(r.positions).closed);assert.deepEqual(broken,saved);
 });
+
+test('unclosed mesh requires consent and produces only closed observed-surface tools',()=>{
+ const raw=cube([40,40,65]).slice(9);
+ assert.throws(()=>automaticMold(w,raw),/not closed/);
+ const r=automaticMold(w,raw,{allowOpen:true});assert.equal(r.automatic.mode,'morph');assert.equal(r.automatic.surfaceOnly,true);assert.equal(r.report.siliconeMl,null);assert.ok(r.parts.every(p=>p.role!=='reference'&&inspect(p.positions).closed));
+});
+test('open hollow vessel is still recognized but never given a solid silicone estimate',()=>{
+ const raw=productionFixture(w,'candle-jar').positions.slice(9);
+ const r=automaticMold(w,raw,{allowOpen:true});
+ assert.equal(r.automatic.mode,'vessel');assert.equal(r.automatic.surfaceOnly,true);assert.equal(r.report.siliconeMl,null);assert.ok(r.parts.every(p=>p.role!=='reference'&&inspect(p.positions).closed));
+});
