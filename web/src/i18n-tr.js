@@ -416,5 +416,17 @@ export const tr = {
   "Tray requires a flat seating face at Z=0. Secure and seal the master to prevent silicone underflow; release is not guaranteed.": "Tepsi için Z=0 düz oturma yüzeyi gerekir. Silikonun alta sızmasını önlemek için modeli sabitleyin ve sızdırmazlığını sağlayın; çıkarma garanti edilmez.",
   "Follows XY outline, not the full 3D surface.": "Tam 3D yüzeyi değil XY dış hattını izler.",
   "Flat seating area": "Düz oturma alanı",
-  "Seating footprint": "Oturma alanı oranı"
+  "Seating footprint": "Oturma alanı oranı",
+  "Material shrinkage compensation": "Malzeme çekme telafisi",
+  "Silicone shrinkage (%)": "Silikon çekmesi (%)",
+  "Casting shrinkage (%)": "Döküm malzemesi çekmesi (%)",
+  "Enter measured linear shrinkage, not volume shrinkage. Direct negatives require zero silicone shrinkage. Only the model is enlarged; wall thickness and clearances remain in millimetres. Use the compensated model for the physical master when making silicone molds.": "Hacimsel değil ölçülen doğrusal çekme oranını girin. Doğrudan negatif kalıplarda silikon çekmesi sıfır olmalıdır. Yalnızca model büyütülür; duvar kalınlığı ve boşluklar milimetre olarak korunur. Silikon kalıp üretiminde telafili modeli fiziksel model olarak kullanın.",
+  "No shrinkage compensation.": "Çekme telafisi yok.",
+  "Import a model to calculate compensated dimensions.": "Telafili ölçüleri hesaplamak için model içe aktarın.",
+  "Target product dimensions": "Hedef ürün ölçüleri",
+  "Compensated model dimensions": "Telafili model ölçüleri",
+  "Shrinkage scale factor": "Çekme telafisi çarpanı",
+  "Download compensated model STL": "Telafili model STL dosyasını indir",
+  "Direct negatives require zero silicone shrinkage. Set silicone shrinkage to 0%.": "Doğrudan negatiflerde silikon çekmesi sıfır olmalıdır. Silikon çekmesini %0 olarak ayarlayın.",
+  "Shrinkage must be 0–10% for silicone and 0–20% for casting.": "Çekme oranı silikon için %0–10, döküm için %0–20 olmalıdır."
 };
