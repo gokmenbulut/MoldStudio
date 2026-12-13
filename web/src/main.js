@@ -14,6 +14,7 @@ import {designHistory} from './design-history.js';
 import {planeDragOffset} from './parting-drag.js';
 import {sectionPlane} from './section.js';
 import {encodeProject,decodeProject,maxProjectBytes} from './project.js';
+import {installLocalization} from './i18n.js';
 import './style.css';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loader=new STLLoader(), exporter=new STLExporter();
@@ -568,3 +569,4 @@ document.addEventListener('keydown',e=>{
  if($(redo?'redoDesign':'undoDesign').disabled)return;e.preventDefault();navigateDesignHistory(redo);
 });
 resetPartSelector();resetMoveTargets();updateSection();modeUI();lock(false);
+installLocalization({root:document.documentElement,selector:$('language'),storage:unitStorage()});
