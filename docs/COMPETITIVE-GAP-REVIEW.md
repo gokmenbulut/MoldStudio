@@ -18,7 +18,7 @@ Sources:
 | Hollow vessels | Shape-adapted cores | Explicitly out of MVP | Cylindrical and experimental stepped shape-adapted filler with registered bridge; smooth adaptation and final casting alignment outstanding |
 | Direct negatives | Open base, top funnel, extraction assistance | Out of MVP | Open/split/core, high-point vents; configurable funnels and verified extraction missing |
 | Base and closure | Seals, keys, clamps | Keys, clamps, pins | Bolts, grooves, clips and keepers; integral four-post vessel base implemented experimentally; positive master fixation, compression, physical leakage and fit outstanding |
-| Channels | Custom flow/support channels | Funnel/channel parameters | Manual pour/vent and heuristic automatic vents for split direct negative; flexible silicone paths and support pillars missing |
+| Channels | Custom flow/support channels | Funnel/channel parameters | Manual straight/tapered pour inlet, manual/heuristic automatic vents for split direct negative; flexible silicone paths and general support pillars outstanding |
 | Master preparation | Repair, hollowing, foundation, extraction tools | Basic repair | Repair, remesh, optimization, directional screening; foundation, hollowing, controlled extraction edits missing |
 | Advanced editing | Build editable components then confirm | Out of MVP | Settings, plane dragging, preview-only object offsets; real component editing and explicit confirmation stage missing |
 | Material/shrinkage | Volume calculator | Volume and scale compensation | Volume/mass reporting, generic scale and compound linear silicone/casting shrinkage compensation implemented; measured material calibration remains |
