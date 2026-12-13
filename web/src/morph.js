@@ -146,7 +146,7 @@ export function morphBox(w,raw,input){
        const silicone=own(domain.subtract(m));
        if(s.siliconeCount===1)output.push(extract('morph-silicone-reference',silicone,'reference'));
        else{
-         const split=siliconeParting(w,silicone,m,b,s,own);
+         const split=siliconeParting(w,silicone,m,b,s,own,master);
          parting=split.report;
          for(const d of split.dams){
            if(hit(d.solid,left)>tol||hit(d.solid,right)>tol||hit(d.solid,base)>tol||hit(d.solid,m)>tol)throw Error('Temporary divider overlaps rigid tooling or master.');
