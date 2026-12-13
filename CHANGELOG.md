@@ -3,6 +3,7 @@
 All entries are development milestones, not stable releases.
 
 ## 0.35.0-dev
+- Add experimental integral silhouette tray for closed flat-seated masters, connected one-piece tool, separate silicone reference, flat contact threshold, serialized solid checks, purpose-first UI and bilingual report headings.
 - Add local geometry-only OBJ import with bounded convex polygon triangulation, explicit units and existing topology checks. Add independent reference product gap matrix; no parity claim.
 - Reduce topology inspection allocations with exact packed numeric edge counters, direct coordinate writes and a binary STL writer that bypasses temporary render geometry. Preserve geometry and resource limits; add defect and export regressions.
 - Add production-inspired jar, embossed lid, asymmetric tray and tapered ornament regression fixtures with binary STL/project round trips, topology, intersections, material estimates and manifest checks. Physical/customer model acceptance remains open.
