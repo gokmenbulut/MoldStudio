@@ -162,6 +162,8 @@ export function negative(wasm,raw,input){
       if(s.clearance/2<=s.pinRadius+s.pinFit||s.pinHeight+s.pinFit>=s.floor+z||s.pinHeight+s.pinFit>=hi[2]-z)throw Error('Increase margins or reduce pin dimensions.');
       let lower=own(block(lo,[hi[0],hi[1],z]).subtract(m)),upper=own(block([lo[0],lo[1],z],hi).subtract(m));
       const cyl=(x,y,z0,z1,r)=>own(own(M.cylinder(z1-z0,r,r,64)).translate([x,y,z0]));
+      const installedAutomaticGates=[];
+      if(s.autoVents&&s.top<1)throw Error('Automatic vents require at least 1 mm of top cover.');
       const channels=[{name:'Pour',kind:'pour',x:s.pourX,y:s.pourY,r:s.pourRadius}];
       if(!s.autoVents&&s.ventRadius>0)channels.push({name:'Vent',kind:'vent',x:s.ventX,y:s.ventY,r:s.ventRadius});
       if(channels.length===2&&Math.hypot(s.ventX-s.pourX,s.ventY-s.pourY)<=s.ventRadius+s.pourRadius)
@@ -183,6 +185,7 @@ export function negative(wasm,raw,input){
       };
       const install=(c,v)=>{
         upper=own(upper.subtract(v.gate));
+        if(c.automatic)installedAutomaticGates.push(v.gate);
         channelReport.push({kind:c.kind,x:c.x,y:c.y,radius:c.r,startZMm:v.start,outletZMm:hi[2],contactVolumeMm3:v.contactVolumeMm3,automatic:c.automatic||false,...(c.automatic?{sampleHeightMm:c.z,localPeak:c.peak}:{})});
       };
       for(const c of channels)install(c,validateGate(c));
@@ -207,6 +210,10 @@ export function negative(wasm,raw,input){
       }
       for(const part of [lower,upper]){const groups=part.decompose().map(own);if(groups.length!==1)throw Error('Mold half has disconnected solids; change the split or orientation.');}
       parts=[extract('negative-lower',lower),extract('negative-upper',upper)];
+      if(installedAutomaticGates.length){
+        const exportedUpper=own(toSolid(wasm,parts[1].positions));
+        for(const gate of installedAutomaticGates)if(own(exportedUpper.intersect(gate)).volume()>.002)throw Error('Exported upper negative obstructs an automatic vent.');
+      }
     }
     return {master,parts,report:{type:s.mode==='open'?'Open-face negative':'Two-part negative',model:q,dimensions:hi.map((x,i)=>x-lo[i]),materialMl:parts.reduce((a,p)=>a+inspect(p.positions).volumeMl,0),siliconeMl:null,siliconeGrams:null,castingMl:m.volume()/1000,channels:channelReport,autoVents:autoVentReport,warning:(autoVentReport?'Automatic vents use a bounded high-point heuristic, not a flow simulation. '+autoVentReport.placed+' of '+autoVentReport.requested+' requested vents placed. Inspect trapped air and verify casting physically. ':'')+'Experimental direct negative, not validated silicone tooling. Check release direction, trapped cavities, material, draft, air vents and physical fit. '+(s.mode==='open'&&parts.length>1?'Separate interior components detected. Inspect them; they may be jar cores or trapped pockets. Independent centering/support must be designed and tested.':'Hollow jars may need a separate removable core.')}};
   }finally{for(const o of owned.reverse())o.delete();}
