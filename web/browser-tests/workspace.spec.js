@@ -833,3 +833,16 @@ test('thickness screening measures one visible part and preserves mold exports',
  await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
  await page.locator('#sectionEnabled').check();await expect(page.locator('#thicknessInfo')).toBeHidden();await expect(page.locator('#analyzeThickness')).toBeDisabled();
 });
+
+test('part fit analysis reports overlap and clearance without changing exports',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await page.locator('#fitPanel summary').click();await expect(page.locator('#fitA')).toHaveValue('master');await expect(page.locator('#fitB')).toHaveValue('0');
+ await page.locator('#analyzeFit').click();await expect(page.locator('#fitInfo')).toContainText('Overlap: 0.0000 mm³',{timeout:30000});
+ await expect(page.locator('#fitInfo')).toContainText('Sampled surface upper bound:');
+ await page.locator('#language').selectOption('tr');await expect(page.locator('#fitInfo')).toContainText('Çakışma:');
+ await page.locator('#language').selectOption('en');
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
+ await page.locator('#fitB').selectOption('master');await expect(page.locator('#fitInfo')).toBeHidden();await expect(page.locator('#analyzeFit')).toBeDisabled();
+ await page.locator('#fitB').selectOption('0');await page.locator('#explode').check();await expect(page.locator('#analyzeFit')).toBeDisabled();
+});
