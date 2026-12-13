@@ -74,7 +74,17 @@ export function adaptedBox(w,raw,input,{strictExport=false}={}){
    const shell=own(ungated.subtract(gate));
    const silicone=own(body.add(gateVolume));one(silicone,'Silicone with inlet');
    // The straight seam is nominally gap-free. No fastening or seal is claimed.
-   const [rightRaw,leftRaw]=shell.splitByPlane([1,0,0],0).map(own);
+   // In strict mode cut the convex stock and cavity independently before
+   // subtraction. This avoids splitting an already perforated thin wall,
+   // which can retain inconsistent face provenance in the kernel.
+   // Preserve the original boolean result as an independent material target.
+   const halfStock=(sign)=>block([sign<0?ob.min[0]-1:0,ob.min[1]-1,-1],[sign<0?0:ob.max[0]+1,ob.max[1]+1,ob.max[2]+1]);
+   const buildHalf=(sign)=>{
+     const clipHalf=halfStock(sign),stockHalf=own(outer.intersect(clipHalf));
+     const cavityHalf=own(inner.intersect(clipHalf));
+     return own(own(stockHalf.subtract(cavityHalf)).subtract(gate));
+   };
+   const [rightRaw,leftRaw]=strictExport?[buildHalf(1),buildHalf(-1)]:shell.splitByPlane([1,0,0],0).map(own);
    // Exact plane contact can leave a zero-volume numerical fragment.
    // Remove only negligible-volume split artifacts, never master triangles
    // or substantive disconnected tool components. Account for all removals.
@@ -124,8 +134,25 @@ export function adaptedBox(w,raw,input,{strictExport=false}={}){
      throw Error(name+' strict STL validation failed: '+diagnostic);
    };
    const output=[extract('adapted-shell-left',left),extract('adapted-shell-right',right),extract('adapted-base',base),extract('silicone-reference',silicone,'reference')];
+   let partitionCheck=null;
+   if(strictExport){
+     const verified=output.map(p=>own(toSolid(w,p.positions)));
+     const exactMaster=own(toSolid(w,master)),limit=Math.max(.01,outer.volume()*1e-6);
+     // A second independent conservation test reconstructs the full outer
+     // envelope from the actual STL solids and master, excluding the base.
+     // Each constituent is also checked for overlap.
+     const assembly=[verified[0],verified[1],verified[3],exactMaster];
+     for(let i=0;i<assembly.length;i++)for(let j=i+1;j<assembly.length;j++){
+       if(own(assembly[i].intersect(assembly[j])).volume()>.01)throw Error('Strict skin assembly contains overlapping STL solids.');
+     }
+     const combinedVolume=assembly.reduce((n,a)=>n+a.volume(),0),outerVolume=outer.volume();
+     const difference=Math.abs(combinedVolume-outerVolume);
+     const outside=assembly.reduce((n,a)=>n+own(a.subtract(outer)).volume(),0);
+     if(difference>limit||outside>.01)throw Error('Strict skin outer envelope conservation failed: volume delta '+difference.toFixed(6)+' mm³, exterior '+outside.toFixed(6)+' mm³.');
+     partitionCheck={method:'independent-half-stock-subtraction',outerVolumeMm3:outerVolume,combinedVolumeMm3:combinedVolume,volumeErrorMm3:difference,volumeLimitMm3:limit,outsideMm3:outside};
+   }
    const boxMl=((b.size[0]+2*s.clearance)*(b.size[1]+2*s.clearance)*(b.size[2]+s.clearance)-m.volume())/1000;
    const bodyMl=body.volume()/1000,volume=silicone.volume()/1000;
-   return {master,parts:output,report:{type:'3D-adapted silicone tooling (experimental)',model:q,dimensions:[ob.max[0]-ob.min[0]+2*pad,ob.max[1]-ob.min[1]+2*pad,ob.max[2]+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl:volume,siliconeGrams:volume*s.density,castingMl:m.volume()/1000,adapted:{kernel:'circumscribed faceted ball (8 segments)',nominalMargin:s.clearance,kernelMaxReach:s.clearance*ratio,kernelMaxExcess:s.clearance*(ratio-1),wallOffset:s.wall,baseContactMm2:seatArea,bodyMl,baselineBoxMl:boxMl,savingsPercent:(1-bodyMl/boxMl)*100,inlet:{x,y,radius:s.pourRadius},split:'X=0',discardedSplitArtifacts:discarded,exportChecks,printParts:3,referenceParts:1},warning:'Experimental 3D offset tooling, NOT a validated production mold. Nominal offset excludes the flat opening; faceted kernel may add material. Three printable parts plus a separate silicone reference (do not print as tooling). Seam has no integrated fasteners, seal or clearance; clamp and seal manually and test for leaks. Single inlet only; vents, release, undercuts, physical fit and material compatibility not validated. Actual silicone waste excluded.'}};
+   return {master,parts:output,report:{type:'3D-adapted silicone tooling (experimental)',model:q,dimensions:[ob.max[0]-ob.min[0]+2*pad,ob.max[1]-ob.min[1]+2*pad,ob.max[2]+s.floor],materialMl:output.filter(p=>p.role==='tool').reduce((a,p)=>a+p.volumeMl,0),siliconeMl:volume,siliconeGrams:volume*s.density,castingMl:m.volume()/1000,adapted:{kernel:'circumscribed faceted ball (8 segments)',nominalMargin:s.clearance,kernelMaxReach:s.clearance*ratio,kernelMaxExcess:s.clearance*(ratio-1),wallOffset:s.wall,baseContactMm2:seatArea,bodyMl,baselineBoxMl:boxMl,savingsPercent:(1-bodyMl/boxMl)*100,inlet:{x,y,radius:s.pourRadius},split:'X=0',discardedSplitArtifacts:discarded,exportChecks,partitionCheck,printParts:3,referenceParts:1},warning:'Experimental 3D offset tooling, NOT a validated production mold. Nominal offset excludes the flat opening; faceted kernel may add material. Three printable parts plus a separate silicone reference (do not print as tooling). Seam has no integrated fasteners, seal or clearance; clamp and seal manually and test for leaks. Single inlet only; vents, release, undercuts, physical fit and material compatibility not validated. Actual silicone waste excluded.'}};
  }finally{for(const x of owned.reverse())x.delete();}
 }
