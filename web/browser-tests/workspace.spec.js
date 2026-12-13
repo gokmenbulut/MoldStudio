@@ -498,7 +498,7 @@ test('parting gizmo selection is exclusive with inspection movement and follows 
  await page.locator('#dragParting').check();await expect(page.locator('#moveEnabled')).not.toBeChecked();
  await page.locator('#siliconeCount').fill('2');await page.locator('#siliconeCount').blur();
  await expect(page.locator('#dragPlane')).toHaveValue('0');
- await expect(page.locator('#dragPlane option[value="2"]')).toBeDisabled();
+ await expect(page.locator('#dragPlane option[value="2"]')).toHaveJSProperty('disabled',true);
  await page.locator('#showParting').uncheck();await expect(page.locator('#dragParting')).toBeDisabled();
  await expect(page.locator('#dragParting')).not.toBeChecked();expect(errors).toEqual([]);
 });
