@@ -46,3 +46,12 @@ test('quick release keeper option persists and defaults off for legacy projects'
  assert.equal(decodeProject(encodeProject(f).buffer).settings.morphClipKeepers,true);
  delete f.settings.morphClipKeepers;assert.equal(decodeProject(encodeProject(f).buffer).settings.morphClipKeepers,false);
 });
+
+test('Morph base gasket parameters persist with compatible defaults for legacy projects',()=>{
+ const f=fixture();f.settings={...f.settings,mode:'morph',morphBaseGasket:true,morphGasketWidth:1.2,morphGasketDepth:.7};
+ const loaded=decodeProject(encodeProject(f).buffer).settings;
+ assert.equal(loaded.morphBaseGasket,true);assert.equal(loaded.morphGasketWidth,1.2);assert.equal(loaded.morphGasketDepth,.7);
+ for(const k of ['morphBaseGasket','morphGasketWidth','morphGasketDepth'])delete f.settings[k];
+ const legacy=decodeProject(encodeProject(f).buffer).settings;
+ assert.equal(legacy.morphBaseGasket,false);assert.equal(legacy.morphGasketWidth,1);assert.equal(legacy.morphGasketDepth,.6);
+});
