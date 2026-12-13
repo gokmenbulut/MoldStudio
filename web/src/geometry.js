@@ -1,8 +1,18 @@
 // Geometry operates on raw triangle positions (Z up, millimetres).
 import {ventCandidates,rankVentCandidates} from './auto-vents.js';
-export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,autoVents:false,autoVentCount:2,autoVentRadius:.8,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25,vesselSeamBolts:false,vesselSeamGasket:false,morphStep:4,morphClips:false,morphClipKeepers:false,morphClipFit:.3,morphClipSpacing:28,morphDetail:'convex',morphGrid:1,siliconeCount:1,siliconeAxis:'x',siliconeAngle:45,siliconeShift:0,siliconePlane1Shift:0,siliconePlane2Shift:0,siliconePlane3Shift:0,dividerThickness:1.5,siliconeKeys:false,siliconeKeyRadius:2,siliconeKeyDepth:.8,siliconeKeyCount:2,morphBaseBolts:false,morphBaseGasket:false,morphSeamGasket:false,morphGasketWidth:1,morphGasketDepth:.6,morphBoltDiameter:4,morphBoltClearance:.25,morphReference:true,printBedEnabled:false,printBedX:220,printBedY:220,printBedZ:250,printBedMargin:2,printConnectors:false,printPinRadius:.7,printPinDepth:2,printPinClearance:.2};
+export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,autoVents:false,autoVentCount:2,autoVentRadius:.8,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25,vesselSeamBolts:false,vesselSeamGasket:false,morphStep:4,morphClips:false,morphClipKeepers:false,morphClipFit:.3,morphClipSpacing:28,morphDetail:'convex',morphGrid:1,siliconeCount:1,siliconeAxis:'x',siliconeAngle:45,siliconeShift:0,siliconePlane1Shift:0,siliconePlane2Shift:0,siliconePlane3Shift:0,dividerThickness:1.5,siliconeKeys:false,siliconeKeyRadius:2,siliconeKeyDepth:.8,siliconeKeyCount:2,morphBaseBolts:false,morphBaseGasket:false,morphSeamGasket:false,morphGasketWidth:1,morphGasketDepth:.6,morphBoltDiameter:4,morphBoltClearance:.25,morphReference:true,printBedEnabled:false,printBedX:220,printBedY:220,printBedZ:250,printBedMargin:2,printConnectors:false,printPinRadius:.7,printPinDepth:2,printPinClearance:.2,siliconeShrinkPct:0,castShrinkPct:0};
+// Linear shrinkage is a fraction of the pre-cure dimension, not an additive scale.
+export function shrinkagePlan(s={}){
+ const silicone=s.siliconeShrinkPct??0,casting=s.castShrinkPct??0;
+ if(!Number.isFinite(silicone)||silicone<0||silicone>10||!Number.isFinite(casting)||casting<0||casting>20)throw Error('Shrinkage must be 0–10% for silicone and 0–20% for casting.');
+ const retained=(1-silicone/100)*(1-casting/100);
+ return {siliconeShrinkPct:silicone,castShrinkPct:casting,retainedFraction:retained,factor:1/retained,active:silicone>0||casting>0};
+}
+export function checkShrinkageWorkflow(s){
+ if(['open','split','core'].includes(s.mode)&&s.siliconeShrinkPct>0)throw Error('Direct negatives require zero silicone shrinkage. Set silicone shrinkage to 0%.');
+}
 export function settings(input={}){
-  const s={...defaults,...input};
+  const s={...defaults,...input};shrinkagePlan(s);
   for(const k of ['clearance','wall','floor','density','scale','pinRadius','pinHeight','pinFit','pourRadius']){
     if(!Number.isFinite(s[k])||s[k]<=0)throw Error(k+' must be positive.');
   }
@@ -41,9 +51,9 @@ export function bounds(p){
 export function transform(raw,s){
   const b=bounds(raw),c=b.lo.map((x,i)=>x+(b.hi[i]-x)/2);
   const a=[s.rx,s.ry,s.rz].map(x=>x*Math.PI/180),co=a.map(Math.cos),si=a.map(Math.sin);
-  const p=new Float32Array(raw.length);
+  const p=new Float32Array(raw.length),scale=s.scale*shrinkagePlan(s).factor;
   for(let i=0;i<raw.length;i+=3){
-    let x=(raw[i]-c[0])*s.scale,y=(raw[i+1]-c[1])*s.scale,z=(raw[i+2]-c[2])*s.scale;
+    let x=(raw[i]-c[0])*scale,y=(raw[i+1]-c[1])*scale,z=(raw[i+2]-c[2])*scale;
     [y,z]=[y*co[0]-z*si[0],y*si[0]+z*co[0]];
     [x,z]=[x*co[1]+z*si[1],-x*si[1]+z*co[1]];
     [x,y]=[x*co[2]-y*si[2],x*si[2]+y*co[2]];
@@ -145,7 +155,7 @@ export function toSolid(wasm,positions){
   try{if(solid.isEmpty()||!(solid.volume()>0))throw Error('Empty or invalid solid.');return solid;}catch(e){solid.delete();throw e;}
 }
 export function negative(wasm,raw,input){
-  const s=settings(input),master=transform(raw,s),q=inspect(master);
+  const s=settings(input);checkShrinkageWorkflow(s);const master=transform(raw,s),q=inspect(master);
   if(!q.closed||s.envelope)throw Error('Negative mold needs a closed, consistently oriented STL. Envelope-only does not repair it.');
   if(s.shape!=='rect')throw Error('Negative modes currently require a rectangular outer block.');
   const owned=[];const own=o=>(owned.push(o),o);
