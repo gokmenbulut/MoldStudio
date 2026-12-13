@@ -34,8 +34,9 @@ export function ventCandidates(master,b,splitZ,{resolution=33,maxWork=4000000}={
  // separation from the already placed pour/vent openings within a plateau.
  return {candidates,gridMm:[dx,dy],work,resolution};
 }
-export function rankVentCandidates(candidates,channels,r,spacing){
+export function rankVentCandidates(candidates,channels,r,spacing,strategy='height'){
+ if(!['height','spread'].includes(strategy))throw Error('Invalid automatic vent sampling settings.');
  return candidates.filter(p=>channels.every(c=>Math.hypot(p.x-c.x,p.y-c.y)>Math.max(spacing,(c.clearanceRadius??c.r)+r+.5)))
    .map(p=>({...p,distance:Math.min(...channels.map(c=>Math.hypot(p.x-c.x,p.y-c.y)))}))
-   .sort((a,b)=>Number(b.peak)-Number(a.peak)||b.z-a.z||b.distance-a.distance||a.x-b.x||a.y-b.y);
+   .sort((a,b)=>Number(b.peak)-Number(a.peak)||(strategy==='spread'?b.distance-a.distance||b.z-a.z:b.z-a.z||b.distance-a.distance)||a.x-b.x||a.y-b.y);
 }

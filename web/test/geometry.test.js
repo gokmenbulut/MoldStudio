@@ -81,3 +81,22 @@ test('tapered pour funnel enlarges the outlet while retaining a straight throat 
    assert.throws(()=>negative(w,p,{mode:'split',pourShape:'funnel',...extra}));
  assert.throws(()=>settings({pourShape:'other'}),/funnel settings/);
 });
+
+test('angled and second pour inlets connect separately, with bounded outlet offsets',()=>{
+ const raw=box(40,40,40),s={mode:'split',pourShape:'angled',pourX:-8,pourOffsetX:3,pourOffsetY:2,secondPour:true,secondPourX:10,secondPourRadius:2};
+ const r=negative(w,raw,s),q=r.report.channels;
+ assert.equal(q.length,2);assert.equal(q[0].shape,'angled');assert.equal(q[0].outletXmm,-5);assert.equal(q[0].outletYmm,2);assert.equal(q[1].shape,'straight');
+ assert.ok(q.every(c=>c.contactVolumeMm3>0));assert.equal(r.report.castingMl,64);
+ const upper=toSolid(w,r.parts[1].positions);
+ try{
+   for(const c of q){const a=w.Manifold.sphere(.4,12),p=a.translate([c.outletXmm,c.outletYmm,c.outletZMm-.5]);try{const hit=upper.intersect(p);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}}finally{p.delete();a.delete();}}
+ }finally{upper.delete();}
+ assert.throws(()=>negative(w,raw,{...s,pourOffsetX:20}),/75%/);
+ assert.throws(()=>negative(w,raw,{...s,secondPourX:-5}),/overlap/);
+ assert.throws(()=>settings({...s,secondPourRadius:0}),/additional pour/);
+});
+test('spread vent planning reports sample coverage without claiming fluid flow',()=>{
+ const r=negative(w,box(50,50,40),{mode:'split',autoVents:true,autoVentStrategy:'spread',autoVentGrid:49,autoVentCount:3});
+ const a=r.report.autoVents;assert.equal(a.strategy,'spread');assert.equal(a.resolution,49);
+ assert.equal(a.placed,3);assert.ok(a.peakSamples>0&&a.nearChannelPeakSamples>0&&a.nearChannelPeakSamples<=a.peakSamples);assert.equal(a.flowVerified,false);
+});

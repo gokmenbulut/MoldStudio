@@ -225,3 +225,7 @@ In Base mounting & sealing, enable Add four removable base alignment dowels. Two
 ### Morph removable horizontal base locks
 
 Enable Add removable horizontal base locks in Base mounting & sealing. Two external fork-and-lug joints connect the removable base to the two shell halves using separately printed horizontal headed pins. Seat shells first, insert pins from +Y, and remove pins before lifting the shells. Start with 1.5 mm radius and 0.25 mm radial clearance. Geometry checks verify the pin travel and nominal vertical lift blocking, not physical clamping strength, preload, lateral restraint or leakage. Supply separate sealing and clamping as needed. Failed placements are rejected.
+
+### Angled and multiple pour inlets, spread vent planning
+
+In Two-part negative, select Angled channel to move the roof exit relative to the cavity contact X/Y. Keep offset length within 75% of the top cover; the round throat is tilted, and side/split interference or channel intersections are rejected. Optionally add a second independent straight inlet, with its own X/Y and radius. Automatic vents can prioritize height or spread across sampled peaks, at 17–65 grid samples per axis. The nearby-high-point count is only a proximity screen, not proof of air evacuation. All channels remain subject to solid contact and exported STL obstruction checks. These are direct-negative features, not flexible silicone vent tooling or fluid simulation.

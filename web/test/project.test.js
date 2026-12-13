@@ -176,3 +176,10 @@ test('Morph base lock round trip and legacy default',()=>{
  for(const k of ['morphBaseLock','morphLockRadius','morphLockFit'])delete f.settings[k];
  p=decodeProject(encodeProject(f).buffer).settings;assert.equal(p.morphBaseLock,false);assert.equal(p.morphLockRadius,1.5);
 });
+
+test('advanced pour and vent settings persist with backward compatible defaults',()=>{
+ const f=fixture();Object.assign(f.settings,{mode:'split',pourShape:'angled',pourOffsetX:3,pourOffsetY:-2,secondPour:true,secondPourX:10,secondPourY:4,secondPourRadius:1.5,autoVentStrategy:'spread',autoVentGrid:49});
+ let p=decodeProject(encodeProject(f).buffer).settings;assert.equal(p.pourShape,'angled');assert.equal(p.pourOffsetX,3);assert.equal(p.secondPour,true);assert.equal(p.autoVentStrategy,'spread');assert.equal(p.autoVentGrid,49);
+ for(const k of ['pourOffsetX','pourOffsetY','secondPour','secondPourX','secondPourY','secondPourRadius','autoVentStrategy','autoVentGrid'])delete f.settings[k];
+ f.settings.pourShape='straight';p=decodeProject(encodeProject(f).buffer).settings;assert.equal(p.secondPour,false);assert.equal(p.autoVentGrid,33);assert.equal(p.autoVentStrategy,'height');
+});

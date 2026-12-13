@@ -902,3 +902,13 @@ test('Morph base locks export separate horizontal pins and invalidate on setting
  for(const side of ['left','right'])await expect(page.getByRole('button',{name:'Download morph-base-lock-'+side+'.stl',exact:true})).toBeVisible();
  await page.locator('#morphLockFit').fill('.3');await page.locator('#morphLockFit').blur();await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('advanced pour and spread vent options update split negative exports',async({page})=>{
+ await page.goto('/');await page.locator('#sample').click();await expect(page.locator('#status')).toContainText('Model loaded');
+ await page.locator('#mode').selectOption('split');await page.locator('#pourShape').selectOption('angled');
+ await expect(page.locator('#pourAngleFields')).toBeVisible();await page.locator('#pourOffsetX').fill('2');
+ await page.locator('#autoVents').check();await page.locator('#autoVentStrategy').selectOption('spread');await page.locator('#autoVentGrid').selectOption('49');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:60000});
+ await expect(page.locator('#report')).toContainText('Angled pour outlet');await expect(page.locator('#report')).toContainText('Nearby sampled high points');
+ await page.locator('#secondPour').check();await expect(page.locator('#secondPourFields')).toBeVisible();await expect(page.locator('#exports')).toBeEmpty();
+});

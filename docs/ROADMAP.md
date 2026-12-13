@@ -122,7 +122,8 @@ See [reference gap review](COMPETITIVE-GAP-REVIEW.md) for the documented referen
 - [ ] Positive anti-lift restraint, general master foundation, support opening plugs and physical fixture acceptance.
 
 - [x] Optional tapered pour inlet for split direct negatives with outlet/depth settings and vent spacing checks.
-- [ ] Arbitrary angled/multiple fill paths, flexible silicone channel tools and physical flow validation.
+- [x] Experimental bounded angled primary pour and independent second straight inlet, plus adjustable spread/high-point vent sampling and proximity report for split negatives.
+- [ ] Arbitrary multi-segment fill paths, flexible silicone channel tools and physical flow validation.
 
 - [x] Actual parametric external mounting-tab edit on separate rigid bases and review-before-export gate.
 - [ ] General selectable component editing, direct geometry handles, multiple independent edits and physical validation.

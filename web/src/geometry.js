@@ -1,6 +1,6 @@
 // Geometry operates on raw triangle positions (Z up, millimetres).
 import {ventCandidates,rankVentCandidates} from './auto-vents.js';
-export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,autoVents:false,autoVentCount:2,autoVentRadius:.8,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25,vesselSeamBolts:false,vesselSeamGasket:false,morphStep:4,morphClips:false,morphClipKeepers:false,morphClipFit:.3,morphClipSpacing:28,morphDetail:'convex',morphGrid:1,siliconeCount:1,siliconeAxis:'x',siliconeAngle:45,siliconeShift:0,siliconePlane1Shift:0,siliconePlane2Shift:0,siliconePlane3Shift:0,siliconePlane1Angle:0,siliconePlane2Angle:0,siliconePlane3Angle:0,dividerThickness:1.5,siliconeKeys:false,siliconeKeyRadius:2,siliconeKeyDepth:.8,siliconeKeyCount:2,morphBaseBolts:false,morphBaseAlignment:false,morphBaseLock:false,morphLockRadius:1.5,morphLockFit:.25,morphAlignRadius:.6,morphAlignDepth:1.5,morphAlignClearance:.15,morphBaseGasket:false,morphSeamGasket:false,morphGasketWidth:1,morphGasketDepth:.6,morphBoltDiameter:4,morphBoltClearance:.25,morphReference:true,printBedEnabled:false,printBedX:220,printBedY:220,printBedZ:250,printBedMargin:2,printConnectors:false,printPinRadius:.7,printPinDepth:2,printPinClearance:.2,siliconeShrinkPct:0,castShrinkPct:0,fillerAdaptive:false,fillerStep:5,vesselSupports:false,supportRadius:3,pourShape:'straight',pourOutletRadius:6,pourFunnelDepth:5,baseTabEnabled:false,baseTabSide:'positive',baseTabLength:16,baseTabWidth:18,baseTabHole:5,baseTabY:0,multiEnabled:false,multiColumns:2,multiRows:2,multiGap:10,reuseBox:false,reuseWidth:100,reuseLength:100,reuseHeight:80,motherGap:.5,motherStep:4,motherFixtures:false,fixtureCount:1,fixtureBolt:4,fixtureFit:.25,fixtureEar:6,ceramicInlet:5,ceramicInletY:0,ceramicDensity:1.6,skinThickness:3,skinInlet:1};
+export const defaults={shape:'rect',mode:'box',clearance:10,wall:3,floor:3,bottom:0,top:10,density:1.15,scale:1,rx:0,ry:0,rz:0,split:0.5,pinRadius:2.5,pinHeight:4,pinFit:0.3,pourRadius:3,pourX:0,pourY:0,ventRadius:0,ventX:0,ventY:0,autoVents:false,autoVentCount:2,autoVentRadius:.8,autoVentStrategy:'height',autoVentGrid:33,envelope:false,profileResolution:1,profileBolts:false,fillerRadius:0,fillerDepth:0,fillerGap:5,fillerX:0,fillerY:0,bridgeGap:8,vesselMounts:false,vesselGasket:false,mountDiameter:4,mountClearance:0.25,vesselSeamBolts:false,vesselSeamGasket:false,morphStep:4,morphClips:false,morphClipKeepers:false,morphClipFit:.3,morphClipSpacing:28,morphDetail:'convex',morphGrid:1,siliconeCount:1,siliconeAxis:'x',siliconeAngle:45,siliconeShift:0,siliconePlane1Shift:0,siliconePlane2Shift:0,siliconePlane3Shift:0,siliconePlane1Angle:0,siliconePlane2Angle:0,siliconePlane3Angle:0,dividerThickness:1.5,siliconeKeys:false,siliconeKeyRadius:2,siliconeKeyDepth:.8,siliconeKeyCount:2,morphBaseBolts:false,morphBaseAlignment:false,morphBaseLock:false,morphLockRadius:1.5,morphLockFit:.25,morphAlignRadius:.6,morphAlignDepth:1.5,morphAlignClearance:.15,morphBaseGasket:false,morphSeamGasket:false,morphGasketWidth:1,morphGasketDepth:.6,morphBoltDiameter:4,morphBoltClearance:.25,morphReference:true,printBedEnabled:false,printBedX:220,printBedY:220,printBedZ:250,printBedMargin:2,printConnectors:false,printPinRadius:.7,printPinDepth:2,printPinClearance:.2,siliconeShrinkPct:0,castShrinkPct:0,fillerAdaptive:false,fillerStep:5,vesselSupports:false,supportRadius:3,pourShape:'straight',pourOffsetX:0,pourOffsetY:0,secondPour:false,secondPourX:6,secondPourY:0,secondPourRadius:2,pourOutletRadius:6,pourFunnelDepth:5,baseTabEnabled:false,baseTabSide:'positive',baseTabLength:16,baseTabWidth:18,baseTabHole:5,baseTabY:0,multiEnabled:false,multiColumns:2,multiRows:2,multiGap:10,reuseBox:false,reuseWidth:100,reuseLength:100,reuseHeight:80,motherGap:.5,motherStep:4,motherFixtures:false,fixtureCount:1,fixtureBolt:4,fixtureFit:.25,fixtureEar:6,ceramicInlet:5,ceramicInletY:0,ceramicDensity:1.6,skinThickness:3,skinInlet:1};
 // Linear shrinkage is a fraction of the pre-cure dimension, not an additive scale.
 export function shrinkagePlan(s={}){
  const silicone=s.siliconeShrinkPct===undefined?0:s.siliconeShrinkPct,casting=s.castShrinkPct===undefined?0:s.castShrinkPct;
@@ -37,6 +37,7 @@ export function settings(input={}){
   if(typeof s.morphBaseLock!=='boolean'||!Number.isFinite(s.morphLockRadius)||s.morphLockRadius<1||s.morphLockRadius>2.5||!Number.isFinite(s.morphLockFit)||s.morphLockFit<.15||s.morphLockFit>.6)throw Error('Invalid Morph base lock settings.');
   if(typeof s.morphReference!=='boolean')throw Error('Invalid Morph reference setting.');
   if(typeof s.autoVents!=='boolean'||![1,2,3,4].includes(s.autoVentCount)||!Number.isFinite(s.autoVentRadius)||s.autoVentRadius<.3||s.autoVentRadius>2)throw Error('Invalid automatic vent settings.');
+  if(!['height','spread'].includes(s.autoVentStrategy)||![17,33,49,65].includes(s.autoVentGrid))throw Error('Invalid automatic vent sampling settings.');
   if(typeof s.printBedEnabled!=='boolean'||[s.printBedX,s.printBedY,s.printBedZ].some(v=>!Number.isFinite(v)||v<20||v>1500)||!Number.isFinite(s.printBedMargin)||s.printBedMargin<0||s.printBedMargin>10||[s.printBedX,s.printBedY,s.printBedZ].some(v=>v-2*s.printBedMargin<10))throw Error('Invalid print bed dimensions or safety margin.');
   if(typeof s.printConnectors!=='boolean'||!Number.isFinite(s.printPinRadius)||s.printPinRadius<.5||s.printPinRadius>2||!Number.isFinite(s.printPinDepth)||s.printPinDepth<1||s.printPinDepth>5||!Number.isFinite(s.printPinClearance)||s.printPinClearance<.1||s.printPinClearance>.4)throw Error('Invalid print connector settings.');
   if(!Number.isFinite(s.skinThickness)||s.skinThickness<2||s.skinThickness>6||!Number.isFinite(s.skinInlet)||s.skinInlet<.5||s.skinInlet>3)throw Error('Invalid skin mold settings.');
@@ -46,7 +47,8 @@ export function settings(input={}){
   if(typeof s.reuseBox!=='boolean'||[s.reuseWidth,s.reuseLength,s.reuseHeight].some(v=>!Number.isFinite(v)||v<10||v>1500))throw Error('Invalid reusable box dimensions.');
   if(typeof s.multiEnabled!=='boolean'||![1,2,3,4].includes(s.multiColumns)||![1,2,3,4].includes(s.multiRows)||!Number.isFinite(s.multiGap)||s.multiGap<2||s.multiGap>50)throw Error('Invalid multi-cavity grid settings.');
   if(typeof s.baseTabEnabled!=='boolean'||!['positive','negative'].includes(s.baseTabSide)||!Number.isFinite(s.baseTabLength)||s.baseTabLength<8||s.baseTabLength>60||!Number.isFinite(s.baseTabWidth)||s.baseTabWidth<8||s.baseTabWidth>60||!Number.isFinite(s.baseTabHole)||s.baseTabHole<2||s.baseTabHole>12||!Number.isFinite(s.baseTabY)||Math.abs(s.baseTabY)>1000)throw Error('Invalid base tab settings.');
-  if(!['straight','funnel'].includes(s.pourShape)||!Number.isFinite(s.pourOutletRadius)||s.pourOutletRadius<1||s.pourOutletRadius>30||!Number.isFinite(s.pourFunnelDepth)||s.pourFunnelDepth<1||s.pourFunnelDepth>30)throw Error('Invalid pour funnel settings.');
+  if(!['straight','funnel','angled'].includes(s.pourShape)||!Number.isFinite(s.pourOutletRadius)||s.pourOutletRadius<1||s.pourOutletRadius>30||!Number.isFinite(s.pourFunnelDepth)||s.pourFunnelDepth<1||s.pourFunnelDepth>30)throw Error('Invalid pour funnel settings.');
+  if(![s.pourOffsetX,s.pourOffsetY,s.secondPourX,s.secondPourY].every(v=>Number.isFinite(v)&&Math.abs(v)<=100)||typeof s.secondPour!=='boolean'||!Number.isFinite(s.secondPourRadius)||s.secondPourRadius<.5||s.secondPourRadius>10)throw Error('Invalid additional pour channel settings.');
   if(!(s.split>=.05&&s.split<=.95))throw Error('Split must be 5–95%.');
   return s;
 }
@@ -207,15 +209,20 @@ export function negative(wasm,raw,input){
       let lower=own(block(lo,[hi[0],hi[1],z]).subtract(m)),upper=own(block([lo[0],lo[1],z],hi).subtract(m));
       const cyl=(x,y,z0,z1,r)=>own(own(M.cylinder(z1-z0,r,r,64)).translate([x,y,z0]));
       const installedGates=[];
-      const funnel=s.pourShape==='funnel';
+      const funnel=s.pourShape==='funnel',angled=s.pourShape==='angled';
+      if(angled&&Math.hypot(s.pourOffsetX,s.pourOffsetY)>s.top*.75)throw Error('Angled pour offset must not exceed 75% of top cover.');
+      if(angled&&s.top<2)throw Error('Angled pour requires at least 2 mm of top cover.');
       if(funnel&&(s.pourOutletRadius<=s.pourRadius||s.top<s.pourFunnelDepth+.5))throw Error('Pour funnel requires an outlet larger than the throat and at least 0.5 mm of cover below the funnel.');
       if(s.autoVents&&s.top<1)throw Error('Automatic vents require at least 1 mm of top cover.');
-      const channels=[{name:'Pour',kind:'pour',x:s.pourX,y:s.pourY,r:s.pourRadius,clearanceRadius:funnel?s.pourOutletRadius:s.pourRadius}];
+      const channels=[{name:'Pour',kind:'pour',x:s.pourX,y:s.pourY,r:s.pourRadius,shape:s.pourShape,clearanceRadius:funnel?s.pourOutletRadius:angled?s.pourRadius+Math.hypot(s.pourOffsetX,s.pourOffsetY)+s.pourRadius*.3:s.pourRadius}];
+      if(s.secondPour)channels.push({name:'Second pour',kind:'pour',shape:'straight',x:s.secondPourX,y:s.secondPourY,r:s.secondPourRadius});
       if(!s.autoVents&&s.ventRadius>0)channels.push({name:'Vent',kind:'vent',x:s.ventX,y:s.ventY,r:s.ventRadius});
-      if(channels.length===2&&Math.hypot(s.ventX-s.pourX,s.ventY-s.pourY)<=s.ventRadius+channels[0].clearanceRadius)
-        throw Error('Pour and vent channels overlap.');
+      for(let i=0;i<channels.length;i++)for(let j=i+1;j<channels.length;j++){
+        const a=channels[i],b=channels[j];
+        if(Math.hypot(a.x-b.x,a.y-b.y)<=(a.clearanceRadius??a.r)+(b.clearanceRadius??b.r))throw Error('Pour and vent channels overlap.');
+      }
       const pinXs=[b.lo[0]-s.clearance/2,b.hi[0]+s.clearance/2];
-      const validateGate=({name,x,y,r,kind,clearanceRadius=r})=>{
+      const validateGate=({name,x,y,r,kind,shape,clearanceRadius=r})=>{
         if(x-clearanceRadius<=lo[0]||x+clearanceRadius>=hi[0]||y-clearanceRadius<=lo[1]||y+clearanceRadius>=hi[1])
           throw Error(name+' channel would open a side wall.');
         if(pinXs.some(px=>Math.hypot(px-x,y)<=s.pinRadius+s.pinFit+clearanceRadius))
@@ -225,7 +232,18 @@ export function negative(wasm,raw,input){
           throw Error(name+' channel misses the cavity above the split; adjust X/Y.');
         const h=hit.boundingBox().max[2],start=Math.max(z,h-Math.min(.5,r/2));
         let gate=cyl(x,y,start,hi[2]+1,r);
-        if(kind==='pour'&&funnel){
+        if(kind==='pour'&&shape==='angled'){
+          // Tilt a circular throat from its cavity contact to the specified
+          // roof center. Extend both ends along the same axis for a clean opening.
+          const dz=hi[2]-start,dx=s.pourOffsetX,dy=s.pourOffsetY,len=Math.hypot(dx,dy,dz);
+          const n=[dx/len,dy/len,dz/len],theta=Math.atan2(Math.hypot(dx,dy),dz)*180/Math.PI,phi=Math.atan2(dy,dx)*180/Math.PI;
+          const extension=r+1,foot=[x-n[0]*extension,y-n[1]*extension,start-n[2]*extension];
+          const angledGate=own(own(own(own(M.cylinder(len+2*extension,r,r,64)).rotate([0,theta,0])).rotate([0,0,phi])).translate(foot));
+          const bb=angledGate.boundingBox();
+          if(bb.min[0]<=lo[0]||bb.max[0]>=hi[0]||bb.min[1]<=lo[1]||bb.max[1]>=hi[1]||bb.min[2]<=z)throw Error('Angled pour would cross the mold side or split.');
+          gate=angledGate;
+        }
+        if(kind==='pour'&&shape==='funnel'){
           const depth=s.pourFunnelDepth,outer=s.pourOutletRadius,extra=.1;
           const cone=own(own(M.cylinder(depth+extra,r,outer+(outer-r)*extra/depth,64)).translate([x,y,hi[2]-depth]));
           gate=own(gate.add(cone));
@@ -233,19 +251,20 @@ export function negative(wasm,raw,input){
         const contact=own(m.intersect(gate));
         if(contact.isEmpty()||contact.volume()<=1e-5)
           throw Error(name+' channel contact is too small; adjust position.');
+        if(installedGates.some(other=>own(gate.intersect(other)).volume()>.002))throw Error('Pour and vent channels overlap.');
         return {gate,start,contactVolumeMm3:contact.volume()};
       };
       const install=(c,v)=>{
         upper=own(upper.subtract(v.gate));
-        if(c.automatic||funnel)installedGates.push(v.gate);
-        channelReport.push({kind:c.kind,x:c.x,y:c.y,radius:c.r,startZMm:v.start,outletZMm:hi[2],contactVolumeMm3:v.contactVolumeMm3,automatic:c.automatic||false,...(c.kind==='pour'?{shape:funnel?'funnel':'straight',outletRadiusMm:funnel?s.pourOutletRadius:c.r,funnelDepthMm:funnel?s.pourFunnelDepth:0}:{}),...(c.automatic?{sampleHeightMm:c.z,localPeak:c.peak}:{})});
+        installedGates.push(v.gate);
+        channelReport.push({kind:c.kind,x:c.x,y:c.y,radius:c.r,startZMm:v.start,outletZMm:hi[2],contactVolumeMm3:v.contactVolumeMm3,automatic:c.automatic||false,...(c.kind==='pour'?{shape:c.shape||'straight',outletRadiusMm:c.shape==='funnel'?s.pourOutletRadius:c.r,funnelDepthMm:c.shape==='funnel'?s.pourFunnelDepth:0,outletXmm:c.x+(c.shape==='angled'?s.pourOffsetX:0),outletYmm:c.y+(c.shape==='angled'?s.pourOffsetY:0)}:{}),...(c.automatic?{sampleHeightMm:c.z,localPeak:c.peak}:{})});
       };
       for(const c of channels)install(c,validateGate(c));
       if(s.autoVents){
-        const sampled=ventCandidates(master,b,z),r=s.autoVentRadius,spacing=Math.max(2*r+1,Math.min(b.size[0],b.size[1])*.12);
+        const sampled=ventCandidates(master,b,z,{resolution:s.autoVentGrid}),r=s.autoVentRadius,spacing=Math.max(2*r+1,Math.min(b.size[0],b.size[1])*.12);
         const remaining=sampled.candidates.slice();let attempts=0,placed=0;
         while(placed<s.autoVentCount&&attempts<96){
-          const ranked=rankVentCandidates(remaining,channels,r,spacing);
+          const ranked=rankVentCandidates(remaining,channels,r,spacing,s.autoVentStrategy);
           if(!ranked.length)break;
           const p=ranked[0],index=remaining.findIndex(v=>v.x===p.x&&v.y===p.y);
           remaining.splice(index,1);attempts++;
@@ -254,7 +273,9 @@ export function negative(wasm,raw,input){
           install(c,v);channels.push(c);placed++;
         }
         if(!placed)throw Error('No automatic vent could connect to the cavity with sufficient clearance. Reduce vent radius, change orientation or use manual vents.');
-        autoVentReport={requested:s.autoVentCount,placed,radiusMm:r,gridMm:sampled.gridMm,samplingWork:sampled.work,attempts,minimumSpacingMm:spacing,method:'upward-visible sampled high points',flowVerified:false};
+        const peaks=sampled.candidates.filter(p=>p.peak),coverRadius=2*spacing;
+        const covered=peaks.filter(p=>channels.some(c=>Math.hypot(p.x-c.x,p.y-c.y)<=coverRadius)).length;
+        autoVentReport={requested:s.autoVentCount,placed,radiusMm:r,gridMm:sampled.gridMm,samplingWork:sampled.work,attempts,minimumSpacingMm:spacing,strategy:s.autoVentStrategy,resolution:s.autoVentGrid,peakSamples:peaks.length,nearChannelPeakSamples:covered,screeningRadiusMm:coverRadius,method:'upward-visible sampled high points',flowVerified:false};
       }
       for(const x of pinXs){
         lower=own(lower.add(cyl(x,0,z-1,z+s.pinHeight,s.pinRadius)));

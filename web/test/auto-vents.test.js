@@ -12,3 +12,10 @@ test('top surface sampling prioritizes higher visible surfaces',()=>{
  assert.equal(ventCandidates(p,b,12).candidates.length,0);
  assert.throws(()=>ventCandidates(p,b,2,{maxWork:1}),/work budget/);
 });
+
+test('spread ranking prioritizes distance across peaks without changing default ranking',()=>{
+ const candidates=[{x:4,y:0,z:10,peak:true},{x:12,y:0,z:8,peak:true},{x:20,y:0,z:12,peak:false}],channels=[{x:0,y:0,r:1}];
+ assert.equal(rankVentCandidates(candidates,channels,.5,2)[0].x,4);
+ assert.equal(rankVentCandidates(candidates,channels,.5,2,'spread')[0].x,12);
+ assert.throws(()=>rankVentCandidates(candidates,channels,.5,2,'unknown'),/sampling settings/);
+});
