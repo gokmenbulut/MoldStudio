@@ -14,6 +14,11 @@ Record PASS, FAIL or NOT TESTED for each version.
 - [ ] Validate actual model import and generation in supported browsers, including real user STL models.
 - [ ] Verify units, repair/restore, clipping, part isolation and STL export.
 
+## Production-style regression evidence
+- [ ] Verify CI results for the four generated CAD fixtures: candle jar, embossed lid, asymmetric tray and tapered ornament. Record any rejected or unsupported geometry.
+- [ ] Test actual owner-supplied production STL files, including intended logo details, thin features and vessel geometry. Record source units, intended workflow, output geometry and known limitations.
+- [ ] Compare measured print and silicone consumption against generated reports during owner acceptance. Synthetic regression results are not physical evidence.
+
 ## Physical gate
 - [ ] Print a casting box and confirm bottom/wall dimensions and sealing.
 - [ ] Test silicone cure, release and consumption using chosen materials.
