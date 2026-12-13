@@ -626,3 +626,12 @@ test('narrow workspace has no horizontal page overflow and navigation remains us
  await page.locator('#focusWorkspace').click();await expect(page.locator('#designPanel')).toBeVisible();
  await page.screenshot({path:'test-results/moldstudio-workspace-mobile.png'});
 });
+
+test('local OBJ import confirms units and generates STL tooling',async({page})=>{
+ await page.goto('/');
+ await page.locator('#file').setInputFiles({name:'box.obj',mimeType:'text/plain',buffer:Buffer.from("v 0 0 0\nv 20 0 0\nv 20 30 0\nv 0 30 0\nv 0 0 40\nv 20 0 40\nv 20 30 40\nv 0 30 40\nf 4 3 2 1\nf 5 6 7 8\nf 1 2 6 5\nf 2 3 7 6\nf 3 4 8 7\nf 4 1 5 8\n")});
+ await expect(page.locator('#modelinfo')).toContainText('12 triangles',{timeout:20000});
+ await expect(page.locator('#generate')).toBeDisabled();await page.locator('#unit').selectOption('mm');
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});
+ await expect(page.getByRole('button',{name:'Download mold-box.stl',exact:true})).toBeVisible();
+});
