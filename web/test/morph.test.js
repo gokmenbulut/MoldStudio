@@ -128,11 +128,13 @@ test('rounded morph open source has no net silicone estimate and validates grid'
 test('multipart silicone regions conserve volume and temporary dams lie in next region only',()=>{
  const p=adaptedSample(w),opts={mode:'morph',clearance:4,wall:3,top:4};
  for(const n of [2,3,4]){
-   const r=morphBox(w,p,{...opts,siliconeCount:n,siliconeAxis:'y',siliconeShift:2});
+   const r=morphBox(w,p,{...opts,siliconeCount:n,siliconeAxis:'y',siliconeShift:2,siliconePlane1Shift:-1,siliconePlane2Shift:1,siliconePlane3Shift:2});
    const refs=r.parts.filter(p=>p.role==='reference'),dams=r.parts.filter(p=>p.purpose==='temporary-divider');
    assert.equal(refs.length,n);assert.ok(dams.length>=n-1);
    const report=r.report.morph.parting;
    assert.equal(report.stages.length,n);
+   assert.deepEqual(report.individualShiftPercent,[-1,1,2].slice(0,n-1));
+   assert.equal(report.sharedShiftPercent,2);
    assert.ok(Math.abs(report.regionVolumesMl.reduce((a,b)=>a+b,0)-r.report.siliconeMl)<1e-5);
    const solids=r.parts.map(p=>toSolid(w,p.positions)),master=toSolid(w,r.master);
    try{
