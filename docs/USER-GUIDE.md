@@ -157,3 +157,8 @@ Choose Two-part negative, then Tapered funnel in Pour inlet shape. Enter the thr
 ### Edit the base and confirm the design
 
 Choose Profile, Adapted, Vessel or Morph, then open Component editing and enable the external base mounting tab. Select the side, dimensions and Y position. Generate the mold; the added tab is real STL geometry, not an inspection offset. Use Inspect edited base to isolate it and Confirm edited design to enable downloads. Invalid attachment or overlap fails generation. Any subsequent design change clears the reviewed output. The original model and other assembly parts are not modified; fastener strength and printability still need physical testing.
+
+
+### SVG import
+
+Open SVG import dimensions before selecting the SVG. Enter the desired width and thickness; the shape is extruded into a millimetre mesh and the height follows the drawing's actual bounds. Use simple filled closed paths or supported primitives, flatten transforms and styles and convert text, strokes and arcs to cubic outlines in your vector editor. SVG curves are approximated; check small details and dimensions. Multiple filled islands may be unsuitable for workflows requiring one connected master. Import creates a new mesh; changing import dimensions does not alter an already imported model, so reimport the original SVG if necessary. The saved project contains the resulting triangle mesh.
