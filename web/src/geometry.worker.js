@@ -3,6 +3,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import {inspect,settings,transform,toSolid,generateBox,negative,expandMesh} from './geometry.js';
 import {morphBox} from './morph.js';
 import {vesselTooling} from './vessel.js';
+import {trayBox} from './tray.js';
 import {profileBox} from './profile.js';
 import {adaptedBox,adaptedSample} from './adapted.js';
 import {supportedCore} from './supported-core.js';
@@ -44,6 +45,7 @@ self.onmessage=async({data})=>{
         result=generateBox(raw,s,volume);
       }else if(s.mode==='core')result=supportedCore(await getKernel(),raw,s);
       else if(s.mode==='adapted')result=adaptedBox(await getKernel(),raw,s);
+      else if(s.mode==='tray')result=trayBox(await getKernel(),raw,s);
       else if(s.mode==='profile')result=profileBox(await getKernel(),raw,s);
       else if(s.mode==='vessel')result=vesselTooling(await getKernel(),raw,s);
       else if(s.mode==='morph')result=morphBox(await getKernel(),raw,s);
