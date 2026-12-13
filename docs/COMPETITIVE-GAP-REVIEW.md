@@ -1,0 +1,40 @@
+# Reference workflow gap review — 2026-12-13
+
+Scope: independent product capability review, not a proprietary implementation audit or physical performance comparison. Moldboxer Windows documentation identifies v2.3.2; its website describes features across editions. The exact Moldmaker repository supplied by the owner is iphonetikpr/Moldmaker (README blob bbef6ada59e326b6a965572c30de167161ef8c5e). Neither external application was installed or run in this review. Claims below are documented capabilities, not verified acceptance. No competitor code, assets or algorithms copied.
+
+Sources:
+- https://www.moldboxer.com/ (systems, production capabilities, auxiliary tools)
+- https://moldboxer.com/download/windows (v2.3.2, two-step advanced workflow)
+- https://moldboxer.com/buy (edition and upcoming-feature distinction)
+- https://github.com/iphonetikpr/Moldmaker/blob/main/README.md (MVP scope and exclusions)
+
+| Capability | Moldboxer documented | Moldmaker documented | MoldStudio / gap |
+|---|---|---|---|
+| Local processing | Desktop | Browser | Browser, free guest |
+| Import | STL, OBJ, other formats | STL/OBJ/SVG | STL and bounded geometry-only OBJ; SVG missing |
+| Adapted tooling | Model-adapted | 2D silhouette | Silhouette, bounded 3D offset, approximate Morph; dense exact clearance not certified |
+| Tray | Dedicated mode | Dedicated mode | Open negative/basic box/silhouette available; dedicated flat-backed tray workflow missing |
+| Multipart silicone | Custom planes, curved lines described as upcoming on plan page | Horizontal two-part | 2–4 parallel vertical stages and keys; independent plane orientation and final support missing |
+| Hollow vessels | Shape-adapted cores | Explicitly out of MVP | Cylindrical filler and bridge, direct core; general shape-adapted filler/final casting alignment missing |
+| Direct negatives | Open base, top funnel, extraction assistance | Out of MVP | Open/split/core, high-point vents; configurable funnels and verified extraction missing |
+| Base and closure | Seals, keys, clamps | Keys, clamps, pins | Bolts, grooves, clips and keepers; master fixture, compression, physical leakage and fit outstanding |
+| Channels | Custom flow/support channels | Funnel/channel parameters | Manual pour/vent and heuristic automatic vents for split direct negative; flexible silicone paths and support pillars missing |
+| Master preparation | Repair, hollowing, foundation, extraction tools | Basic repair | Repair, remesh, optimization, directional screening; foundation, hollowing, controlled extraction edits missing |
+| Advanced editing | Build editable components then confirm | Out of MVP | Settings, plane dragging, preview-only object offsets; real component editing and explicit confirmation stage missing |
+| Material/shrinkage | Volume calculator | Volume and scale compensation | Volume/mass reporting, generic scale; explicit casting shrinkage compensation missing |
+| Branding | Text/logo emboss/engrave | Not documented | Missing |
+| Batch production | Grid utility | Not documented | Multiple master placement and array workflow missing |
+| Print-bed splitting | Not established by reviewed sources | Optional split with pins | Bounded split and single-cut dowels; multi-cut connectors and packing missing |
+| Special systems | Ceramic slip, skin, fixture, protective shell | Not documented | Missing; separate geometry and physical acceptance criteria required |
+| Export | Separate STL | Binary STL | Binary STL, local projects, assembly ZIP and role manifest |
+| User experience | Desktop guided workflow | Browser CAD settings | Responsive, Turkish/English, quick guide and Undo/Redo; novice acceptance pending |
+
+## Priority order for remaining development
+
+P0 — current reference workflows: dedicated flat tray; explicit casting shrinkage compensation; shape-following cavity filler and final casting registration; master seating/foundation; configurable fill/vent paths; independently editable parting planes; explicit build/edit/confirm; quantified geometric checks, actual-model and physical acceptance.
+
+P1 — productivity: SVG import (safe bounded paths); branding with owner-supplied logo/text; multi-master grid; support box reuse; multi-cut connectors and printer orientation; measurement and section contours.
+
+P2 — specialized systems: protective shell and fixtures; hollowing; skin and ceramic-specific workflows. Separate process constraints and test matrices. Do not equate marketed upcoming features with released features, or promise parity based on a feature count.
+
+All priorities remain subject to owner approval and documented acceptance. No final completion notice until agreed scope is reconciled, CI and release gates are satisfied, and owner handoff is ready. Physical or live tests not performed remain NOT TESTED.
