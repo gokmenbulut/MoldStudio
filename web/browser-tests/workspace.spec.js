@@ -666,3 +666,11 @@ test('adaptive filler is an optional vessel workflow with automatic radius',asyn
  await expect(page.getByRole('button',{name:'Download vessel-filler-bridge.stl',exact:true})).toBeVisible();
  await page.locator('#fillerAdaptive').uncheck();await expect(page.locator('#fillerRadius')).toBeVisible();await expect(page.locator('#exports')).toBeEmpty();
 });
+
+test('optional integral vessel supports update report and invalidate exports',async({page})=>{
+ await page.goto('/');await page.locator('#sampleVessel').click();await expect(page.locator('#mode')).toHaveValue('vessel');
+ await page.locator('#vesselSupports').check();await expect(page.locator('#vesselSupportFields')).toBeVisible();
+ await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Mold generated',{timeout:30000});await expect(page.locator('#report')).toContainText('Master support posts');
+ await expect(page.getByRole('button',{name:'Download vessel-base.stl',exact:true})).toBeVisible();
+ await page.locator('#vesselSupports').uncheck();await expect(page.locator('#vesselSupportFields')).toBeHidden();await expect(page.locator('#exports')).toBeEmpty();
+});
