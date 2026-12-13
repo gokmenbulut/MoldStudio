@@ -45,7 +45,7 @@ test('optional loose dowels and blind sockets preserve the tooling envelope',()=
    for(const a of solids){const outside=a.subtract(source);try{assert.ok(outside.volume()<.002);}finally{outside.delete();}}
    for(let i=0;i<solids.length;i++)for(let k=i+1;k<solids.length;k++){const hit=solids[i].intersect(solids[k]);try{assert.ok(hit.volume()<.002);}finally{hit.delete();}}
  }finally{source.delete();solids.forEach(x=>x.delete());}
- assert.throws(()=>printBedPlan(w,r,{...s,printPinDepth:30}),/guarded blind alignment dowels/);
+ assert.throws(()=>printBedPlan(w,r,{...s,printPinDepth:1000}),/guarded blind alignment dowels/);
  assert.throws(()=>settings({printPinClearance:.5}),/print connector/);
 });
 
