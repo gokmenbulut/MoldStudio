@@ -47,7 +47,7 @@ export function transform(raw,s){
     [y,z]=[y*co[0]-z*si[0],y*si[0]+z*co[0]];
     [x,z]=[x*co[1]+z*si[1],-x*si[1]+z*co[1]];
     [x,y]=[x*co[2]-y*si[2],x*si[2]+y*co[2]];
-    p.set([x,y,z],i);
+    p[i]=x;p[i+1]=y;p[i+2]=z;
   }
   const q=bounds(p),delta=[-(q.lo[0]+q.hi[0])/2,-(q.lo[1]+q.hi[1])/2,(s.mode==='box'?s.floor+s.bottom:0)-q.lo[2]];
   for(let i=0;i<p.length;i++)p[i]+=delta[i%3];
@@ -65,24 +65,33 @@ export function indexMesh(p){
   return {vertices:new Float32Array(vertices),indices};
 }
 export function inspect(p){
-  const b=bounds(p),center=b.lo.map((x,i)=>x+(b.hi[i]-x)/2),{vertices,indices}=indexMesh(p);
+  const b=bounds(p),cx=b.lo[0]+(b.hi[0]-b.lo[0])/2,cy=b.lo[1]+(b.hi[1]-b.lo[1])/2,cz=b.lo[2]+(b.hi[2]-b.lo[2])/2;
+  const {vertices,indices}=indexMesh(p),vertexCount=vertices.length/3,base=indices.length+1;
+  // With the two-million-face limit, both packed edge keys and counts
+  // are below 2^53. Store count and forward count in a single number.
   const edges=new Map();let degenerate=0,signed=0;
+  const edge=(x,y)=>{
+    const forward=x<y,key=forward?x*vertexCount+y:y*vertexCount+x;
+    edges.set(key,(edges.get(key)||0)+base+(forward?1:0));
+  };
   for(let i=0;i<indices.length;i+=3){
-    const [a,b,c]=indices.subarray(i,i+3);
-    const u=[0,1,2].map(k=>vertices[3*a+k]-center[k]),v=[0,1,2].map(k=>vertices[3*b+k]-center[k]),w=[0,1,2].map(k=>vertices[3*c+k]-center[k]);
-    const d=v.map((x,k)=>x-u[k]),e=w.map((x,k)=>x-u[k]),cross=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];
-    if(a===b||b===c||c===a||Math.hypot(...cross)===0)degenerate++;
-    signed+=(u[0]*cross[0]+u[1]*cross[1]+u[2]*cross[2])/6;
-    for(const [x,y] of [[a,b],[b,c],[c,a]]){
-      const key=Math.min(x,y)+','+Math.max(x,y),entry=edges.get(key)||[0,0];entry[0]++;entry[1]+=x<y?1:-1;edges.set(key,entry);
-    }
+    const a=indices[i],b=indices[i+1],c=indices[i+2],ia=3*a,ib=3*b,ic=3*c;
+    const ux=vertices[ia]-cx,uy=vertices[ia+1]-cy,uz=vertices[ia+2]-cz;
+    const vx=vertices[ib]-cx,vy=vertices[ib+1]-cy,vz=vertices[ib+2]-cz;
+    const wx=vertices[ic]-cx,wy=vertices[ic+1]-cy,wz=vertices[ic+2]-cz;
+    const dx=vx-ux,dy=vy-uy,dz=vz-uz,ex=wx-ux,ey=wy-uy,ez=wz-uz;
+    const nx=dy*ez-dz*ey,ny=dz*ex-dx*ez,nz=dx*ey-dy*ex;
+    if(a===b||b===c||c===a||Math.hypot(nx,ny,nz)===0)degenerate++;
+    signed+=(ux*nx+uy*ny+uz*nz)/6;
+    edge(a,b);edge(b,c);edge(c,a);
   }
   let boundary=0,nonmanifold=0,winding=0;
-  for(const [count,direction] of edges.values()){
-    if(count===1)boundary++;else if(count!==2)nonmanifold++;else if(direction!==0)winding++;
+  for(const packed of edges.values()){
+    const count=Math.floor(packed/base),forward=packed-count*base;
+    if(count===1)boundary++;else if(count!==2)nonmanifold++;else if(forward!==1)winding++;
   }
   const closed=boundary===0&&nonmanifold===0&&winding===0&&degenerate===0&&signed>0;
-  return {triangles:p.length/9,vertices:vertices.length/3,dimensions:b.size,boundary,nonmanifold,winding,degenerate,closed,volumeMl:closed?signed/1000:null};
+  return {triangles:p.length/9,vertices:vertexCount,dimensions:b.size,boundary,nonmanifold,winding,degenerate,closed,volumeMl:closed?signed/1000:null};
 }
 export function hull(points){
   const unique=new Map();for(const p of points)unique.set(p.join(','),p);
