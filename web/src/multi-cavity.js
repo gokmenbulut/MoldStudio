@@ -37,7 +37,7 @@ export function multiCavity(w,raw,input){
    const result=generateBox(grid.positions,{...s,scale:1,rx:0,ry:0,rz:0,siliconeShrinkPct:0,castShrinkPct:0},combined.volume()/1000);
    const placed=own(toSolid(w,result.master)),tool=own(toSolid(w,result.parts[0].positions));
    if(own(placed.intersect(tool)).volume()>.002)throw Error('Multi-cavity masters overlap the container.');
-   const expected=(grid.span[0]+2*s.clearance)*(grid.span[1]+2*s.clearance)*(q.dimensions[2]+s.bottom+s.top)/1000-combined.volume()/1000;
+   const expected=(s.reuseBox?s.reuseWidth:grid.span[0]+2*s.clearance)*(s.reuseBox?s.reuseLength:grid.span[1]+2*s.clearance)*(q.dimensions[2]+s.bottom+s.top)/1000-combined.volume()/1000;
    if(Math.abs(result.report.siliconeMl-expected)>Math.max(.002,Math.abs(expected)*1e-6))throw Error('Multi-cavity capacity validation failed.');
    result.report.multiCavity={count:grid.count,columns:s.multiColumns,rows:s.multiRows,gapMm:s.multiGap,pitchMm:grid.pitch,centersMm:grid.centers,singleMasterMm:q.dimensions,singleMasterMl:single.volume()/1000,totalMasterMl:combined.volume()/1000,siliconePerProductMl:result.report.siliconeMl/grid.count,physicalVerified:false};
    result.report.warning+=' Multiple identical physical masters in one rectangular container. Secure and seal each master; the gap is bounding-box separation, not a physical demolding guarantee.';
