@@ -35,7 +35,8 @@ The [adapted silicone box system](MOLD-SYSTEM-DESIGN.md) remains the engineering
 - [x] Experimental supported direct negative for a single open-mouth vessel.
 - [ ] Two-stage flexible silicone tooling and physical core fixture validation.
 - [ ] Removable casting boxes and locking features.
-- [ ] Release/undercut analysis, material optimization and multiple masters.
+- [x] Experimental master directional draft/occlusion screening and blocked-sample overlay.
+- [ ] Rigid mold-part extraction path verification, flexible silicone release analysis, material optimization and multiple masters.
 - [ ] Physical print and casting validation.
 
 ## Workspace and release
